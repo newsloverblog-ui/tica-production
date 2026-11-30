@@ -623,6 +623,7 @@ class BookingController extends Controller
     $venue = $event->event_type === 'online'
       ? 'Online event'
       : trim(collect([$eventContent?->address, $eventContent?->city, $eventContent?->state])->filter()->implode(', '));
+    $eventImage = \App\Support\PublicImage::flyer($event->thumbnail);
     $calendarUrl = 'https://calendar.google.com/calendar/render?' . http_build_query([
       'action' => 'TEMPLATE', 'text' => $eventTitle,
       'dates' => $start->utc()->format('Ymd\THis\Z') . '/' . $end->utc()->format('Ymd\THis\Z'),
@@ -644,7 +645,7 @@ class BookingController extends Controller
       [
         'first_name' => $bookingInfo->fname,
         'event_title' => $eventTitle,
-        'event_image' => $event->thumbnail ? \App\Support\PublicImage::flyer($event->thumbnail) : null,
+        'event_image' => $eventImage,
         'event_date' => $start->timezone(config('app.timezone'))->format('D, j M Y'),
         'event_time' => $start->timezone(config('app.timezone'))->format('g:i A'),
         'event_venue' => $venue,
@@ -698,6 +699,9 @@ class BookingController extends Controller
           [
             'first_name' => $bookingInfo->organizer->username,
             'event_title' => $eventTitle,
+            'event_image' => $eventImage,
+            'event_date' => $start->timezone(config('app.timezone'))->format('D, j M Y · g:i A'),
+            'event_venue' => $venue,
             'event_url' => $eventUrl,
             'order_reference' => $bookingInfo->order_reference,
             'ticket_count' => $units->count(),

@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Helpers\UploadFile;
 use App\Models\Admin;
 use App\Models\BasicSettings\Basic;
-use App\Models\BasicSettings\MailTemplate;
+use App\Services\MailTemplateService;
 use App\Models\Event;
 use App\Models\Language;
 use App\Models\Organizer;
@@ -440,38 +440,17 @@ class OrganizerManagementController extends Controller
       $info = Basic::select('website_title', 'base_currency_symbol_position', 'base_currency_symbol')
         ->first();
 
-      //preparing mail info
-      // get the mail template info from db
-      $mailTemplate = MailTemplate::query()->where('mail_type', '=', $template_type)->first();
-      $mailData['subject'] = $mailTemplate->mail_subject;
-      $mailBody = $mailTemplate->mail_body;
-
-      // get the website title info from db
-      $website_info = Basic::select('website_title')->first();
-
-      // preparing dynamic data
-      $organizerName = $organizer->username;
-      $organizerEmail = $organizer->email;
-      $organizer_amount = $amount;
-
-      $websiteTitle = $website_info->website_title;
-
-      // replacing with actual data
-      $mailBody = str_replace('{transaction_id}', $transcation->transcation_id, $mailBody);
-      $mailBody = str_replace('{username}', $organizerName, $mailBody);
-      $mailBody = str_replace('{amount}', $info->base_currency_symbol . $request->amount, $mailBody);
-
-      $mailBody = str_replace('{current_balance}', $info->base_currency_symbol . $organizer_amount, $mailBody);
-      $mailBody = str_replace('{website_title}', $websiteTitle, $mailBody);
-
-      $mailData['body'] = $mailBody;
-
-      $mailData['recipient'] = $organizerEmail;
-      //preparing mail info end
-
       try {
+        $mail = app(MailTemplateService::class)->render($template_type, [
+          'transaction_id' => $transcation->transcation_id,
+          'username' => $organizer->username,
+          'amount' => $info->base_currency_symbol . $request->amount,
+          'current_balance' => $info->base_currency_symbol . $amount,
+          'action_url' => route('organizer.finance.index'),
+          'action_label' => 'View balance activity',
+        ]);
         app(ApplicationMailService::class)->queueHtml(
-          'organizer_balance_adjustment', $mailData['recipient'], $mailData['subject'], $mailData['body'], [], null, $organizer
+          'organizer_balance_adjustment', $organizer->email, $mail['subject'], $mail['html'], [], null, $organizer
         );
         Session::flash('success', $organizer_alert_msg);
       } catch (\Throwable $e) {

@@ -10,14 +10,17 @@
 @else
   @php
     $failedAction = data_get(session('payout_review_notice'), 'action');
+    $activeAction = $activeAction ?? null;
   @endphp
 
   @if ($review['blocker'])
     <p class="alert alert-warning">{{ $review['blocker'] }}</p>
   @elseif ($review['can_approve'])
     <p>{{ __('Confirm the amount and masked bank details. Manual release requires a second authorized admin after approval.') }}</p>
-    <form method="post" action="{{ route('admin.withdraw.approve_release', $item->id) }}">
+    <form method="post" action="{{ route('admin.withdraw.approve_release', $item->id) }}" data-payout-step="approve">
       @csrf
+      <input type="hidden" name="payout_request_id" value="{{ $item->id }}">
+      <input type="hidden" name="payout_action" value="approve">
       <input type="hidden" name="review_fingerprint" value="{{ $review['fingerprint'] }}">
       <button type="submit" class="btn btn-primary">{{ __('Approve withdrawal') }}</button>
     </form>
@@ -30,7 +33,7 @@
     } }}</p>
     <p class="withdraw-queue__meta mb-0">{{ __('Approval expires :time', ['time' => \Illuminate\Support\Carbon::createFromTimestamp($review['expires_at'], config('app.timezone'))->translatedFormat('j M Y, H:i T')]) }}</p>
     @if ($review['can_queue'])
-      <form method="post" action="{{ route('admin.withdraw.submit_paystack', $item->id) }}">
+      <form method="post" action="{{ route('admin.withdraw.submit_paystack', $item->id) }}" data-payout-step="release">
         @csrf
         <button type="submit" class="btn btn-primary">{{ __('Queue approved payout') }}</button>
       </form>
@@ -38,10 +41,12 @@
   @endif
 
   @if ($review['can_record_external'])
-    <details class="withdraw-review__option" @if (!$review['can_queue'] || $failedAction === 'external' || $errors->external->isNotEmpty()) open @endif>
+    <details class="withdraw-review__option" data-payout-step="release" @if (!$review['can_queue'] || $failedAction === 'external' || $errors->external->isNotEmpty()) open @endif>
       <summary>{{ __('Record external payment') }}</summary>
       <form method="post" action="{{ route('admin.witdraw.approve_withdraw', $item->id) }}">
         @csrf
+        <input type="hidden" name="payout_request_id" value="{{ $item->id }}">
+        <input type="hidden" name="payout_action" value="release">
         <p>{{ __('Use this after a transfer outside TICA has cleared.') }}</p>
         <label for="withdraw-external-reference">{{ __('Bank or gateway reference') }}</label>
         <input class="form-control @error('payout_reference', 'external') is-invalid @enderror" id="withdraw-external-reference"
@@ -55,11 +60,13 @@
   @endif
 
   <div class="withdraw-review__options">
-    @if ((int) $item->status === \App\Models\Withdraw::STATUS_PENDING)
-      <details class="withdraw-review__option" @if ($failedAction === 'hold' || $errors->hold->isNotEmpty()) open @endif>
+    @if ($review['can_hold'])
+      <details class="withdraw-review__option" data-payout-step="hold" @if ($activeAction === 'hold' || $failedAction === 'hold' || $errors->hold->isNotEmpty()) open @endif>
         <summary>{{ __('Place on hold') }}</summary>
         <form method="post" action="{{ route('admin.witdraw.hold_withdraw', $item->id) }}">
           @csrf
+          <input type="hidden" name="payout_request_id" value="{{ $item->id }}">
+          <input type="hidden" name="payout_action" value="hold">
           <p>{{ __('Hold the request for finance review. A fresh approval is required to release it.') }}</p>
           <label for="withdraw-hold-reason">{{ __('Hold reason') }}</label>
           <textarea class="form-control @error('decision_reason', 'hold') is-invalid @enderror" id="withdraw-hold-reason"
@@ -72,10 +79,13 @@
       </details>
     @endif
 
-    <details class="withdraw-review__option withdraw-review__option--reject" @if ($failedAction === 'reject' || $errors->reject->isNotEmpty()) open @endif>
+    @if ($review['can_reject'])
+    <details class="withdraw-review__option withdraw-review__option--reject" data-payout-step="reject" @if ($activeAction === 'reject' || $failedAction === 'reject' || $errors->reject->isNotEmpty()) open @endif>
       <summary>{{ __('Reject withdrawal') }}</summary>
       <form method="post" action="{{ route('admin.witdraw.decline_withdraw', $item->id) }}">
         @csrf
+        <input type="hidden" name="payout_request_id" value="{{ $item->id }}">
+        <input type="hidden" name="payout_action" value="reject">
         <p>{{ __('Rejecting this request returns the reserved amount to the organizer’s balance.') }}</p>
         <label for="withdraw-reject-reason">{{ __('Rejection reason') }}</label>
         <textarea class="form-control @error('decision_reason', 'reject') is-invalid @enderror" id="withdraw-reject-reason"
@@ -86,5 +96,6 @@
         <button type="submit" class="btn btn-danger">{{ __('Reject and restore balance') }}</button>
       </form>
     </details>
+    @endif
   </div>
 @endif

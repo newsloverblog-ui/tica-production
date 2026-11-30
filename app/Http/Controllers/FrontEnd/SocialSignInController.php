@@ -25,28 +25,33 @@ class SocialSignInController extends Controller
 {
   public function redirect(Request $request): RedirectResponse
   {
-    if (!self::googleReady()) {
+    $callback = $this->callbackUrl($request);
+    if ($callback === null || !self::googleReady()) {
       return redirect('/login')->with('alert', __('Google sign-in is not available right now. Log in with your email instead.'));
     }
     $as = (string) $request->query('as');
     $request->session()->put('social_as', in_array($as, ['org', 'upgrade'], true) ? $as : 'att');
 
-    return Socialite::driver('google')->scopes(['openid', 'email', 'profile'])->redirect();
+    return Socialite::driver('google')->redirectUrl($callback)->scopes(['openid', 'email', 'profile'])->redirect();
   }
 
   /** Google sends everyone back here; the role chosen before decides the account type. */
   public function callback(Request $request)
   {
+    $callback = $this->callbackUrl($request);
+    if ($callback === null) {
+      return redirect('/login')->with('alert', __('Google sign-in is not available on this domain. Log in with your email instead.'));
+    }
     $as = $request->session()->pull('social_as', 'att');
     if ($as === 'upgrade') {
-      return $this->confirmUpgrade($request);
+      return $this->confirmUpgrade($request, $callback);
     }
     if ($as !== 'org') {
-      return app(CustomerController::class)->handleGoogleCallback();
+      return app(CustomerController::class)->handleGoogleCallback($callback);
     }
 
     try {
-      $google = Socialite::driver('google')->user();
+      $google = Socialite::driver('google')->redirectUrl($callback)->user();
     } catch (Throwable $e) {
       Log::warning('organizer.google_sign_in_failed', ['exception' => $e::class]);
       return redirect('/login')->with('alert', __('Google sign-in could not be completed. Please try again.'));
@@ -82,18 +87,32 @@ class SocialSignInController extends Controller
     return $this->signIn($request, $organizer);
   }
 
+  private function callbackUrl(Request $request): ?string
+  {
+    $base = $request->getSchemeAndHttpHost() . $request->getBaseUrl();
+    $allowed = [config('app.url'), ...config('services.google.callback_origins', [])];
+    foreach ($allowed as $url) {
+      if ($base === rtrim((string) $url, '/')) {
+        // Keep the callback on the host that owns the sign-in session cookie.
+        return $base . '/login/google/callback';
+      }
+    }
+
+    return null;
+  }
+
   /**
    * A Google-only customer confirms their organiser upgrade by signing in
    * with Google again. The same Google account must come back.
    */
-  private function confirmUpgrade(Request $request): RedirectResponse
+  private function confirmUpgrade(Request $request, string $callback): RedirectResponse
   {
     $customer = Auth::guard('customer')->user();
     if (!$customer) {
       return redirect('/login')->with('alert', __('Log in to your account first.'));
     }
     try {
-      $google = Socialite::driver('google')->user();
+      $google = Socialite::driver('google')->redirectUrl($callback)->user();
     } catch (Throwable $e) {
       Log::warning('customer.upgrade_google_reauth_failed', ['exception' => $e::class]);
       return redirect()->route('customer.organizer_upgrade.show')->with('alert', __('Google could not confirm it\'s you. Please try again.'));

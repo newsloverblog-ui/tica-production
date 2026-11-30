@@ -20,6 +20,7 @@ final class LifecycleMailCatalog
     public const ORGANIZER_EVENT_PUBLISHED = 'organizer.event_published';
     public const ORGANIZER_NEW_SALE = 'organizer.new_sale';
     public const ORGANIZER_SALES_SUMMARY = 'organizer.sales_summary';
+    public const ORGANIZER_PAYOUT_APPROVED = 'organizer.payout_approved';
     public const ORGANIZER_PAYOUT_SENT = 'organizer.payout_sent';
     public const ORGANIZER_PAYOUT_ACCOUNT_CHANGED = 'organizer.payout_account_changed';
     public const ORGANIZER_STAFF_INVITE = 'organizer.staff_invite';
@@ -33,7 +34,7 @@ final class LifecycleMailCatalog
             self::BUYER_EVENT_DATE_CHANGED, self::BUYER_EVENT_CANCELLED, self::BUYER_REFUND_ISSUED,
             self::BUYER_TICKET_TRANSFERRED, self::BUYER_WAITLIST_AVAILABLE, self::BUYER_LOGIN_CODE,
             self::BUYER_SAVE_TICKETS, self::ORGANIZER_WELCOME, self::ORGANIZER_EVENT_PUBLISHED,
-            self::ORGANIZER_NEW_SALE, self::ORGANIZER_SALES_SUMMARY, self::ORGANIZER_PAYOUT_SENT,
+            self::ORGANIZER_NEW_SALE, self::ORGANIZER_SALES_SUMMARY, self::ORGANIZER_PAYOUT_APPROVED, self::ORGANIZER_PAYOUT_SENT,
             self::ORGANIZER_PAYOUT_ACCOUNT_CHANGED, self::ORGANIZER_STAFF_INVITE,
             self::ORGANIZER_VERIFICATION_APPROVED, self::ORGANIZER_INVENTORY_ALERT,
         ];
@@ -80,8 +81,10 @@ final class LifecycleMailCatalog
             self::BUYER_ORDER_CONFIRMATION => [
                 'subject' => "Your tickets for {$event}",
                 'preheader' => 'Your order is confirmed and your tickets are ready.',
-                'title' => 'You’re going.',
-                'body' => ['Your order is confirmed. Each admission has its own QR code—keep the attached tickets together or open them from your Tica account.'],
+                'title' => 'You’re in. Let the night begin.',
+                'intro' => $firstName !== '' && $firstName !== 'there'
+                    ? "Hi {$firstName}, your booking for {$event} is confirmed."
+                    : "Your booking for {$event} is confirmed.",
                 'details' => array_filter([
                     'Order' => $data['order_reference'] ?? null,
                     'Tickets' => $data['ticket_count'] ?? null,
@@ -91,7 +94,7 @@ final class LifecycleMailCatalog
                 ]),
                 'primary_action' => self::action('Open tickets', $data['tickets_url'] ?? null),
                 'secondary_action' => self::action('Add to calendar', $data['calendar_url'] ?? null),
-                'notice' => 'Screenshots can be hard to find at the door. Open your tickets before leaving home.',
+                'notice' => 'Each ticket has its own QR code. Open your tickets before leaving home.',
             ],
             self::BUYER_EVENT_REMINDER => [
                 'subject' => "Tomorrow: {$event}",
@@ -230,6 +233,19 @@ final class LifecycleMailCatalog
                 ]),
                 'notice' => $data['selling_fast_message'] ?? null,
                 'primary_action' => self::action('View sales analytics', $data['analytics_url'] ?? null),
+            ],
+            self::ORGANIZER_PAYOUT_APPROVED => [
+                'subject' => 'Your TICA payout request was approved',
+                'preheader' => 'Your approved payout is awaiting payment.',
+                'title' => 'Payout approved',
+                'body' => ['Your payout request was approved and is awaiting payment. We’ll email you again once the payment has been confirmed.'],
+                'details' => array_filter([
+                    'Payout amount' => $data['payout_amount'] ?? null,
+                    'Withdrawal reference' => $data['withdrawal_reference'] ?? null,
+                    'Destination' => $data['bank_account'] ?? null,
+                ]),
+                'primary_action' => self::action('View payouts', $data['finance_url'] ?? null),
+                'tone' => 'success',
             ],
             self::ORGANIZER_PAYOUT_SENT => [
                 'subject' => 'Your Tica payout was sent',

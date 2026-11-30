@@ -78,6 +78,7 @@ return [
     'client_id' => env('GOOGLE_CLIENT_ID'),
     'client_secret' => env('GOOGLE_CLIENT_SECRET'),
     'redirect' => env('GOOGLE_CALLBACK_URL'),
+    'callback_origins' => array_map('trim', explode(',', env('GOOGLE_CALLBACK_ORIGINS', 'https://test.tica.ng'))),
   ],
 
   /*

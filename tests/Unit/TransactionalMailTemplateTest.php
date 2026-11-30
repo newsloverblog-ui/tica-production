@@ -109,16 +109,21 @@ class TransactionalMailTemplateTest extends TestCase
 
         $request = Request::create('/admin/mail-template/'.$template->id, 'POST', [
             'mail_subject' => 'Custom payout {reference}',
-            'mail_body' => '<p>Hello {organizer_name}</p>',
+            'mail_body' => '<p>Hello {organizer_name}</p><p><a href="{dashboard_link}">View payout</a></p>',
         ]);
         $request->setLaravelSession(app('session')->driver());
         $controller->update($request, $template->id);
 
         $rendered = app(MailTemplateService::class)->render('payout_successful', [
             'reference' => 'PAY-100', 'organizer_name' => 'Ada',
+            'dashboard_link' => 'https://tica.test/finance',
         ]);
         $this->assertSame('Custom payout PAY-100', $rendered['subject']);
         $this->assertStringContainsString('Hello Ada', $rendered['html']);
+        $this->assertStringContainsString('tica-logo.png', $rendered['html']);
+        $this->assertStringContainsString('montserrat-latin.woff2', $rendered['html']);
+        $this->assertStringContainsString('Paid out.', $rendered['html']);
+        $this->assertStringContainsString('<a href="https://tica.test/finance" style="display:inline-block;', $rendered['html']);
     }
 
     public function test_bank_accounts_are_masked_before_being_put_into_a_template(): void

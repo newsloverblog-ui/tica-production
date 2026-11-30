@@ -116,7 +116,7 @@ Route::middleware('change.lang')->prefix('/customer')->group(function () {
     Route::get('auth/facebook', 'FrontEnd\CustomerController@facebookRedirect')->name('auth.facebook');
 
     #====google
-    Route::get('auth/google', 'FrontEnd\CustomerController@googleRedirect')->name('auth.google');
+    Route::get('auth/google', 'FrontEnd\SocialSignInController@redirect')->name('auth.google');
     /*---socialite end---*/
 
 

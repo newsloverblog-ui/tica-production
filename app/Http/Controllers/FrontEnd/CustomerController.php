@@ -605,21 +605,19 @@ class CustomerController extends Controller
     return $this->authenticationViaProvider('facebook');
   }
 
-  public function googleRedirect()
+  public function handleGoogleCallback(string $callback)
   {
-    return Socialite::driver('google')->redirect();
+    return $this->authenticationViaProvider('google', $callback);
   }
 
-  public function handleGoogleCallback()
-  {
-    return $this->authenticationViaProvider('google');
-  }
-
-  public function authenticationViaProvider($driver)
+  public function authenticationViaProvider($driver, ?string $callback = null)
   {
     try {
-
-      $user = Socialite::driver($driver)->user();
+      $provider = Socialite::driver($driver);
+      if ($callback !== null) {
+        $provider->redirectUrl($callback);
+      }
+      $user = $provider->user();
       $guard = app(\App\Services\AccountTypeGuard::class);
       $isUser = Customer::where('provider_id', $user->id)->first();
       // One email, one account type: an upgraded customer logs in as an organiser now.

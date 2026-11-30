@@ -84,16 +84,22 @@ for (const [role, paths] of Object.entries(plan) as [Role, string[]][]) {
           await expect(page.getByRole('link', { name: 'Skip to main content' })).toBeFocused();
           await page.keyboard.press('Enter');
           await expect(page.locator('main')).toBeFocused();
-          const notice = page.getByRole('region', { name: 'Cookie choices' });
-          await expect(notice).toBeVisible();
-          const noticeBox = await notice.boundingBox();
-          const heroBox = await page.locator('.h-hero').boundingBox();
-          expect(noticeBox!.y + noticeBox!.height).toBeLessThanOrEqual(heroBox!.y + 1);
-          expect(noticeBox!.height).toBeLessThan(150);
-          await notice.getByRole('button', { name: 'Essential only' }).click();
-          await expect(notice).toBeHidden();
+          await expect(page.getByRole('region', { name: 'Cookie choices' })).toHaveCount(0);
+          const cookieSettings = page.locator('footer').getByRole('link', { name: 'Cookie settings' });
+          const cookieDialog = page.getByRole('dialog', { name: 'Cookie settings' });
+          await expect(cookieDialog).toBeHidden();
+          await cookieSettings.click();
+          const analytics = cookieDialog.getByRole('checkbox', { name: /Analytics/ });
+          await expect(analytics).not.toBeChecked();
+          await analytics.check();
+          await cookieDialog.getByRole('button', { name: 'Save choices' }).click();
+          await expect(cookieDialog).toBeHidden();
           await page.reload();
-          await expect(notice).toBeHidden();
+          await expect(cookieDialog).toBeHidden();
+          await cookieSettings.click();
+          await expect(analytics).toBeChecked();
+          await cookieDialog.getByRole('button', { name: 'Reject non-essential' }).click();
+          await expect(cookieDialog).toBeHidden();
         }
         if (role === 'admin' && path === '/admin/dashboard') {
           await expect(page.locator('.cd-top h1')).toHaveCSS('font-weight', '600');

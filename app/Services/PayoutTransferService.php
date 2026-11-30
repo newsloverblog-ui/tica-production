@@ -12,6 +12,7 @@ use App\Models\Organizer;
 use App\Models\PayoutTransfer;
 use App\Models\Withdraw;
 use App\Models\Admin;
+use App\Support\LifecycleMailCatalog;
 use App\Support\Money;
 use App\Support\TicaPlatform;
 use Illuminate\Support\Facades\Cache;
@@ -70,6 +71,19 @@ class PayoutTransferService
                 'amount_minor' => Money::toMinor($withdrawal->payable_amount), 'currency' => $account->currency,
                 'payout_account_id' => $account->id,
             ]);
+            DB::afterCommit(fn () => app(LifecycleMailService::class)->queueSafely(
+                LifecycleMailCatalog::ORGANIZER_PAYOUT_APPROVED,
+                $withdrawal->organizer?->email,
+                [
+                    'payout_amount' => $account->currency . ' ' . number_format((float) $withdrawal->payable_amount, 2),
+                    'withdrawal_reference' => $withdrawal->withdraw_id,
+                    'bank_account' => $account->bank_name . ' · ' . $account->maskedNumber(),
+                    'finance_url' => route('organizer.finance.index'),
+                ],
+                $withdrawal,
+                [],
+                $approval['id'],
+            ));
         }, 3);
     }
 

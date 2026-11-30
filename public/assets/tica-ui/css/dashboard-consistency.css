@@ -754,15 +754,113 @@ body.tica-admin .withdraw-queue .withdraw-queue__exports form {
 }
 
 .withdraw-queue__table th:first-child {
-  inline-size: 36%;
+  inline-size: 30%;
   border-start-start-radius: calc(var(--dash-radius) - 1px);
 }
 
-.withdraw-queue__table th:nth-child(2) { inline-size: 21%; }
-.withdraw-queue__table th:nth-child(3) { inline-size: 20%; }
+.withdraw-queue__table th:nth-child(2) { inline-size: 15%; }
+.withdraw-queue__table th:nth-child(3) { inline-size: 19%; }
+.withdraw-queue__table th:nth-child(4) { inline-size: 18%; }
 
 .withdraw-queue__table th:last-child {
   border-start-end-radius: calc(var(--dash-radius) - 1px);
+}
+
+.withdraw-queue__table th:last-child,
+.withdraw-queue__table .withdraw-queue__action {
+  text-align: end;
+}
+
+.withdraw-queue__menu {
+  display: inline-block;
+  position: relative;
+}
+
+.withdraw-queue__menu > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.withdraw-queue__menu > summary::-webkit-details-marker { display: none; }
+
+.withdraw-queue__menu > summary::after {
+  content: "";
+  inline-size: 7px;
+  block-size: 7px;
+  margin-block-start: -3px;
+  border-inline-end: 1.5px solid currentColor;
+  border-block-end: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.withdraw-queue__menu > ul {
+  position: absolute;
+  z-index: 5;
+  inset-inline-end: 0;
+  inset-block-start: calc(100% + 6px);
+  min-inline-size: 168px;
+  margin: 0;
+  padding: 5px;
+  list-style: none;
+  background: var(--dash-surface, #fff);
+  border: 1px solid var(--dash-line);
+  border-radius: var(--dash-radius-sm);
+  box-shadow: 0 10px 24px rgba(15, 32, 56, .12);
+  text-align: start;
+}
+
+.withdraw-queue__menu li :is(a, button) {
+  display: block;
+  inline-size: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  white-space: nowrap;
+}
+
+.withdraw-queue__menu li a:is(:hover, :focus-visible) { background: var(--dash-subtle); }
+.withdraw-queue__menu li button:disabled { color: var(--dash-muted); opacity: .65; }
+
+.withdraw-review__dialog {
+  position: fixed;
+  inline-size: min(930px, calc(100% - 32px));
+  max-block-size: calc(100dvh - 40px);
+  margin: auto;
+  padding: 24px;
+  background: var(--dash-surface, #fff);
+  color: inherit;
+  border: 1px solid var(--dash-line);
+  border-radius: var(--dash-radius);
+  box-shadow: 0 24px 60px rgba(15, 32, 56, .22);
+  overflow: auto;
+  overscroll-behavior: contain;
+  container: withdraw-queue / inline-size;
+}
+
+.withdraw-review__dialog::backdrop { background: rgba(15, 32, 56, .5); }
+
+.withdraw-review__dialog .withdraw-review__header {
+  min-block-size: 48px;
+  padding-inline-end: 85px;
+  margin-block-end: 16px;
+}
+
+.withdraw-review__close {
+  position: absolute;
+  inset-block-start: 24px;
+  inset-inline-end: 24px;
+}
+
+.withdraw-review__dialog [aria-busy="true"] {
+  min-block-size: 60px;
+  padding-inline-end: 85px;
 }
 
 .withdraw-queue__table td {

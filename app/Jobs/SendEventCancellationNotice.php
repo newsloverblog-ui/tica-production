@@ -97,7 +97,13 @@ class SendEventCancellationNotice implements ShouldQueue, ShouldBeEncrypted, Sho
                 $request->reason,
                 $request->customer_message,
                 $refundMessage,
-                (string) $booking->booking_id
+                (string) $booking->booking_id,
+                [
+                    'event_image' => \App\Support\PublicImage::flyer($event->thumbnail),
+                    'event_date' => $booking->event_date,
+                    'event_venue' => $event->information?->address,
+                    'ticket_quantity' => $booking->quantity,
+                ],
             ));
             $notification->forceFill([
                 'status' => 'sent',

@@ -15,6 +15,11 @@ use App\Services\AccountTypeGuard;
 use App\Services\OrganizerUpgradeService;
 use App\Services\TicaUi\OrganizerAttendeeDirectory;
 use App\Services\TicaUi\OrganizerWorkspace;
+use GuzzleHttp\Client;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
+use GuzzleHttp\Psr7\Response;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
@@ -26,6 +31,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\GoogleProvider;
 use Laravel\Socialite\Two\User as SocialiteUser;
 use Mockery;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -44,6 +50,7 @@ class AccountTypeSeparationTest extends TestCase
             'driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '', 'foreign_key_constraints' => false,
         ]);
         config()->set('session.driver', 'array');
+        config()->set('app.url', 'http://localhost');
         config()->set('services.google.client_id', 'id');
         config()->set('services.google.client_secret', 'secret');
         DB::purge('sqlite');
@@ -84,6 +91,68 @@ class AccountTypeSeparationTest extends TestCase
     }
 
     // ---- Google ---------------------------------------------------------
+
+    public function test_google_uses_the_sign_in_origin_and_keeps_the_oauth_state_check(): void
+    {
+        config()->set('app.url', 'https://tica-production.vercel.app');
+        config()->set('services.google.callback_origins', ['https://test.tica.ng']);
+        $canonical = 'https://tica-production.vercel.app/login/google/callback';
+        $start = $this->request('https://test.tica.ng/auth/google/start?as=org');
+        $callback = $this->request('https://test.tica.ng/login/google/callback?state=wrong');
+        $startProvider = new GoogleProvider($start, 'id', 'secret', $canonical);
+        $callbackProvider = new GoogleProvider($callback, 'id', 'secret', $canonical);
+        Socialite::shouldReceive('driver')->with('google')->andReturn($startProvider, $callbackProvider);
+        $controller = app(SocialSignInController::class);
+
+        $response = $controller->redirect($start);
+        parse_str(parse_url($response->getTargetUrl(), PHP_URL_QUERY), $parameters);
+        $this->assertSame('https://test.tica.ng/login/google/callback', $parameters['redirect_uri']);
+        $this->assertNotEmpty($parameters['state']);
+        $this->assertSame($parameters['state'], $start->session()->get('state'));
+        $this->assertSame('org', $start->session()->get('social_as'));
+
+        $controller->callback($callback);
+        $this->assertStringContainsString('Google sign-in could not be completed', (string) session('alert'));
+        $this->assertFalse(Auth::guard('organizer')->check());
+        $this->assertFalse(Auth::guard('customer')->check());
+    }
+
+    public function test_google_does_not_send_the_provider_to_an_unconfigured_origin(): void
+    {
+        $request = $this->request('https://unknown.example/auth/google/start');
+        Socialite::shouldReceive('driver')->never();
+
+        app(SocialSignInController::class)->redirect($request);
+
+        $this->assertStringContainsString('Google sign-in is not available', (string) session('alert'));
+        $this->assertNull($request->session()->get('state'));
+    }
+
+    public function test_google_token_exchange_uses_the_same_alias_callback(): void
+    {
+        config()->set('app.url', 'https://tica-production.vercel.app');
+        config()->set('services.google.callback_origins', ['https://test.tica.ng']);
+        $this->organizer('tobi@example.com');
+        $request = $this->request('https://test.tica.ng/login/google/callback?state=valid&code=test', [], ['state' => 'valid']);
+        $provider = new GoogleProvider($request, 'id', 'secret', 'https://tica-production.vercel.app/login/google/callback');
+        $history = [];
+        $stack = HandlerStack::create(new MockHandler([
+            new Response(200, [], '{"access_token":"test-token"}'),
+            new Response(200, [], '{"sub":"test-user","email":"tobi@example.com","email_verified":true}'),
+        ]));
+        $stack->push(Middleware::history($history));
+        $provider->setHttpClient(new Client(['handler' => $stack]));
+        Socialite::shouldReceive('driver')->once()->with('google')->andReturn($provider);
+
+        $response = app(SocialSignInController::class)->callback($request);
+
+        $this->assertCount(2, $history);
+        parse_str((string) $history[0]['request']->getBody(), $parameters);
+        $this->assertSame('https://test.tica.ng/login/google/callback', $parameters['redirect_uri']);
+        $this->assertNull($request->session()->get('state'));
+        $this->assertStringContainsString('/login?role=org', $response->getTargetUrl());
+        $this->assertSame(0, Customer::query()->count());
+    }
 
     public function test_organizer_google_sign_in_with_a_customer_email_is_blocked_and_creates_nothing(): void
     {
@@ -317,6 +386,7 @@ class AccountTypeSeparationTest extends TestCase
         $user = (new SocialiteUser())->map(['id' => 'g-' . md5($email), 'name' => 'Google Person', 'email' => $email]);
         $user->setRaw(['email_verified' => true]);
         $provider = Mockery::mock();
+        $provider->shouldReceive('redirectUrl')->andReturnSelf();
         $provider->shouldReceive('user')->andReturn($user);
         Socialite::shouldReceive('driver')->with('google')->andReturn($provider);
     }

@@ -18,7 +18,8 @@ class EventCancellationNoticeMail extends Mailable
         public string $reason,
         public ?string $customerMessage,
         public string $refundMessage,
-        public string $bookingReference
+        public string $bookingReference,
+        public array $eventDetails = [],
     ) {
     }
 
@@ -32,7 +33,7 @@ class EventCancellationNoticeMail extends Mailable
             'refund_timing' => $this->refundMessage,
             'refund_info' => $this->refundMessage,
             'dashboard_link' => url('/customer/orders'),
-        ]);
+        ] + $this->eventDetails);
 
         return $this->subject($rendered['subject'])->html($rendered['html']);
     }

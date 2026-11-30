@@ -14,7 +14,7 @@ final class MailTemplateCatalog
     public static function definitions(): array
     {
         $signature = '<p>Regards,<br>{website_title}</p>';
-        $button = static fn (string $label, string $url): string => '<p><a href="'.$url.'" style="display:inline-block;padding:12px 20px;border-radius:8px;background:#2866d3;color:#ffffff;text-decoration:none;font-weight:600">'.$label.'</a></p>';
+        $button = static fn (string $label, string $url): string => '<p><a href="'.$url.'">'.$label.'</a></p>';
 
         return [
             'payment_failed' => self::item('Payment unsuccessful for {event_title}', '<p>Hi {customer_name},</p><p>We could not complete your payment for <strong>{event_title}</strong>.</p><p>Amount: <strong>{amount}</strong><br>Reference: {reference}<br>Reason: {reason}</p>'.$button('Try payment again', '{checkout_link}').$signature, ['customer_name','event_title','amount','reference','reason','checkout_link','website_title']),

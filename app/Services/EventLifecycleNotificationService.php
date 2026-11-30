@@ -62,6 +62,9 @@ class EventLifecycleNotificationService
                         $booking->email,
                         [
                             'event_name' => $eventName,
+                            'event_image' => \App\Support\PublicImage::flyer($event->thumbnail),
+                            'ticket_quantity' => $booking->quantity,
+                            'order_reference' => $booking->order_reference,
                             'old_date' => $previous?->format('D, j M Y · g:i A'),
                             'new_date' => $current->format('D, j M Y · g:i A'),
                             'event_date' => $current->format('D, j M Y · g:i A'),

@@ -7,11 +7,18 @@
     $hasFilters = request()->anyFilled(['search', 'status', 'from_date', 'to_date']);
     $returnFilters = array_filter(request()->only(['search', 'status', 'from_date', 'to_date', 'language', 'page']),
       fn ($value) => $value !== '' && $value !== null);
+    $reopenId = (int) (session('payout_review_notice.request_id') ?? old('payout_request_id', 0));
+    $reopen = $reopenId ? $collection->firstWhere('id', $reopenId) : null;
+    $reopenAction = session('payout_review_notice.action') ?? old('payout_action');
+    $reopenAction = in_array($reopenAction, ['approve', 'hold', 'reject', 'release'], true) ? $reopenAction : 'view';
   @endphp
 
   <section class="withdraw-queue" aria-labelledby="withdraw-queue-title">
     <header class="page-header">
-      <h1 class="page-title" id="withdraw-queue-title">{{ __('Withdrawal requests') }}</h1>
+      <div>
+        <h1 class="page-title" id="withdraw-queue-title">{{ __('Payout requests') }}</h1>
+        <p class="withdraw-queue__meta mb-0">{{ __('Review requests, then release approved payouts for payment.') }}</p>
+      </div>
     </header>
 
     @include('backend.withdraw.history.notices')
@@ -83,7 +90,8 @@
             <table class="withdraw-queue__table" role="table" aria-labelledby="withdraw-queue-title">
               <thead role="rowgroup">
                 <tr role="row">
-                  <th scope="col" role="columnheader">{{ __('Withdrawal') }}</th>
+                  <th scope="col" role="columnheader">{{ __('Organizer and reference') }}</th>
+                  <th scope="col" role="columnheader">{{ __('Requested') }}</th>
                   <th scope="col" role="columnheader" class="t-num">{{ __('Payable') }}</th>
                   <th scope="col" role="columnheader">{{ __('Status') }}</th>
                   <th scope="col" role="columnheader">{{ __('Actions') }}</th>
@@ -94,20 +102,28 @@
                   @php
                     $review = $payoutReviews[$item->id] ?? null;
                     $currency = $item->payoutAccount?->currency ?? $currencyInfo->base_currency_text ?? 'NGN';
-                    $action = match (true) {
-                      !$review => __('View details'),
-                      $review['can_queue'] || $review['can_record_external'] => __('Review & release'),
-                      $review['approved'] => __('View approval'),
-                      $review['can_approve'] => __('Review & approve'),
-                      default => __('Review withdrawal'),
-                    };
+                    $reviewUrl = ['id' => $item->id] + $returnFilters;
+                    $actions = [
+                      'view' => [__('View request'), true],
+                      'approve' => [__('Approve'), $review['can_approve'] ?? false],
+                      'reject' => [__('Reject'), $review['can_reject'] ?? false],
+                      'hold' => [__('Hold'), $review['can_hold'] ?? false],
+                    ];
+                    if (($review['can_queue'] ?? false) || ($review['can_record_external'] ?? false)) {
+                      $actions['release'] = [__('Make payment'), true];
+                    }
                   @endphp
                   <tr role="row">
                     <td role="cell">
                       <strong>{{ $item->organizer?->username ?? __('Organizer unavailable') }}</strong>
                       <span class="withdraw-queue__reference"><bdi>{{ $item->withdraw_id }}</bdi></span>
+                    </td>
+                    <td role="cell">
+                      <span class="withdraw-queue__cell-label" aria-hidden="true">{{ __('Requested') }}</span>
                       @if ($item->created_at)
-                        <time class="withdraw-queue__meta" datetime="{{ $item->created_at->toIso8601String() }}">{{ $item->created_at->translatedFormat('j M Y') }}</time>
+                        <time datetime="{{ $item->created_at->toIso8601String() }}">{{ $item->created_at->translatedFormat('j M Y') }}</time>
+                      @else
+                        —
                       @endif
                     </td>
                     <td role="cell" class="t-num">
@@ -119,10 +135,20 @@
                       @include('backend.withdraw.history.status')
                     </td>
                     <td role="cell" class="withdraw-queue__action">
-                      <a class="btn {{ $review ? 'btn-outline-primary' : 'btn-outline-secondary' }} btn-sm"
-                        href="{{ route('admin.withdraw.review', ['id' => $item->id] + $returnFilters) }}">
-                        {{ $action }}
-                      </a>
+                      <details class="withdraw-queue__menu" data-payout-menu="{{ $item->id }}">
+                        <summary class="btn btn-outline-primary btn-sm" aria-label="{{ __('Actions for :organizer', ['organizer' => $item->organizer?->username ?? $item->withdraw_id]) }}">{{ __('Actions') }}</summary>
+                        <ul>
+                          @foreach ($actions as $action => [$label, $available])
+                            <li>
+                              @if ($available)
+                                <a data-payout-dialog="{{ $action }}" href="{{ route('admin.withdraw.review', ['action' => $action] + $reviewUrl) }}">{{ $label }}</a>
+                              @else
+                                <button type="button" disabled>{{ $label }}</button>
+                              @endif
+                            </li>
+                          @endforeach
+                        </ul>
+                      </details>
                     </td>
                   </tr>
                 @endforeach
@@ -136,6 +162,22 @@
         <div class="card-footer withdraw-queue__pagination">{{ $collection->links() }}</div>
       @endif
     </div>
+
+    <dialog class="withdraw-review withdraw-review__dialog" id="payout-request-dialog" aria-label="{{ __('Payout request') }}"
+      data-loading="{{ __('Loading payout request…') }}"
+      @if ($reopen) data-payout-reopen="{{ $reopen->id }}" data-payout-action="{{ $reopenAction }}" @endif>
+      <form method="dialog" class="withdraw-review__close">
+        <button type="submit" class="btn btn-outline-secondary btn-sm" aria-label="{{ __('Close payout request') }}">{{ __('Close') }}</button>
+      </form>
+      <div data-payout-content>
+        @if ($reopen)
+          @include('backend.withdraw.history.review-card', [
+            'item' => $reopen, 'review' => $payoutReviews[$reopen->id] ?? null,
+            'activeAction' => $reopenAction, 'asDialog' => true,
+          ])
+        @endif
+      </div>
+    </dialog>
 
     @if ($payoutDisputes->isNotEmpty())
       <details class="card withdraw-queue__disputes" id="payout-disputes" @if (old('dispute_id')) open @endif>
@@ -176,4 +218,8 @@
       </details>
     @endif
   </section>
+@endsection
+
+@section('script')
+  <script src="{{ asset('assets/admin/js/payout-requests.js') }}?v={{ tica_asset_version('assets/admin/js/payout-requests.js') }}" defer></script>
 @endsection

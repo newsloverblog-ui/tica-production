@@ -30,9 +30,9 @@ class LifecycleMailServiceTest extends TestCase
 
     public function test_catalog_contains_every_requested_buyer_and_organizer_flow(): void
     {
-        $this->assertCount(19, LifecycleMailCatalog::kinds());
+        $this->assertCount(20, LifecycleMailCatalog::kinds());
         $this->assertSame(10, collect(LifecycleMailCatalog::kinds())->filter(fn ($kind) => str_starts_with($kind, 'buyer.'))->count());
-        $this->assertSame(9, collect(LifecycleMailCatalog::kinds())->filter(fn ($kind) => str_starts_with($kind, 'organizer.'))->count());
+        $this->assertSame(10, collect(LifecycleMailCatalog::kinds())->filter(fn ($kind) => str_starts_with($kind, 'organizer.'))->count());
 
         foreach (LifecycleMailCatalog::kinds() as $kind) {
             $message = LifecycleMailCatalog::compose($kind, [
@@ -50,6 +50,8 @@ class LifecycleMailServiceTest extends TestCase
     {
         $message = LifecycleMailCatalog::compose(LifecycleMailCatalog::BUYER_ORDER_CONFIRMATION, [
             'first_name' => 'Ada', 'event_title' => 'Tica Live', 'order_reference' => 'TIC-1042',
+            'event_image' => 'https://tica.test/flyers/tica-live.jpg', 'event_date' => 'Sat, 28 Nov 2026',
+            'event_time' => '3:59 PM', 'event_venue' => 'Owerri, Nigeria',
             'ticket_count' => 2, 'subtotal' => '₦20,000', 'booking_fee' => '₦1,200',
             'total' => '₦21,200', 'tickets_url' => 'https://tica.test/tickets',
             'calendar_url' => 'https://tica.test/calendar',
@@ -61,12 +63,20 @@ class LifecycleMailServiceTest extends TestCase
         $html = view('emails.lifecycle', compact('message'))->render();
 
         $this->assertStringContainsString('tica', $html);
+        $this->assertStringContainsString('Let the night begin.', $html);
+        $this->assertStringContainsString('Hi Ada, your booking for Tica Live is confirmed.', $html);
+        $this->assertStringContainsString('https://tica.test/flyers/tica-live.jpg', $html);
+        $this->assertStringContainsString('Owerri, Nigeria', $html);
+        $this->assertStringContainsString('Order summary', $html);
+        $this->assertStringContainsString('2 × General admission', $html);
         $this->assertStringContainsString('Booking fee', $html);
         $this->assertStringContainsString('₦1,200', $html);
         $this->assertSame(2, substr_count($html, 'Ticket QR code'));
         $this->assertStringContainsString('Open tickets', $html);
         $this->assertStringContainsString('Add to calendar', $html);
         $this->assertStringContainsString('before leaving home', $html);
+        $this->assertLessThan(strpos($html, 'Open tickets'), strpos($html, 'email-event-overlay" height='));
+        $this->assertStringContainsString('/policies/privacy', $html);
     }
 
     public function test_queue_once_is_encrypted_durable_and_idempotent_for_a_source(): void

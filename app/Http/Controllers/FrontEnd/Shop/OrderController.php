@@ -24,7 +24,7 @@ use App\Http\Controllers\FrontEnd\Shop\PaymentGateway\YocoController;
 use App\Models\ShopManagement\ProductContent;
 use App\Models\ShopManagement\ProductOrder;
 use App\Models\BasicSettings\Basic;
-use App\Models\BasicSettings\MailTemplate;
+use App\Services\MailTemplateService;
 use App\Models\ShopManagement\OrderItem;
 use App\Models\PaymentGateway\OfflineGateway;
 use App\Models\PaymentGateway\OnlineGateway;
@@ -347,30 +347,16 @@ class OrderController extends Controller
       return true;
     }
 
-    // first get the mail template info from db
-    $mailTemplate = MailTemplate::where('mail_type', 'product_order')->first();
-    $mailSubject = $mailTemplate->mail_subject;
-    $mailBody = $mailTemplate->mail_body;
-
-    // second get the website title & mail's smtp info from db
-    $info = DB::table('basic_settings')
-      ->select('website_title')
-      ->first();
-
-    $customerName = $orderInfo->billing_fname . ' ' . $orderInfo->billing_lname;
-    $orderId = $orderInfo->order_number;
-
-    $websiteTitle = $info->website_title;
-
-    $mailBody = str_replace('{customer_name}', $customerName, $mailBody);
-    $mailBody = str_replace('{order_id}', $orderId, $mailBody);
-    $mailBody = str_replace('{website_title}', $websiteTitle, $mailBody);
+    $mail = app(MailTemplateService::class)->render('product_order', [
+      'customer_name' => $orderInfo->billing_fname . ' ' . $orderInfo->billing_lname,
+      'order_id' => $orderInfo->order_number,
+    ]);
 
     try {
       app(ConfiguredMailer::class)->sendHtml(
         $orderInfo->billing_email,
-        $mailSubject,
-        $mailBody,
+        $mail['subject'],
+        $mail['html'],
         [app(ProductOrderDocumentStorage::class)->attachmentPath($orderInfo)]
       );
 

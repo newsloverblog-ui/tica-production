@@ -2002,21 +2002,8 @@ html.filters-open{overflow:hidden}
 .spot:hover .spot-prog.run,.spot:focus-within .spot-prog.run{animation-play-state:paused}
 @keyframes spotprog{to{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){.spot-prog{display:none}}
-/* v37: cookie consent + nearby suggestions */
-.ck-banner{background:#f6f8fc;color:var(--ink);border-bottom:1px solid var(--line)}
-.ck-banner[hidden]{display:none}
-.ckb-layout{display:flex;align-items:center;justify-content:space-between;gap:8px 20px;padding-block:10px}
-.ckb-main h2{margin:0;font-size:14px;font-weight:650;line-height:1.25}
-.ckb-main p{margin:3px 0 0;color:#526079;font-size:13px;line-height:1.4}
-.ckb-main a{color:var(--indigo-2);text-decoration:underline;text-underline-offset:2px}
-.ckb-acts{display:flex;flex:none;gap:6px}
-.ckb-acts .btn,.ck-dacts .btn{min-height:44px;padding:0 10px}
-.ckb-acts .btn{white-space:nowrap}
-@media (max-width:700px){
-  .ckb-layout{display:grid;grid-template-columns:minmax(0,1fr)}
-  .ckb-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-  .ckb-acts .btn{min-width:0;padding-inline:4px;white-space:normal}
-}
+/* Cookie settings and nearby suggestions */
+.ck-dacts .btn{min-height:44px;padding:0 10px}
 .ck-dlg{border:0;border-radius:20px;padding:22px;width:min(480px,calc(100% - 24px));color:var(--ink);box-shadow:0 24px 64px rgba(11,36,71,.4)}
 .ck-dlg::backdrop{background:rgba(11,36,71,.6)}
 .ck-dlg[open]{animation:modalIn .24s cubic-bezier(.2,.7,.2,1) both}
@@ -2048,7 +2035,7 @@ html.filters-open{overflow:hidden}
 .nb-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 @media (max-width:900px){.nb{left:50%;bottom:auto;top:calc(var(--menu-top,72px) + 10px);transform:translate(-50%,-12px);max-width:calc(100% - 24px);width:max-content}.nb.on{transform:translate(-50%,0)}}
 @media (prefers-reduced-motion:reduce){.nb{transition:opacity .2s}}
-@media print{.ck-banner,.nb{display:none!important}}
+@media print{.nb{display:none!important}}
 /* v39: organiser workspace */
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .od{grid-template-columns:256px minmax(0,1fr)}

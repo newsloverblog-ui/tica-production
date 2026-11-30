@@ -4,7 +4,7 @@ namespace App\Http\Controllers\BackEnd\ShopManagement;
 
 use App\Http\Controllers\Controller;
 use App\Models\BasicSettings\Basic;
-use App\Models\BasicSettings\MailTemplate;
+use App\Services\MailTemplateService;
 use App\Models\PaymentGateway\OfflineGateway;
 use App\Models\PaymentGateway\OnlineGateway;
 use App\Models\ShopManagement\OrderItem;
@@ -189,30 +189,14 @@ class ProductOrderController extends Controller
 
   public function sendOrderMail($orderInfo, $title)
   {
-    // first get the mail template info from db
-    $mailTemplate = MailTemplate::where('mail_type', 'product_shipping')->first();
-    $mailSubject = $mailTemplate->mail_subject;
-    $mailBody = $mailTemplate->mail_body;
-
-    // second get the website title & mail's smtp info from db
-    $info = DB::table('basic_settings')
-      ->select('website_title')
-      ->first();
-
-    $customerName = $orderInfo->billing_fname . ' ' . $orderInfo->billing_lname;
-    $orderId = $orderInfo->order_number;
-    $orderStatus = $orderInfo->order_status;
-
-    $websiteTitle = $info->website_title;
-
-    $mailBody = str_replace('{customer_name}', $customerName, $mailBody);
-    $mailBody = str_replace('{order_id}', $orderId, $mailBody);
-    $mailBody = str_replace('{status}', $orderStatus, $mailBody);
-    $mailBody = str_replace('{website_title}', $websiteTitle, $mailBody);
-
     try {
+      $mail = app(MailTemplateService::class)->render('product_shipping', [
+        'customer_name' => $orderInfo->billing_fname . ' ' . $orderInfo->billing_lname,
+        'order_id' => $orderInfo->order_number,
+        'status' => $orderInfo->order_status,
+      ]);
       app(ApplicationMailService::class)->queueHtml(
-        'product_order_status', $orderInfo->billing_email, $mailSubject, $mailBody, [], null, $orderInfo
+        'product_order_status', $orderInfo->billing_email, $mail['subject'], $mail['html'], [], null, $orderInfo
       );
 
       return;

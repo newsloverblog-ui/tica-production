@@ -405,6 +405,7 @@ class EventController extends Controller
     $event = Event::where('id', $request->event_id)
       ->where('organizer_id', Auth::guard('organizer')->id())
       ->firstOrFail();
+    abort_if($event->isArchived(), 409, 'Restore this event from Archived before editing it.');
     $oldStart = app(EventLifecycleNotificationService::class)->start($event);
     if ($request->hasFile('thumbnail')) {
       $filename = $this->imageName($img);

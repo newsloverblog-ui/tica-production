@@ -6,8 +6,10 @@ use App\Console\Commands\ReconcilePaystackPayouts;
 use App\Http\Controllers\BackEnd\WithdrawController;
 use App\Jobs\SubmitPaystackPayout;
 use App\Jobs\SendPayoutStatusNotification;
+use App\Jobs\SendApplicationMailDelivery;
 use App\Mail\PayoutStatusMail;
 use App\Models\Admin;
+use App\Models\ApplicationMailDelivery;
 use App\Models\Organizer;
 use App\Models\OrganizerPayoutAccount;
 use App\Models\PayoutTransfer;
@@ -15,6 +17,7 @@ use App\Models\Transaction;
 use App\Models\Withdraw;
 use App\Services\PaystackGatewayClient;
 use App\Services\PayoutTransferService;
+use App\Support\LifecycleMailCatalog;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Console\Isolatable;
@@ -142,6 +145,17 @@ class PayoutTransferServiceTest extends TestCase
         $missingMigration = $render($controller->review($withdrawal->id)->getData());
         $this->assertStringContainsString('Apply the payout approval database migration to approve this withdrawal.', $missingMigration);
         $this->assertStringNotContainsString('Approve withdrawal', $missingMigration);
+
+        $this->app->instance('request', Request::create(route('admin.withdraw.review', [
+            'id' => $withdrawal->id, 'dialog' => 1, 'action' => 'hold',
+        ])));
+        view()->share('errors', new \Illuminate\Support\ViewErrorBag());
+        $dialog = $controller->review($withdrawal->id);
+        $this->assertStringContainsString('no-store', $dialog->headers->get('Cache-Control'));
+        $this->assertStringContainsString('data-payout-review', $dialog->getContent());
+        $this->assertStringContainsString('data-payout-step="hold"  open', $dialog->getContent());
+        $this->assertStringContainsString($account->maskedNumber(), $dialog->getContent());
+        $this->assertStringNotContainsString($account->account_number, $dialog->getContent());
     }
 
     public function test_repeated_approval_keeps_original_approver_and_hold_clears_approval(): void
@@ -158,6 +172,49 @@ class PayoutTransferServiceTest extends TestCase
         $this->assertNull($held->release_approval);
         $this->expectExceptionMessage('A fresh approval is required');
         $transfers->queue($withdrawal->id, 19);
+    }
+
+    public function test_approval_and_recorded_payment_queue_distinct_emails_once(): void
+    {
+        Queue::fake();
+        [$organizer, $account, $withdrawal] = $this->payoutFixture();
+        $withdrawal->forceFill(['release_approval' => null])->save();
+        foreach ([
+            '2026_11_03_150000_create_application_mail_deliveries_table.php',
+            '2026_11_05_160000_add_application_mail_dispatch_metadata.php',
+            '2026_11_10_121000_add_dedupe_key_to_application_mail_deliveries.php',
+        ] as $migration) {
+            (require database_path('migrations/'.$migration))->up();
+        }
+        $transfers = app(PayoutTransferService::class);
+        $fingerprint = $transfers->approvalFingerprint($withdrawal, $account);
+
+        $transfers->approveRelease($withdrawal->id, 999, $fingerprint);
+        $transfers->approveRelease($withdrawal->id, 19, $fingerprint);
+
+        $this->assertDatabaseCount('application_mail_deliveries', 1);
+        $delivery = ApplicationMailDelivery::firstOrFail();
+        $this->assertSame(LifecycleMailCatalog::ORGANIZER_PAYOUT_APPROVED, $delivery->kind);
+        $this->assertSame($organizer->email, $delivery->recipient_email);
+        $this->assertStringContainsString('awaiting payment', $delivery->body);
+        $this->assertSame(Withdraw::STATUS_PENDING, (int) $withdrawal->fresh()->status);
+        $this->assertDatabaseCount('payout_transfers', 0);
+        Queue::assertPushed(SendApplicationMailDelivery::class, 1);
+
+        Auth::guard('admin')->setUser(Admin::findOrFail(19));
+        $payment = Request::create(route('admin.witdraw.approve_withdraw', $withdrawal->id), 'POST', [
+            'payout_reference' => 'BANK-CONFIRMED-1',
+        ]);
+        $controller = app(WithdrawController::class);
+        $this->assertTrue($controller->approve($payment, $withdrawal->id)->getSession()->get('payout_review_notice.success'));
+        $controller->approve($payment, $withdrawal->id);
+
+        $this->assertSame(Withdraw::STATUS_PAID, (int) $withdrawal->fresh()->status);
+        $this->assertDatabaseCount('application_mail_deliveries', 2);
+        $paid = ApplicationMailDelivery::where('kind', LifecycleMailCatalog::ORGANIZER_PAYOUT_SENT)->firstOrFail();
+        $this->assertSame($organizer->email, $paid->recipient_email);
+        $this->assertStringContainsString('BANK-CONFIRMED-1', $paid->body);
+        Queue::assertPushed(SendApplicationMailDelivery::class, 2);
     }
 
     public function test_queue_fails_closed_when_withdrawal_financial_evidence_is_missing_or_duplicated(): void

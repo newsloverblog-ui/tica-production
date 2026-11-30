@@ -4,7 +4,7 @@ namespace App\Http\Controllers\BackEnd;
 
 use App\Http\Controllers\Controller;
 use App\Models\BasicSettings\Basic;
-use App\Models\BasicSettings\MailTemplate;
+use App\Services\MailTemplateService;
 use App\Models\PaystackDispute;
 use App\Models\Withdraw;
 use App\Models\PayoutDispute;
@@ -13,7 +13,9 @@ use App\Services\WithdrawalDecisionService;
 use App\Services\PayoutTransferService;
 use App\Services\ApplicationMailService;
 use App\Services\DataExportService;
+use App\Services\LifecycleMailService;
 use App\Services\WithdrawalExportQueryService;
+use App\Support\LifecycleMailCatalog;
 use DomainException;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\Eloquent\Builder;
@@ -47,14 +49,22 @@ class WithdrawController extends Controller
   public function review(int $id)
   {
     $item = $this->withReviewDetails(Withdraw::query())->findOrFail($id);
-    [$reviews, $transfersEnabled] = $this->releaseReviews([$item], PaystackDispute::holdsOrganizer((int) $item->organizer_id));
+    [$reviews, $transfersEnabled] = $this->releaseReviews([$item]);
 
-    return view('backend.withdraw.history.review', [
+    $data = [
       'item' => $item,
       'review' => $reviews[$id] ?? null,
       'transfersEnabled' => $transfersEnabled,
       'currencyInfo' => $this->getCurrencyInfo(),
-    ]);
+      'activeAction' => request()->query('action'),
+    ];
+
+    if (request()->boolean('dialog')) {
+      return response()->view('backend.withdraw.history.review-card', $data)
+        ->header('Cache-Control', 'private, no-store');
+    }
+
+    return view('backend.withdraw.history.review', $data);
   }
 
   private function withReviewDetails(Builder $query): Builder
@@ -70,7 +80,7 @@ class WithdrawController extends Controller
     ]);
   }
 
-  private function releaseReviews(iterable $withdrawals, bool $disputeHold = false): array
+  private function releaseReviews(iterable $withdrawals): array
   {
     $payoutApprovalAvailable = Schema::hasColumn('withdraws', 'release_approval');
     $payoutAdmin = Auth::guard('admin')->user();
@@ -80,12 +90,15 @@ class WithdrawController extends Controller
     $transfers = app(PayoutTransferService::class);
     $payoutReviews = [];
 
+    $disputeHolds = [];
     foreach ($withdrawals as $withdrawal) {
       if (!in_array((int) $withdrawal->status, [Withdraw::STATUS_PENDING, Withdraw::STATUS_HELD], true)) {
         continue;
       }
 
       $account = $withdrawal->payoutAccount;
+      $organizerId = (int) $withdrawal->organizer_id;
+      $disputeHold = $disputeHolds[$organizerId] ??= PaystackDispute::holdsOrganizer($organizerId);
       $blocker = match (true) {
         !$payoutApprovalAvailable => __('Apply the payout approval database migration to approve this withdrawal.'),
         !$canManagePayout => __('Reviewing a payout requires an active admin with Withdraw Method permission.'),
@@ -112,6 +125,8 @@ class WithdrawController extends Controller
         'can_approve' => $fingerprint !== null && $canApprovePayout && !$approved,
         'can_queue' => $canRelease && $transfersEnabled,
         'can_record_external' => $canRelease && !$withdrawal->latestPayoutTransfer,
+        'can_hold' => $canManagePayout && (int) $withdrawal->status === Withdraw::STATUS_PENDING,
+        'can_reject' => $canManagePayout,
         'can_release' => $canRelease,
         'fingerprint' => $fingerprint,
         'expires_at' => $approval['expires_at'] ?? null,
@@ -226,23 +241,37 @@ class WithdrawController extends Controller
         url('/dashboard/payouts'),
       );
 
-      $template = MailTemplate::query()->where('mail_type', $paid ? 'withdraw_approve' : 'withdraw_rejected')->firstOrFail();
-      $settings = Basic::query()->first();
       $organizer = $withdrawal->organizer()->firstOrFail();
+      if ($paid) {
+        $account = $withdrawal->payoutAccount;
+        app(LifecycleMailService::class)->queueOnce(LifecycleMailCatalog::ORGANIZER_PAYOUT_SENT, $organizer->email, [
+          'organizer_name' => $organizer->username,
+          'payout_amount' => ($account?->currency ?? 'NGN') . ' ' . number_format((float) $withdrawal->payable_amount, 2),
+          'payout_reference' => $withdrawal->payout_reference,
+          'bank_name' => $account?->bank_name,
+          'masked_account_number' => $account?->maskedNumber(),
+          'finance_url' => route('organizer.finance.index'),
+        ], $withdrawal);
+
+        return $this->payoutNotice($message);
+      }
+      $settings = Basic::query()->first();
       $symbol = $settings->base_currency_symbol ?? '';
-      $body = strtr($template->mail_body, [
-        '{organizer_username}' => $organizer->username,
-        '{withdraw_id}' => $withdrawal->withdraw_id,
-        '{current_balance}' => $symbol . $organizer->amount,
-        '{withdraw_amount}' => $symbol . $withdrawal->amount,
-        '{charge}' => $symbol . $withdrawal->total_charge,
-        '{payable_amount}' => $symbol . $withdrawal->payable_amount,
-        '{withdraw_method}' => (string) $withdrawal->method()->value('name'),
-        '{website_title}' => $settings->website_title ?? '',
+      $rendered = app(MailTemplateService::class)->render('withdraw_rejected', [
+        'organizer_username' => $organizer->username,
+        'withdraw_id' => $withdrawal->withdraw_id,
+        'current_balance' => $symbol . $organizer->amount,
+        'withdraw_amount' => $symbol . $withdrawal->amount,
+        'charge' => $symbol . $withdrawal->total_charge,
+        'payable_amount' => $symbol . $withdrawal->payable_amount,
+        'withdraw_method' => (string) $withdrawal->method()->value('name'),
+        'transaction_id' => $withdrawal->transaction_id ?? null,
+        'action_url' => route('organizer.finance.index'),
+        'action_label' => 'View withdrawal status',
       ]);
 
       app(ApplicationMailService::class)->queueHtml(
-        $paid ? 'withdrawal_paid' : 'withdrawal_rejected', $organizer->email, $template->mail_subject, $body, [], null, $withdrawal,
+        'withdrawal_rejected', $organizer->email, $rendered['subject'], $rendered['html'], [], null, $withdrawal,
       );
     } catch (\Throwable $exception) {
       report($exception);
@@ -266,7 +295,10 @@ class WithdrawController extends Controller
 
   private function payoutNotice(string $message, bool $success = true, ?string $action = null)
   {
-    return back()->with('payout_review_notice', compact('message', 'success', 'action'));
+    return back()->with('payout_review_notice', [
+      ...compact('message', 'success', 'action'),
+      'request_id' => request()->route('id'),
+    ]);
   }
 
   public function approveRelease(Request $request, int $id, PayoutTransferService $transfers)

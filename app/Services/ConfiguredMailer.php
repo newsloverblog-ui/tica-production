@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\EmailLayout;
 use InvalidArgumentException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -36,7 +37,7 @@ class ConfiguredMailer
         $fromName = trim((string) ($settings?->from_name ?: config('app.name')));
         $validReplyTo = filter_var($replyTo, FILTER_VALIDATE_EMAIL) ? $replyTo : null;
 
-        Mail::html($html, function ($message) use (
+        Mail::html(EmailLayout::render($subject, $html), function ($message) use (
             $recipient, $subject, $attachments, $from, $fromName, $validReplyTo
         ): void {
             $message->to($recipient)->subject($subject);

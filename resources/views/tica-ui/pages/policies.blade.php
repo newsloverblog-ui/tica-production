@@ -203,7 +203,7 @@
 
   <section id="pol-cookies" class="lg-sec">
     <h2>Cookies and location</h2>
-    <p>Cookies are small files saved by your browser. We only use optional cookies if you agree. You can change your choice at any time from <a href="/policies/cookies" data-cookie-open>Cookie settings</a>, also in the footer. We ask again every 12 months.</p>
+    <p>Cookies are small files saved by your browser. We only use optional cookies if you agree. You can change your choice at any time from <a href="/policies/cookies" data-cookie-open>Cookie settings</a>, also in the footer. Saved preferences expire after 12 months.</p>
     <div class="lg-table four" role="table" aria-label="Cookies TICA uses">
       <div class="lg-tr lg-th" role="row"><span role="columnheader">Cookie</span><span role="columnheader">What it does</span><span role="columnheader">Type</span><span role="columnheader">How long</span></div>
       <div class="lg-tr" role="row"><span role="cell"><code>tica_session</code></span><span role="cell">Keeps you logged in and protects forms from attack</span><span role="cell">Essential</span><span role="cell">Until you log out, or 30 days</span></div>

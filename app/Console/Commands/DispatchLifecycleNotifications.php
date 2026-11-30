@@ -52,6 +52,7 @@ class DispatchLifecycleNotifications extends Command
                     if ($minutes >= 1380 && $minutes <= 1500) {
                         $count += $this->queueBuyerNotice($event, LifecycleMailCatalog::BUYER_EVENT_REMINDER, [
                             'event_name' => $event->information->title ?? 'Your event',
+                            'event_image' => \App\Support\PublicImage::flyer($event->thumbnail),
                             'event_date' => $start->format('D, j M Y · g:i A'),
                             'doors_open' => $start->copy()->subHour()->format('g:i A'),
                             'venue' => $this->venue($event),
@@ -95,6 +96,7 @@ class DispatchLifecycleNotifications extends Command
                         'event_title' => $event?->information?->title ?: 'your event',
                         'amount' => strtoupper((string) $intent->currency).' '.number_format((float) $intent->amount, 2),
                         'reference' => $intent->reference,
+                        'hold_expires_at' => $intent->expires_at?->format('D, j M Y · g:i A'),
                         'checkout_link' => URL::temporarySignedRoute(
                             'event_booking.paystack.recovery', now()->addHours(24), ['reference' => $intent->reference]
                         ),
@@ -112,6 +114,8 @@ class DispatchLifecycleNotifications extends Command
             ->chunkById(100, function ($bookings) use ($kind, $data, $dedupe, &$queued): void {
                 foreach ($bookings as $booking) {
                     $payload = $data;
+                    $payload['ticket_quantity'] = $booking->quantity;
+                    $payload['order_reference'] = $booking->order_reference;
                     $payload['order_url'] = url('/customer/booking/details/' . $booking->id);
                     $payload['ticket_link'] = $payload['order_url'];
                     $payload['customer_name'] = trim((string) $booking->fname.' '.(string) $booking->lname) ?: 'there';
@@ -135,6 +139,9 @@ class DispatchLifecycleNotifications extends Command
             $event->organizer->email,
             [
                 'event_name' => $event->information->title ?? 'Your event',
+                'event_image' => \App\Support\PublicImage::flyer($event->thumbnail),
+                'event_date' => app(EventLifecycleNotificationService::class)->start($event)?->format('D, j M Y · g:i A'),
+                'event_venue' => $this->venue($event),
                 'organizer_name' => $event->organizer->username ?: 'there',
                 'sold_out' => $soldOut,
                 'tickets_sold' => $sold,

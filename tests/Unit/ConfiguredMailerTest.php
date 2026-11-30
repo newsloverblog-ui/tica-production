@@ -50,6 +50,8 @@ class ConfiguredMailerTest extends TestCase
             $this->assertSame('reply@example.com', $sentMessage->getReplyTo()[0]->getAddress());
             $this->assertSame('Your ticket', $sentMessage->getSubject());
             $this->assertCount(1, $sentMessage->getAttachments());
+            $this->assertStringContainsString('<p>Ready</p>', $sentMessage->getHtmlBody());
+            $this->assertStringContainsString('Contact TICA support', $sentMessage->getHtmlBody());
         } finally {
             @unlink($attachment);
         }

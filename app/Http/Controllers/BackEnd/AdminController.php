@@ -120,7 +120,7 @@ class AdminController extends Controller
         'admin_password_reset',
         $request->email,
         'Reset Password',
-        'Hello ' . e($admin->first_name) . ',<br/><br/>We received a request to reset your password. This link expires in 60 minutes and can only be used once:<br/><br/><a href="' . e($resetUrl) . '">Reset password</a><br/><br/>If you did not request this, you can ignore this email.<br/><br/>Thank you.',
+        '<p>Hello ' . e($admin->first_name) . ',</p><p>We received a request to reset your password. This link expires in 60 minutes and can only be used once.</p><p><a href="' . e($resetUrl) . '">Reset password</a></p><p>If you did not request this, you can ignore this email.</p>',
         [],
         null,
         $admin

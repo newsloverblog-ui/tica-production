@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\ApplicationMailDelivery;
 use App\Models\BasicSettings\MailTemplate;
+use App\Support\EmailLayout;
 use App\Support\MailTemplateCatalog;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -40,9 +41,15 @@ class MailTemplateService
             $escaped = e((string) $value);
             $subject = str_replace('{'.$placeholder.'}', strip_tags($escaped), $subject);
             $body = str_replace('{'.$placeholder.'}', $escaped, $body);
+            // The Admin editor's HTML sanitizer URL-encodes placeholders in links.
+            if (preg_match('~^https?://~i', (string) $value)) {
+                $body = str_ireplace(rawurlencode('{'.$placeholder.'}'), $escaped, $body);
+            }
         }
 
-        return ['subject' => trim($subject), 'html' => $body, 'type' => $type];
+        $subject = trim($subject);
+
+        return ['subject' => $subject, 'html' => EmailLayout::render($subject, $body, $type, $data), 'type' => $type];
     }
 
     public function queueSafely(
@@ -124,7 +131,8 @@ class MailTemplateService
         $data['ticket_quantity'] ??= $data['ticket_count'] ?? null;
         $data['amount'] ??= $data['refund_amount'] ?? $data['payout_amount'] ?? $data['gross_amount'] ?? null;
         $data['reference'] ??= $data['refund_reference'] ?? $data['payout_reference'] ?? $data['order_reference'] ?? null;
-        $data['dashboard_link'] ??= $data['finance_url'] ?? $data['order_url'] ?? $data['analytics_url'] ?? $data['account_url'] ?? null;
+        $data['dashboard_link'] ??= $data['finance_url'] ?? $data['order_url'] ?? $data['booking_url']
+            ?? $data['analytics_url'] ?? $data['account_url'] ?? $data['tickets_manage_url'] ?? null;
         $data['event_link'] ??= $data['event_url'] ?? null;
         $data['ticket_link'] ??= $data['tickets_url'] ?? $data['order_url'] ?? null;
         $data['verification_link'] ??= $data['verification_url'] ?? null;

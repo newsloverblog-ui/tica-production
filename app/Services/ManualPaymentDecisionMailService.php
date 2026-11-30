@@ -8,6 +8,8 @@ use App\Models\Event\Booking;
 use App\Models\Event\EventContent;
 use App\Models\Language;
 use App\Models\ShopManagement\ProductOrder;
+use App\Support\EmailLayout;
+use App\Support\PublicImage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use RuntimeException;
@@ -50,7 +52,14 @@ class ManualPaymentDecisionMailService
         app(ConfiguredMailer::class)->sendHtml(
             (string) $booking->email,
             (string) $template->mail_subject,
-            $body
+            EmailLayout::render((string) $template->mail_subject, $body, 'event_booking_rejected', [
+                'event_title' => $content->title,
+                'event_image' => PublicImage::flyer($event->thumbnail),
+                'event_date' => $booking->event_date,
+                'event_venue' => $content->address,
+                'ticket_quantity' => $booking->quantity,
+                'order_id' => $booking->booking_id,
+            ])
         );
     }
 
@@ -74,7 +83,9 @@ class ManualPaymentDecisionMailService
         app(ConfiguredMailer::class)->sendHtml(
             (string) $order->billing_email,
             (string) $template->mail_subject,
-            $body
+            EmailLayout::render((string) $template->mail_subject, $body, 'product_order', [
+                'order_id' => $order->order_number,
+            ])
         );
     }
 

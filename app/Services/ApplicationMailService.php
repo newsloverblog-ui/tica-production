@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Jobs\SendApplicationMailDelivery;
 use App\Models\ApplicationMailDelivery;
+use App\Support\EmailLayout;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -43,6 +44,9 @@ class ApplicationMailService
         }
         if ($replyTo !== null && !filter_var($replyTo, FILTER_VALIDATE_EMAIL)) {
             throw new InvalidArgumentException('A valid reply-to email address is required.');
+        }
+        if (in_array($kind, ['admin_password_reset', 'customer_password_reset', 'organizer_password_reset'], true)) {
+            $body = EmailLayout::render($subject, $body, 'reset_password', ['recipient_email' => $recipient]);
         }
         [$actorType, $actorId] = $this->actor();
 

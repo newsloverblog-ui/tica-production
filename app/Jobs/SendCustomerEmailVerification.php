@@ -77,13 +77,13 @@ class SendCustomerEmailVerification implements ShouldQueue, ShouldBeEncrypted, S
             $settings = DB::table('basic_settings')->select('website_title')->first();
             $subject = (string) ($template?->mail_subject ?: 'Verify your Tica email');
             $body = (string) ($template?->mail_body
-                ?: 'Hello {username},<br><br>Please verify your email address: {verification_link}<br><br>{website_title}');
+                ?: '<p>Hello {username},</p><p>Please verify your email address.</p><p>{verification_link}</p><p>{website_title}</p>');
             $url = $verifications->verificationUrl($customer, $delivery);
             $body = str_replace('{username}', e(trim((string) $customer->fname.' '.(string) $customer->lname)), $body);
             $body = str_replace('{verification_link}', '<a href="'.e($url).'">Verify email address</a>', $body);
             $body = str_replace('{website_title}', e((string) ($settings?->website_title ?: config('app.name'))), $body);
 
-            Mail::to($customer->email)->send(new CustomerEmailVerificationMail($subject, $body));
+            Mail::to($customer->email)->send(new CustomerEmailVerificationMail($subject, $body, $customer->email));
 
             $delivery->forceFill([
                 'status' => 'sent', 'sent_at' => now(), 'processing_at' => null, 'last_error' => null,
