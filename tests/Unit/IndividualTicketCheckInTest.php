@@ -3,6 +3,7 @@
 namespace Tests\Unit;
 
 use App\Http\Controllers\BackEnd\Organizer\OrganizerController;
+use App\Http\Controllers\BackEnd\Organizer\ScannerMetricsController;
 use App\Models\Event\Booking;
 use App\Models\Event\BookingTicket;
 use App\Models\Organizer;
@@ -124,6 +125,44 @@ class IndividualTicketCheckInTest extends TestCase
             $this->assertSame(403, $exception->getStatusCode());
         }
         $this->assertSame('issued', $unit->fresh()->status);
+    }
+
+    public function test_event_picker_lists_owned_ticketed_events_and_marks_ended_events_for_review(): void
+    {
+        $owner = $this->organizer();
+        $other = $this->organizer();
+        Auth::guard('organizer')->login($owner);
+        $past = $this->unit($this->booking($owner->id, 1, 50), 1);
+        $this->booking($owner->id, 1, 51);
+        $this->booking($owner->id, 1, 52);
+        $this->booking($owner->id, 1, 53);
+        $this->booking($owner->id, 1, 54);
+        $this->booking($owner->id, 1, 55);
+        $this->booking($other->id, 1, 56);
+
+        DB::table('events')->where('id', 50)->update([
+            'start_date' => now()->subDays(6)->toDateString(),
+            'end_date' => now()->subDays(5)->toDateString(),
+        ]);
+        DB::table('events')->where('id', 52)->update(['date_type' => 'multiple', 'end_date' => now()->subDay()->toDateString()]);
+        DB::table('event_dates')->insert([
+            ['event_id' => 52, 'end_date' => now()->subDay()->toDateString(), 'end_time' => '20:00:00'],
+            ['event_id' => 52, 'end_date' => now()->addDay()->toDateString(), 'end_time' => '20:00:00'],
+        ]);
+        DB::table('events')->where('id', 53)->update(['cancelled_at' => now()]);
+        DB::table('events')->where('id', 54)->update(['registration_mode' => 'corporate']);
+        DB::table('events')->where('id', 55)->update(['status' => 0]);
+
+        $response = app()->call([app(ScannerMetricsController::class), 'events']);
+        $events = $response->getData(true)['events'];
+        $this->assertSame([50 => true, 51 => false, 52 => false], array_column($events, 'ended', 'id'));
+
+        $request = $this->organizerScanRequest('scan', [
+            'booking_id' => signedTicketUnitPayload($past->public_id, $past->event_id),
+            'event_id' => $past->event_id,
+        ]);
+        $this->assertSame(403, (new OrganizerController())->check_qrcode($request)->getStatusCode());
+        $this->assertSame('issued', $past->fresh()->status);
     }
 
     public function test_missing_event_selection_is_rejected_without_admitting_ticket(): void
@@ -445,6 +484,15 @@ class IndividualTicketCheckInTest extends TestCase
             $table->id(); $table->unsignedBigInteger('organizer_id'); $table->integer('status');
             $table->date('start_date'); $table->time('start_time'); $table->date('end_date'); $table->time('end_time');
             $table->string('timezone');
+            $table->string('date_type')->nullable();
+            $table->timestamp('end_date_time')->nullable();
+            $table->string('lifecycle_status')->nullable();
+            $table->timestamp('cancelled_at')->nullable();
+            $table->string('registration_mode')->nullable();
+        });
+        Schema::create('event_dates', function (Blueprint $table) {
+            $table->id(); $table->unsignedBigInteger('event_id');
+            $table->date('start_date')->nullable(); $table->date('end_date'); $table->time('end_time');
         });
         Schema::create('booking_tickets', function (Blueprint $table) {
             $table->id(); $table->uuid('public_id')->unique(); $table->unsignedBigInteger('booking_id');

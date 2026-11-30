@@ -11,18 +11,16 @@ use Illuminate\Support\Facades\Auth;
 
 class ScannerMetricsController extends Controller
 {
-    public function events()
+    public function events(ScannerAdmissionPolicy $admission)
     {
-        $recent = now()->subDays(2);
+        $now = now();
         $events = Event::query()
             ->where('organizer_id', Auth::guard('organizer')->id())
             ->where('status', 1)
             ->whereNull('cancelled_at')
             ->where(fn ($query) => $query->whereNull('lifecycle_status')->orWhere('lifecycle_status', '!=', 'cancelled'))
             ->where(fn ($query) => $query->whereNull('registration_mode')->orWhere('registration_mode', '!=', 'corporate'))
-            ->where(fn ($query) => $query->where('end_date_time', '>=', $recent)
-                ->orWhereHas('dates', fn ($dates) => $dates->where('end_date_time', '>=', $recent)))
-            ->with('information:id,event_id,title')
+            ->with(['information:id,event_id,title', 'dates:id,event_id,start_date,end_date,end_time'])
             ->orderByRaw('CASE WHEN start_date IS NULL THEN 1 ELSE 0 END')
             ->orderBy('start_date')
             ->orderBy('id')
@@ -30,7 +28,8 @@ class ScannerMetricsController extends Controller
             ->map(fn (Event $event) => [
                 'id' => (int) $event->id,
                 'title' => $event->information?->title ?: __('Event #:id', ['id' => $event->id]),
-                'date' => $event->start_date,
+                'date' => $event->start_date ?: $event->dates->min('start_date'),
+                'ended' => $admission->hasEnded($event, $now),
             ]);
 
         return response()->json(['events' => $events])->header('Cache-Control', 'no-store, private');

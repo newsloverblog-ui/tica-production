@@ -970,6 +970,7 @@ document.addEventListener('click',function(ev){
 
 /* Tica gate check-in uses the organizer session online and an assigned device for gate staff. */
 var CK={total:0,in:0,log:[]},CKE=null,CKCAM=null,CKLAST={},CKSESSION=0;
+var CKSCANNABLE=false,CKMETRICS='loading',CKCAMRUN=0,CKCAMPENDING=false;
 var CKS={get:function(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},del:function(k){try{localStorage.removeItem(k)}catch(e){}}};
 var CKORGANIZER=!!window.TICA_ORG;
 function ckTime(){var d=new Date();return d.toLocaleTimeString('en-NG',{hour:'numeric',minute:'2-digit'})}
@@ -987,22 +988,36 @@ function ckIdle(message){
   p.className='ck-idle';p.textContent=message;
   result.replaceChildren(p);
 }
-function ckSelectEvent(eventId,message){
+function ckState(message,retry){
+  $('ck-state').hidden=!message;
+  $('ck-state-message').textContent=message||'';
+  $('ck-retry').hidden=!retry;
+}
+function ckSelectEvent(eventId,message,canScan){
   CKE=eventId;CKSESSION++;
+  CKSCANNABLE=!!eventId&&canScan!==false;
+  CKMETRICS='loading';
   CK={total:0,in:0,log:[]};CKLAST={};
   $('ck-found').replaceChildren();
-  if(!eventId&&CKCAM)ckStop();
-  $('ck-cam-go').disabled=!eventId;
+  if(!CKSCANNABLE)ckStop();
+  $('ck-grid').hidden=!eventId;
+  $('ck-grid').classList.toggle('history',!!eventId&&!CKSCANNABLE);
+  $('ck-scan-col').hidden=!CKSCANNABLE;
+  $('ck-cam-go').disabled=!CKSCANNABLE||CKCAMPENDING;
   ['ck-manual','ck-find'].forEach(function(id){
-    $(id).querySelectorAll('input,button').forEach(function(control){control.disabled=!eventId});
+    $(id).querySelectorAll('input,button').forEach(function(control){control.disabled=!CKSCANNABLE});
   });
-  ckIdle(message||(eventId?'Scan a ticket to see the result here.':'Choose an event to start check-in.'));
+  ckState(message||(eventId?(CKSCANNABLE?'':'This event has ended. You can still view its check-in totals.'):'Choose an event to start check-in.'));
+  ckIdle('Scan a ticket to see the result here.');
   ckDraw();
+  ckSync();
   if(eventId)ckMetrics();
 }
 function ckDraw(){
-  $('ck-in').textContent=CK.in.toLocaleString('en-NG');$('ck-total').textContent=CK.total.toLocaleString('en-NG');
-  $('ck-bar').style.width=(CK.total?Math.round(CK.in/CK.total*100):0)+'%';$('ck-left').textContent=Math.max(0,CK.total-CK.in).toLocaleString('en-NG')+' still to arrive';
+  $('ck-in').textContent=CK.loaded?CK.in.toLocaleString('en-NG'):'—';
+  $('ck-total').textContent=CK.loaded?CK.total.toLocaleString('en-NG'):'—';
+  $('ck-bar').style.width=(CK.total?Math.round(CK.in/CK.total*100):0)+'%';
+  $('ck-left').textContent=CK.loaded?Math.max(0,CK.total-CK.in).toLocaleString('en-NG')+(CKSCANNABLE?' still to arrive':' not checked in'):'';
   $('ck-log').innerHTML=CK.log.length?CK.log.slice(0,6).map(function(l){return '<li class="'+l.k+'"><i aria-hidden="true"></i><div><b>'+esc(l.name)+'</b><span>'+esc(l.sub)+'</span></div><time>'+l.t+'</time></li>'}).join(''):'<li class="none">No scans yet at this gate.</li>';
 }
 function ckShow(k,title,lines){
@@ -1016,12 +1031,16 @@ function ckMetrics(){
   if(!CKE)return;
   var selection=CKSESSION;
   ckFetch(ckEndpoint('/events/'+CKE+'/metrics')).then(function(m){
-    if(selection!==CKSESSION||m.__status>=400)return;
-    CK.total=m.total||0;CK.in=m.scanned||0;ckDraw();
-  }).catch(function(){});
+    if(selection!==CKSESSION)return;
+    if(m.__status>=400||!Number.isFinite(m.total)||!Number.isFinite(m.scanned))throw new Error('Check-in totals unavailable');
+    CK.total=m.total;CK.in=m.scanned;CK.loaded=true;CKMETRICS='ready';ckDraw();ckSync();
+  }).catch(function(){
+    if(selection!==CKSESSION)return;
+    CKMETRICS='error';ckSync();
+  });
 }
 function ckCheck(payload){
-  if(!CKE){ckShow('bad','Choose an event',['Pick the event you\'re checking in for first.']);return}
+  if(!CKSCANNABLE)return;
   var selection=CKSESSION;
   ckFetch(ckEndpoint('/check-qrcode'),{method:'POST',body:JSON.stringify({booking_id:payload,event_id:CKE})}).then(function(r){
     if(selection===CKSESSION)ckResult(r);
@@ -1045,22 +1064,32 @@ function renderCheckin(){
   sel.replaceChildren(new Option('Loading events…',''));
   ckSelectEvent(null,'Loading events…');
   var selection=CKSESSION;
-  ckSync();
   if(CKORGANIZER){
     ckFetch(ckEndpoint('/events')).then(function(r){
       if(selection!==CKSESSION)return;
       if(r.__status>=400||!Array.isArray(r.events))throw new Error(r.message||'Reload the page to try again.');
       var events=r.events,preferred=Number(CKS.get(ckEventKey()));
-      var selected=events.some(function(event){return event.id===preferred})?preferred:(events.length===1?events[0].id:null);
+      var current=events.filter(function(event){return !event.ended});
+      var past=events.filter(function(event){return event.ended}).reverse();
+      var selected=events.find(function(event){return event.id===preferred})||(current.length===1?current[0]:(events.length===1?events[0]:null));
       sel.replaceChildren(new Option(events.length?'Choose an event':'No events available',''));
-      events.forEach(function(event){sel.add(new Option(event.title+(event.date?' · '+event.date:''),String(event.id)))});
+      [[current,'Upcoming and ongoing'],[past,'Past events']].forEach(function(group){
+        if(!group[0].length)return;
+        var options=document.createElement('optgroup');options.label=group[1];
+        group[0].forEach(function(event){
+          var option=new Option(event.title+(event.date?' · '+event.date:''),String(event.id));
+          if(event.ended)option.dataset.ended='true';
+          options.appendChild(option);
+        });
+        sel.appendChild(options);
+      });
       sel.disabled=!events.length;
-      sel.value=String(selected||'');
-      ckSelectEvent(selected,events.length?'':'No published ticketed events are scheduled or recently ended.');
+      sel.value=selected?String(selected.id):'';
+      ckSelectEvent(selected?selected.id:null,events.length?'':'No published ticketed events are available for this organizer.',!selected||!selected.ended);
     }).catch(function(error){
       if(selection!==CKSESSION)return;
       sel.replaceChildren(new Option('Events unavailable',''));
-      ckShow('bad','Could not load your events',[error.message]);
+      ckState('Could not load your events. '+error.message,true);
     });
     return;
   }
@@ -1074,40 +1103,63 @@ function renderCheckin(){
   }).catch(function(error){
     if(selection!==CKSESSION)return;
     sel.replaceChildren(new Option('Gate assignment required',''));
-    ckShow('bad','This device isn\'t set up',[error.message]);
+    ckState(error.message,true);
   });
 }
-function ckSync(){var s=document.querySelector('.ck-sync');if(s)s.innerHTML='<i aria-hidden="true"'+(navigator.onLine?'':' style="background:#F04438;box-shadow:0 0 0 4px rgba(240,68,56,.18)"')+'></i>'+(navigator.onLine?'Online. Results are live.':'Offline. Reconnect to keep checking tickets.')}
+function ckSync(){
+  var s=document.querySelector('.ck-sync'),online=navigator.onLine;
+  s.classList.toggle('offline',!online);
+  s.classList.toggle('live',online&&!!CKE&&CKSCANNABLE&&CKMETRICS==='ready');
+  $('ck-sync-text').textContent=!online?'Offline. Reconnect to use check-in.':
+    !CKE?'Online':CKMETRICS==='error'?'Check-in totals unavailable.':
+    CKMETRICS==='loading'?'Loading check-in totals…':
+    CKSCANNABLE?'Online. Results are live.':'Showing check-in totals.';
+}
 addEventListener('online',ckSync);addEventListener('offline',ckSync);
 /* camera, using the QR reader Tica's scanner already ships */
-(function(){
-  var sim=document.querySelector('.ck-sim');if(sim)sim.innerHTML='<p>Scan the QR code on each ticket with this device\'s camera.</p><div><button class="btn btn-hot" type="button" id="ck-cam-go">Start scanning</button><button class="btn btn-ghost2" type="button" id="ck-cam-stop" hidden>Stop camera</button></div>';
-  var cam=document.querySelector('.ck-cam');if(cam)cam.insertAdjacentHTML('afterbegin','<div id="ck-reader" class="ck-reader" aria-hidden="true"></div>');
-})();
 function ckLoadReader(){
   if(window.Html5Qrcode)return Promise.resolve();
   return new Promise(function(ok,no){var s=document.createElement('script');s.src='/assets/pwa_scanner/html5-qrcode.min.js';s.onload=ok;s.onerror=function(){no(new Error('The camera reader didn\'t load.'))};document.head.appendChild(s)});
 }
 function ckStart(){
-  if(!CKE)return;
-  var go=$('ck-cam-go');go.disabled=true;go.textContent='Starting camera...';
+  var go=$('ck-cam-go');
+  if(!CKSCANNABLE||CKCAMPENDING||CKCAM)return;
+  var run=++CKCAMRUN,reader;
+  CKCAMPENDING=true;go.disabled=true;go.textContent='Starting camera...';
   ckLoadReader().then(function(){
-    CKCAM=new Html5Qrcode('ck-reader',{verbose:false});
-    return CKCAM.start({facingMode:'environment'},{fps:10,qrbox:function(w,h){var s=Math.floor(Math.min(w,h)*.6);return {width:s,height:s}}},function(text){
+    if(run!==CKCAMRUN)return;
+    reader=new Html5Qrcode('ck-reader',{verbose:false});
+    return reader.start({facingMode:'environment'},{fps:10,qrbox:function(w,h){var s=Math.floor(Math.min(w,h)*.6);return {width:s,height:s}}},function(text){
+      if(run!==CKCAMRUN)return;
       var now=Date.now();if(CKLAST[text]&&now-CKLAST[text]<4000)return;CKLAST[text]=now;ckCheck(text);
     },function(){});
-  }).then(function(){document.querySelector('.ck-cam').classList.add('live');go.hidden=true;$('ck-cam-stop').hidden=false;go.disabled=false;go.textContent='Start scanning'},
-  function(er){go.disabled=false;go.textContent='Start scanning';ckShow('bad','Camera unavailable',[er&&er.message?er.message:'Allow camera access in your browser settings, then try again.'])});
+  }).then(function(){
+    if(run!==CKCAMRUN){if(reader)return reader.stop().catch(function(){});return}
+    CKCAM=reader;
+    document.querySelector('.ck-cam').classList.add('live');go.hidden=true;$('ck-cam-stop').hidden=false;
+  },function(er){
+    if(run!==CKCAMRUN)return;
+    ckShow('bad','Camera unavailable',[er&&er.message?er.message:'Allow camera access in your browser settings, then try again.']);
+  }).finally(function(){
+    CKCAMPENDING=false;go.disabled=!CKSCANNABLE;go.textContent='Start scanning';
+  });
 }
-function ckStop(){if(CKCAM){CKCAM.stop().catch(function(){});CKCAM=null}document.querySelector('.ck-cam').classList.remove('live');$('ck-cam-go').hidden=false;$('ck-cam-stop').hidden=true}
-document.addEventListener('click',function(ev){if(ev.target.id==='ck-cam-go')ckStart();if(ev.target.id==='ck-cam-stop')ckStop()});
-window.addEventListener('tica:navigate',function(){if(CKCAM&&!document.querySelector('.page[data-page=checkin]:not([hidden])'))ckStop()});
+function ckStop(){
+  CKCAMRUN++;
+  if(CKCAM)CKCAM.stop().catch(function(){});
+  CKCAM=null;
+  document.querySelector('.ck-cam').classList.remove('live');
+  var go=$('ck-cam-go');go.hidden=false;go.disabled=!CKSCANNABLE||CKCAMPENDING;go.textContent='Start scanning';
+  $('ck-cam-stop').hidden=true;
+}
+document.addEventListener('click',function(ev){if(ev.target.id==='ck-cam-go')ckStart();if(ev.target.id==='ck-cam-stop')ckStop();if(ev.target.id==='ck-retry')renderCheckin()});
+window.addEventListener('tica:navigate',function(){if(!document.querySelector('.page[data-page=checkin]:not([hidden])'))ckStop()});
 /* Can't scan? Find the guest by name, email or booking ID for this event, then check them in. */
 (function(){var f=$('ck-find');if(!f)return;var out=$('ck-found'),FOUND=[];
   function stat(t){out.innerHTML='<li class="ck-found-msg">'+esc(t)+'</li>'}
   f.addEventListener('submit',function(ev){ev.preventDefault();var q=$('ck-q').value.trim();
     if(q.length<3){stat('Type at least 3 letters of a name, an email or a booking ID.');return}
-    if(!CKE){stat('Pick the event you\'re checking in for first.');return}
+    if(!CKSCANNABLE)return;
     var selection=CKSESSION;
     stat('Searching…');
     ckFetch(ckEndpoint('/ticket-lookup'),{method:'POST',body:JSON.stringify({query:q,event_id:CKE})}).then(function(r){
@@ -1132,7 +1184,7 @@ window.addEventListener('tica:navigate',function(){if(CKCAM&&!document.querySele
 $('ck-manual').addEventListener('submit',function(ev){
   ev.preventDefault();
   var input=$('ck-code'),code=input.value.trim().toUpperCase();
-  if(!code||!CKE)return;
+  if(!code||!CKSCANNABLE)return;
   var eventId=CKE,selection=CKSESSION;
   ckFetch(CKORGANIZER?ckEndpoint('/code'):'/tica-api/checkin/code',{method:'POST',body:JSON.stringify({event_id:eventId,code:code})}).then(function(r){
     if(selection!==CKSESSION)return;
@@ -1147,7 +1199,7 @@ $('ck-event').addEventListener('change',function(){
   if(!CKORGANIZER)return;
   var event=Number(this.value)||null;
   CKS.set(ckEventKey(),String(event||''));
-  ckSelectEvent(event);
+  ckSelectEvent(event,null,this.selectedOptions[0]?.dataset.ended!=='true');
 });
 setInterval(function(){if(document.querySelector('.page[data-page=checkin]:not([hidden])')&&!document.hidden)ckMetrics()},20000);
 

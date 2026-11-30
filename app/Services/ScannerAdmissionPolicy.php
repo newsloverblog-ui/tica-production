@@ -45,6 +45,23 @@ class ScannerAdmissionPolicy
         return $this->contains($event->start_date, $event->start_time, $event->end_date, $event->end_time, $timezone, $at);
     }
 
+    public function hasEnded(Event $event, CarbonInterface $at): bool
+    {
+        $timezone = $event->timezone ?: config('app.timezone');
+        $sessions = $event->date_type === 'multiple' ? $event->dates : collect([$event]);
+
+        return $sessions->isNotEmpty() && $sessions->every(function ($session) use ($at, $timezone): bool {
+            if (!$session->end_date || !$session->end_time) {
+                return false;
+            }
+            try {
+                return $at->gte(CarbonImmutable::parse($session->end_date.' '.$session->end_time, $timezone));
+            } catch (\InvalidArgumentException) {
+                return false;
+            }
+        });
+    }
+
     private function contains($startDate, $startTime, $endDate, $endTime, string $timezone, CarbonInterface $at, ?string $bookingDate = null): bool
     {
         if (!$startDate || !$startTime || !$endDate || !$endTime) {

@@ -1516,8 +1516,15 @@ body.gatemode footer{display:none}
 .ck-ev label{display:block;font-size:13px;color:#9FB0CB;margin-bottom:4px}
 .ck-ev select{width:100%;min-height:48px;padding:0 12px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:#0F2442;color:#fff;font:600 16px/1.2 var(--body)}
 .ck-sync{display:flex;align-items:center;gap:8px;font-size:13px;color:#B9C7DD}
-.ck-sync i{width:8px;height:8px;border-radius:50%;background:#32D583;box-shadow:0 0 0 4px rgba(50,213,131,.18)}
+.ck-sync i{width:8px;height:8px;border-radius:50%;background:#98A2B3}
+.ck-sync.live i{background:#32D583;box-shadow:0 0 0 4px rgba(50,213,131,.18)}
+.ck-sync.offline i{background:#F04438;box-shadow:0 0 0 4px rgba(240,68,56,.18)}
+.ck-state{margin-bottom:16px}
+.ck-state button{margin-top:10px}
 .ck-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
+.ck-grid.history{grid-template-columns:minmax(0,1fr)}
+.ck-grid.history .ck-log{display:none}
+.ck-grid[hidden],.ck-scan-col[hidden],.ck-state[hidden],.ck-state button[hidden],.ck-sim button[hidden]{display:none}
 @media (max-width:860px){.ck-grid{grid-template-columns:1fr}}
 .ck-cam{position:relative;aspect-ratio:4/3;max-height:52vh;width:100%;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#1B3558,#0A1B33 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
 .ck-cam p{font-size:14px;color:#C9D5E8;text-align:center;padding:0 16px}
@@ -1527,7 +1534,9 @@ body.gatemode footer{display:none}
 .ck-frame b:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
 .ck-frame b:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}
 .ck-frame b:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
-.ck-line{position:absolute;left:8%;right:8%;height:2px;background:var(--camwood);box-shadow:0 0 12px var(--camwood);animation:scanline 2.2s ease-in-out infinite alternate}
+.ck-cam:not(.live) .ck-frame{display:none}
+.ck-line{position:absolute;left:8%;right:8%;height:2px;background:var(--camwood);box-shadow:0 0 12px var(--camwood)}
+.ck-cam.live .ck-line{animation:scanline 2.2s ease-in-out infinite alternate}
 @keyframes scanline{from{top:10%}to{top:88%}}
 .ck-res{margin-top:12px;display:flex;gap:14px;align-items:flex-start;border-radius:14px;padding:16px;background:#0F2442;border:1px solid rgba(255,255,255,.12);min-height:88px}
 .ck-idle{color:#9FB0CB;font-size:14px;align-self:center}
