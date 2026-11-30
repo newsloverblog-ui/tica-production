@@ -30,7 +30,7 @@ return [
       'cannot' => [],
     ],
     'manager' => [
-      'can' => ['Create and edit events and tickets', 'See orders and attendees', 'Message attendees and resend tickets', 'Run gate check-in', 'Use Promote: codes, links and pixels'],
+      'can' => ['Create, edit, archive and restore events', 'Manage tickets and request event cancellations', 'See orders and attendees', 'Message attendees and resend tickets', 'Run gate check-in', 'Use Promote: codes, links and pixels'],
       'cannot' => ['See payouts or request withdrawals', 'Change the bank account', 'Manage the team', 'Change account settings'],
     ],
     'finance' => [
@@ -103,6 +103,8 @@ return [
     'TicaOrganizerController@storeEvent' => 'events.manage',
     'TicaOrganizerController@updateOrganizerEvent' => 'events.manage',
     'TicaWorkspaceController@updateEvent' => 'events.manage',
+    'TicaWorkspaceController@archiveEvent' => 'events.manage',
+    'TicaWorkspaceController@restoreEvent' => 'events.manage',
     'TicaWorkspaceController@changeDate' => 'events.manage',
     'TicaWorkspaceController@cancel' => 'events.manage',
     'TicaWorkspaceController@guest' => 'events.manage',

@@ -629,6 +629,8 @@ Route::prefix('tica-api')->middleware('change.lang')->group(function () {
       Route::post('/events/{id}/details', 'FrontEnd\TicaOrganizerController@updateOrganizerEvent')->whereNumber('id')->middleware('throttle:30,1');
       Route::post('/events/{id}/date', 'FrontEnd\TicaWorkspaceController@changeDate')->whereNumber('id')->middleware('throttle:10,1');
       Route::post('/events/{id}/cancel', 'FrontEnd\TicaWorkspaceController@cancel')->whereNumber('id')->middleware('throttle:5,1');
+      Route::post('/events/{id}/archive', 'FrontEnd\TicaWorkspaceController@archiveEvent')->whereNumber('id')->middleware('throttle:20,1');
+      Route::post('/events/{id}/restore', 'FrontEnd\TicaWorkspaceController@restoreEvent')->whereNumber('id')->middleware('throttle:20,1');
       Route::get('/attendees', 'FrontEnd\TicaWorkspaceController@attendees')
         ->middleware('throttle:120,1', 'cache.headers:private;no_store');
       Route::get('/attendees.csv', 'FrontEnd\TicaWorkspaceController@attendeesCsv')->middleware('throttle:10,1');

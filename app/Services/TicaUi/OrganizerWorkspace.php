@@ -2,6 +2,7 @@
 
 namespace App\Services\TicaUi;
 
+use App\Models\Event;
 use App\Models\Event\Booking;
 use App\Models\Event\BookingTicket;
 use App\Models\Event\Coupon;
@@ -61,7 +62,7 @@ class OrganizerWorkspace
     $revenueByEvent = $this->revenueByEvent((int) $organizer->id);
     $recentBookings = $this->recentBookings((int) $organizer->id);
     $eventRows = $events->map(fn ($event) => $this->eventRow($event, $revenueByEvent->get($event['id'], 0.0)))->values();
-    $upcoming = $eventRows->filter(fn ($row) => $row['state'] === 'up')->sortBy('ts')->values();
+    $upcoming = $eventRows->filter(fn ($row) => $row['canCancel'])->sortBy('ts')->values();
     $metrics = (new OrganizerOverviewMetrics())->build((int) $organizer->id, $eventIds, (float) $organizer->amount);
 
     return [
@@ -255,11 +256,17 @@ class OrganizerWorkspace
     $unlimited = $event['unlimited'] || collect($event['tierInfo'])->contains(fn ($info) => $info['unlimited']);
     $cap = $unlimited ? null : collect($event['tiers'])->sum(fn ($tier) => $tier[3]);
     $ended = $event['endTs'] < now()->getTimestampMs();
-    $state = $event['status'] !== 1 ? 'draft' : ($ended || in_array($event['lifecycle'], ['cancelled'], true) ? 'past' : 'up');
+    $state = match ($event['lifecycle']) {
+      Event::ARCHIVED_LIFECYCLE => 'archived',
+      'cancelled' => 'past',
+      'cancellation_pending' => $ended ? 'past' : 'up',
+      default => $event['status'] !== 1 ? 'draft' : ($ended ? 'past' : 'up'),
+    };
     $status = match (true) {
-      $event['status'] !== 1 => 'Draft',
+      $state === 'archived' => 'Archived',
       $event['lifecycle'] === 'cancelled' => 'Cancelled',
       $event['lifecycle'] === 'cancellation_pending' => 'Cancelling',
+      $state === 'draft' => 'Draft',
       $ended => 'Ended',
       $event['salesClosed'] => 'Sales paused',
       default => 'On sale',
@@ -281,6 +288,8 @@ class OrganizerWorkspace
       'mode' => $event['mode'] === 'online' ? 'Online' : ($event['mode'] === 'hybrid' ? 'Both' : 'In person'),
       'state' => $state,
       'status' => $status,
+      'canCancel' => $state === 'up' && $event['lifecycle'] === 'scheduled',
+      'canArchive' => $event['lifecycle'] === 'scheduled' && ($ended || $sold === 0),
       'sold' => $sold,
       'cap' => $cap,
       'revenue' => $revenue,

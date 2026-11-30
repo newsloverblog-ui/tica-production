@@ -5,6 +5,7 @@ namespace App\Http\Controllers\FrontEnd;
 use App\Http\Controllers\Controller;
 use App\Http\Helpers\UploadFile;
 use App\Models\Event;
+use App\Models\Event\Booking;
 use App\Models\Event\BookingTicket;
 use App\Services\TicaUi\EventBuilderPrefill;
 use App\Models\Event\EventCategory;
@@ -18,6 +19,7 @@ use App\Models\SeatingSection;
 use App\Models\Language;
 use App\Rules\ImageMimeTypeRule;
 use App\Services\AuditLogger;
+use App\Services\EventLifecycleNotificationService;
 use App\Services\EventProgrammeService;
 use App\Services\EventRegistrationService;
 use App\Support\TicaCurrency;
@@ -251,31 +253,37 @@ class TicaOrganizerController extends Controller
   private function updateEvent(Request $request, Event $event, string $actor, array $ownership = []): JsonResponse
   {
     $draft = $request->boolean('draft');
-    $sales = EventBuilderPrefill::hasSales($event);
-    // The kind of entry can't change after creation; keep what the event already uses.
-    $request->merge(['entry' => $event->registration_mode === 'corporate' ? 'corporate' : 'ticketing']);
-    if ($sales) {
-      // With tickets sold, the currency and dates stay put (dates move through "Change date", which tells attendees).
-      $request->merge(['currency' => $event->currency ?: $request->input('currency')]);
-    }
-    $validated = $this->validateEvent($request, $draft, (bool) $event->thumbnail);
-    $targetOrganizerId = $actor === 'admin' ? ($ownership['organizer_id'] ?? null) : $event->organizer_id;
-    $libraryForm = $request->boolean('use_registration') && $targetOrganizerId
-      ? \App\Models\EventRegistrationForm::query()->whereNull('event_id')->where('organizer_id', (int) $targetOrganizerId)
-        ->where('public_id', $validated['registration_form_id'])->first()
-      : null;
-    if ($request->boolean('use_registration') && !$targetOrganizerId) {
-      throw ValidationException::withMessages(['organizer_id' => 'Assign an organizer before adding a registration form.']);
-    }
-    if ($request->boolean('use_registration') && !$libraryForm) {
-      throw ValidationException::withMessages(['registration_form_id' => 'Choose one of this organizer’s saved registration forms.']);
-    }
-
-    DB::transaction(function () use ($request, $validated, $event, $draft, $actor, $ownership, $sales) {
+    [$libraryForm, $targetOrganizerId] = DB::transaction(function () use ($request, $event, $draft, $actor, $ownership) {
       $event = Event::query()->whereKey($event->id)->lockForUpdate()->firstOrFail();
-      $before = $event->only(['organizer_id', 'status', 'is_featured', 'event_type', 'fee_payer', 'visibility', 'start_date', 'start_time']);
+      if ($event->isArchived()) {
+        throw ValidationException::withMessages(['event' => 'Restore this event from Archived before editing it.']);
+      }
+      $sales = EventBuilderPrefill::hasSales($event);
+      $seatingLocked = $event->registration_mode !== 'corporate' && EventBuilderPrefill::seatingLocked($event);
+      $protectedTickets = $seatingLocked ? $this->protectedSeatingTickets($event) : null;
+      $request->merge(['entry' => $event->registration_mode === 'corporate' ? 'corporate' : 'ticketing']);
+      if ($sales && $event->currency) {
+        $request->merge(['currency' => $event->currency]);
+      }
+      if ($seatingLocked) {
+        $request->merge(['seat_map' => null]);
+      }
+      $validated = $this->validateEvent($request, $draft, $protectedTickets);
+      $targetOrganizerId = $actor === 'admin' ? ($ownership['organizer_id'] ?? null) : $event->organizer_id;
+      $libraryForm = $request->boolean('use_registration') && $targetOrganizerId
+        ? \App\Models\EventRegistrationForm::query()->whereNull('event_id')->where('organizer_id', (int) $targetOrganizerId)
+          ->where('public_id', $validated['registration_form_id'])->first()
+        : null;
+      if ($request->boolean('use_registration') && !$targetOrganizerId) {
+        throw ValidationException::withMessages(['organizer_id' => 'Assign an organizer before adding a registration form.']);
+      }
+      if ($request->boolean('use_registration') && !$libraryForm) {
+        throw ValidationException::withMessages(['registration_form_id' => 'Choose one of this organizer’s saved registration forms.']);
+      }
+
+      $before = $event->only(['organizer_id', 'status', 'is_featured', 'event_type', 'fee_payer', 'visibility', 'start_date', 'start_time', 'end_date', 'end_time', 'timezone']);
       $online = $validated['mode'] === 'Online';
-      $multiple = $request->boolean('multiple');
+      [$scheduleFields, $scheduleChange] = $this->updateSchedule($event, $validated, $request->boolean('multiple'), $sales);
 
       $fields = [
         'status' => $draft ? 0 : 1,
@@ -294,51 +302,34 @@ class TicaOrganizerController extends Controller
         'join_reveal_minutes' => (int) ($validated['join_reveal_minutes'] ?? 15),
         'attendee_question' => TicaPlatform::on('question') && $request->boolean('ask_question') ? ($validated['attendee_question'] ?? null) : null,
       ];
-      if ($request->hasFile('flyer')) {
-        $fields['thumbnail'] = $this->storeFlyer($request);
-      }
-      if (!$sales) {
-        [$single, $dates] = $this->dates($validated, $multiple);
-        $fields += [
-          'date_type' => $multiple ? 'multiple' : 'single',
-          'start_date' => $single['start']?->toDateString(),
-          'start_time' => $single['start']?->format('H:i'),
-          'end_date' => $single['end']?->toDateString(),
-          'end_time' => $single['end']?->format('H:i'),
-          'duration' => $single['start'] && $single['end'] ? DurationCalulate($single['start'], $single['end']) : '',
-          'end_date_time' => $multiple ? collect($dates)->max('end') : $single['end'],
-        ];
-        EventDates::query()->where('event_id', $event->id)->delete();
-        foreach ($dates as $date) {
-          EventDates::create([
-            'event_id' => $event->id,
-            'start_date' => $date['start']->toDateString(),
-            'start_time' => $date['start']->format('H:i'),
-            'end_date' => $date['end']->toDateString(),
-            'end_time' => $date['end']->format('H:i'),
-            'duration' => DurationCalulate($date['start'], $date['end']),
-            'start_date_time' => $date['start'],
-            'end_date_time' => $date['end'],
-          ]);
-        }
-      }
       if ($actor === 'admin') {
         $fields['organizer_id'] = $ownership['organizer_id'];
         $fields['is_featured'] = $ownership['is_featured'];
       }
-      $event->forceFill($fields)->save();
+      $event->forceFill($fields + $scheduleFields)->save();
 
       $this->storeContent($event, $validated, $online);
       app(EventProgrammeService::class)->sync($event, $request, $validated);
       if ($validated['entry'] !== 'corporate') {
-        $this->syncTickets($event, $request->input('tiers', []), $validated['tiers'] ?? [], $online);
-        $this->syncSeatingMap($event, $validated['seat_map'] ?? [], $validated['tiers'] ?? []);
+        $this->syncTickets($event, $request->input('tiers', []), $validated['tiers'] ?? [], $online, $protectedTickets ?? []);
+        if (!$seatingLocked) {
+          $this->syncSeatingMap($event, $validated['seat_map'] ?? [], $validated['tiers'] ?? []);
+        }
+      }
+      if ($request->hasFile('flyer')) {
+        $event->forceFill(['thumbnail' => $this->storeFlyer($request)])->save();
       }
 
-      AuditLogger::record('event.edited_from_tica_ui', $event, $before, array_merge(
+      $audit = AuditLogger::record('event.edited_from_tica_ui', $event, $before, array_merge(
         $event->only(array_keys($before)),
         ['actor' => $actor, 'ticket_types' => count($validated['tiers'] ?? [])]
       ));
+
+      if ($scheduleChange !== null) {
+        [$previousStart, $updatedSessions] = $scheduleChange;
+        DB::afterCommit(fn () => app(EventLifecycleNotificationService::class)->notifyDateChanged($event, $previousStart, $updatedSessions, $audit->id));
+      }
+      return [$libraryForm, $targetOrganizerId];
     });
 
     if ($event->registration_mode !== 'corporate') {
@@ -362,7 +353,7 @@ class TicaOrganizerController extends Controller
 
     return response()->json([
       'event_id' => $event->id,
-      'name' => $validated['name'],
+      'name' => $request->input('name'),
       'status' => $draft ? 'draft' : 'live',
       'url' => route('event.details', [$slug, $event->id]),
       'redirect_url' => $actor === 'admin'
@@ -375,7 +366,7 @@ class TicaOrganizerController extends Controller
    * Updates ticket types by id: sold tickets keep their price and can't drop
    * below what has sold or be removed; new rows become new ticket types.
    */
-  private function syncTickets(Event $event, array $raw, array $tiers, bool $online): void
+  private function syncTickets(Event $event, array $raw, array $tiers, bool $online, array $protectedTickets): void
   {
     $existing = Ticket::query()->where('event_id', $event->id)->lockForUpdate()->get()->keyBy('id');
     $kept = [];
@@ -395,12 +386,19 @@ class TicaOrganizerController extends Controller
         continue;
       }
       $sold = EventBuilderPrefill::soldFor($ticket);
+      $quantity = isset($tier['quantity']) ? (int) $tier['quantity'] : null;
+      $allocated = $sold + EventBuilderPrefill::heldFor($ticket);
+      $currentMode = $ticket->seating_mode ?: 'general_admission';
+      $seatingMode = $tier['seating_mode'] ?? $currentMode;
+      if (($sold > 0 || in_array($id, $protectedTickets, true)) && $seatingMode !== $currentMode) {
+        throw ValidationException::withMessages(["tiers.$index.seating_mode" => 'This ticket type must keep its current seating mode.']);
+      }
       $price = round((float) $tier['price'], 2);
       if ($sold > 0 && abs($price - (float) $ticket->price) > 0.001) {
         throw ValidationException::withMessages(["tiers.$index.price" => "You've sold {$sold} {$ticket->title} tickets, so its price can't change. Add a new ticket type for a new price."]);
       }
-      if (!empty($tier['quantity']) && (int) $tier['quantity'] < $sold) {
-        throw ValidationException::withMessages(["tiers.$index.quantity" => "You've sold {$sold} {$ticket->title} tickets. Set the quantity to at least {$sold}."]);
+      if ($quantity !== null && $quantity < $allocated) {
+        throw ValidationException::withMessages(["tiers.$index.quantity" => "Set the quantity to at least {$allocated} to cover sold and reserved tickets."]);
       }
       $early = isset($tier['early_price']) && $tier['early_price'] !== '' && $tier['early_price'] !== null && $price > 0;
       $earlyEnds = $early ? Carbon::parse($tier['early_ends']) : null;
@@ -421,12 +419,10 @@ class TicaOrganizerController extends Controller
           'number_start' => (int) ($tier['number_start'] ?? 1),
           'number_padding' => (int) ($tier['number_padding'] ?? 3),
           'number_format' => $tier['number_format'] ?? '{PREFIX}-{NUMBER}',
-          'seating_mode' => $tier['seating_mode'] ?? 'general_admission',
+          'seating_mode' => $seatingMode,
         ] + $this->admitsColumn($tier, $online);
       } elseif ($this->admitsColumn($tier, $online) !== [] && $this->admitsColumn($tier, $online)['admits'] !== $ticket->admitsPerTicket()) {
         throw ValidationException::withMessages(["tiers.$index.admits" => "You've sold {$sold} {$ticket->title} tickets, so the number of people each one admits can't change."]);
-      } elseif (($tier['seating_mode'] ?? $ticket->seating_mode) !== $ticket->seating_mode) {
-        throw ValidationException::withMessages(["tiers.$index.seating_mode" => 'Seating mode cannot change after tickets are sold.']);
       }
       $ticket->forceFill([
         'event_type' => $online ? 'online' : 'venue',
@@ -434,8 +430,8 @@ class TicaOrganizerController extends Controller
         'pricing_type' => $price > 0 ? 'normal' : 'free',
         'price' => $price > 0 ? $price : 0,
         'f_price' => $price > 0 ? $price : null,
-        'ticket_available_type' => empty($tier['quantity']) ? 'unlimited' : 'limited',
-        'ticket_available' => empty($tier['quantity']) ? null : (int) $tier['quantity'] - $sold,
+        'ticket_available_type' => $quantity === null ? 'unlimited' : 'limited',
+        'ticket_available' => $quantity === null ? null : $quantity - $allocated,
         'max_ticket_buy_type' => empty($tier['max_per_order']) ? 'unlimited' : 'limited',
         'max_buy_ticket' => empty($tier['max_per_order']) ? null : (int) $tier['max_per_order'],
         'early_bird_discount' => $early ? 'enable' : 'disable',
@@ -454,9 +450,15 @@ class TicaOrganizerController extends Controller
       if (in_array($id, $kept, true) || $ticket->pricing_type === 'variation') {
         continue;
       }
+      if (in_array($id, $protectedTickets, true)) {
+        throw ValidationException::withMessages(['tiers' => 'Keep ticket types that are linked to the assigned seating map.']);
+      }
       $sold = EventBuilderPrefill::soldFor($ticket);
       if ($sold > 0) {
         throw ValidationException::withMessages(['tiers' => "You've sold {$sold} {$ticket->title} tickets, so that ticket type can't be removed."]);
+      }
+      if (EventBuilderPrefill::heldFor($ticket) > 0) {
+        throw ValidationException::withMessages(['tiers' => "Keep the {$ticket->title} ticket type while there are open reservations for it."]);
       }
       $ticket->delete();
     }
@@ -466,7 +468,7 @@ class TicaOrganizerController extends Controller
     }
   }
 
-  private function validateEvent(Request $request, bool $draft, bool $hasFlyer = false): array
+  private function validateEvent(Request $request, bool $draft, ?array $protectedTickets = null): array
   {
     $needed = $draft ? 'nullable' : 'required';
     $mode = (string) $request->input('mode');
@@ -484,6 +486,7 @@ class TicaOrganizerController extends Controller
       'end_date' => ['nullable', 'date'],
       'end_time' => ['nullable', 'date_format:H:i'],
       'dates' => [$request->boolean('multiple') && !$draft ? 'required' : 'nullable', 'array', 'max:60'],
+      'dates.*.id' => ['nullable', 'integer', 'min:1', 'distinct'],
       'dates.*.start_date' => ['required', 'date'],
       'dates.*.start_time' => ['required', 'date_format:H:i'],
       'dates.*.end_date' => ['nullable', 'date'],
@@ -611,6 +614,12 @@ class TicaOrganizerController extends Controller
       }
       if (($tier['seating_mode'] ?? 'general_admission') === 'reserved') {
         $hasSeats = collect($validated['seat_map'] ?? [])->contains(fn ($section) => (int) $section['ticket_index'] === $index);
+        if ($protectedTickets !== null) {
+          $hasSeats = in_array((int) $request->input("tiers.$index.id"), $protectedTickets, true);
+          if (!$hasSeats) {
+            throw ValidationException::withMessages(["tiers.$index.seating_mode" => 'Use general admission for new ticket types while the seating map is in use.']);
+          }
+        }
         if (!$hasSeats && !$draft) {
           throw ValidationException::withMessages(["tiers.$index.seating_mode" => 'Add at least one seating section for this reserved ticket type.']);
         }
@@ -678,10 +687,126 @@ class TicaOrganizerController extends Controller
       return [$single, []];
     }
 
-    $dates = array_map(fn ($date) => $range($date['start_date'], $date['start_time'], $date['end_date'] ?? null, $date['end_time'] ?? null), $validated['dates'] ?? []);
+    $dates = array_map(fn ($date) => ['id' => $date['id'] ?? null]
+      + $range($date['start_date'], $date['start_time'], $date['end_date'] ?? null, $date['end_time'] ?? null), $validated['dates'] ?? []);
     usort($dates, fn ($a, $b) => $a['start'] <=> $b['start']);
 
     return [['start' => null, 'end' => null], $dates];
+  }
+
+  private function updateSchedule(Event $event, array $validated, bool $multiple, bool $hasSales): array
+  {
+    $wasMultiple = $event->date_type === 'multiple';
+    if ($hasSales && $wasMultiple !== $multiple) {
+      throw ValidationException::withMessages(['dates' => 'Keep the current schedule type once there are bookings. You can still change each date and time.']);
+    }
+
+    [$single, $dates] = $this->dates($validated, $multiple);
+    $start = $single['start'];
+    $end = $single['end'];
+    $timezoneChanged = ($event->timezone ?: config('app.timezone')) !== $validated['timezone'];
+    $fields = [
+      'date_type' => $multiple ? 'multiple' : 'single',
+      'start_date' => $start?->toDateString(),
+      'start_time' => $start?->format('H:i'),
+      'end_date' => $end?->toDateString(),
+      'end_time' => $end?->format('H:i'),
+      'duration' => $start && $end ? DurationCalulate($start, $end) : '',
+      'end_date_time' => $multiple ? collect($dates)->max('end') : $end,
+    ];
+
+    if ($multiple) {
+      $changed = $this->syncEventDates($event, $dates, $hasSales, $timezoneChanged);
+
+      return [$fields, $changed !== [] ? [null, $changed] : null];
+    }
+
+    if ($wasMultiple) {
+      $event->dates()->delete();
+    }
+    $oldStart = $event->start_date ? Carbon::parse($event->start_date . ' ' . ($event->start_time ?: '00:00')) : null;
+    $startChanged = $oldStart?->format('Y-m-d H:i') !== $start?->format('Y-m-d H:i');
+    $endChanged = $event->end_date !== $fields['end_date']
+      || substr((string) $event->end_time, 0, 5) !== ($fields['end_time'] ?? '');
+    $notify = $hasSales && $start && ($startChanged || $endChanged || $timezoneChanged);
+    if ($notify && $startChanged) {
+      Booking::query()->where('event_id', $event->id)->update(['event_date' => FullDateTime($start)]);
+    }
+
+    return [$fields, $notify ? [$oldStart, null] : null];
+  }
+
+  private function syncEventDates(Event $event, array $dates, bool $hasSales, bool $timezoneChanged): array
+  {
+    $existing = $event->dates()->get()->keyBy('id');
+    $existingByStart = $existing->keyBy(fn (EventDates $date) => FullDateTime($date->start_date_time));
+    $submittedIds = array_column($dates, 'id');
+    $starts = [];
+    $kept = [];
+    $moved = [];
+    $changed = [];
+    foreach ($dates as $date) {
+      $start = $date['start'];
+      $end = $date['end'];
+      $newKey = FullDateTime($start);
+      if (isset($starts[$newKey])) {
+        throw ValidationException::withMessages(['dates' => 'Give each event date a different start date or time.']);
+      }
+      $starts[$newKey] = true;
+      $row = $date['id'] ? $existing->get($date['id']) : $existingByStart->get($newKey);
+      if ($date['id'] && !$row) {
+        throw ValidationException::withMessages(['dates' => 'The event schedule changed. Reload the editor and try again.']);
+      }
+      if (!$date['id'] && $row && in_array($row->id, $submittedIds)) {
+        $row = null;
+      }
+      if ($row) {
+        $kept[$row->id] = true;
+        $oldKey = FullDateTime($row->start_date_time);
+        if ($hasSales && $oldKey !== $newKey) {
+          $moved[$oldKey] = $newKey;
+        }
+        if ($hasSales && ($oldKey !== $newKey || FullDateTime($row->end_date_time) !== FullDateTime($end) || $timezoneChanged)) {
+          $changed[$newKey] = Carbon::parse($row->start_date_time);
+        }
+      }
+      ($row ?? new EventDates())->fill([
+        'event_id' => $event->id,
+        'start_date' => $start->toDateString(),
+        'start_time' => $start->format('H:i'),
+        'end_date' => $end->toDateString(),
+        'end_time' => $end->format('H:i'),
+        'duration' => DurationCalulate($start, $end),
+        'start_date_time' => $start->toDateTimeString(),
+        'end_date_time' => $end->toDateTimeString(),
+      ])->save();
+    }
+
+    $removed = $existing->except(array_keys($kept));
+    if ($hasSales && ($moved !== [] || $removed->isNotEmpty())) {
+      $removedStarts = $removed->mapWithKeys(fn (EventDates $date) => [FullDateTime($date->start_date_time) => true]);
+      Booking::query()->where('event_id', $event->id)->whereNotNull('event_date')
+        ->chunkById(250, function ($bookings) use ($moved, $removedStarts): void {
+          $updates = [];
+          foreach ($bookings as $booking) {
+            $key = FullDateTime($booking->event_date);
+            if ($removedStarts->has($key)) {
+              throw ValidationException::withMessages(['dates' => 'A date with bookings must stay on the schedule. Change its date or time to reschedule it.']);
+            }
+            if (isset($moved[$key])) {
+              $updates[$moved[$key]][] = $booking->id;
+            }
+          }
+          foreach ($updates as $newDate => $ids) {
+            Booking::query()->whereKey($ids)->update(['event_date' => $newDate]);
+          }
+        });
+    }
+    if ($removed->isNotEmpty()) {
+      $event->dates()->whereKey($removed->keys()->all())->delete();
+    }
+
+    return $changed;
   }
 
   private function storeFlyer(Request $request): string
@@ -787,6 +912,12 @@ class TicaOrganizerController extends Controller
         ]);
       }
     }
+  }
+
+  private function protectedSeatingTickets(Event $event): array
+  {
+    return Ticket::query()->where('event_id', $event->id)->where('seating_mode', 'reserved')
+      ->pluck('id')->map(fn ($id) => (int) $id)->all();
   }
 
   private function syncSeatingMap(Event $event, array $sections, array $tiers): void

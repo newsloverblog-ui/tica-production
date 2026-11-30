@@ -3090,7 +3090,7 @@ body{font-family:var(--ui);font-weight:400;-webkit-font-smoothing:antialiased;-m
 /* Tica additions: extra create-event options laid out with the design's own components */
 .ce-tier>.ce-x{grid-column:1/-1;margin-bottom:6px}
 .ce-x .od-sw li{padding:6px 0}
-@media (min-width:521px){.ce-dates .ce-tier{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) auto}}
+@media (min-width:641px){.ce-dates .ce-tier{grid-template-columns:repeat(2,minmax(0,1fr) minmax(0,.8fr)) auto}}
 .tp-when{margin:0 0 14px}
 .ce-tag[hidden]{display:none!important}
 @media (min-width:521px){.ce-how{grid-template-columns:1fr 1fr}}
@@ -4779,6 +4779,7 @@ body.isorg.appmode .workspace-context{gap:0}
   .page[data-page=create] .ce-payer{grid-template-columns:1fr}
   .page[data-page=create] .ce-tier{grid-template-columns:minmax(0,1fr) minmax(92px,.55fr)}
   .page[data-page=create] .ce-tier .inp:first-child{grid-column:1/-1}
+  .page[data-page=create] .ce-date .inp:first-child{grid-column:auto}
   .page[data-page=create] .ce-tier .ce-rm{grid-column:1/-1;width:100%;height:42px;margin-bottom:12px;font-size:0}
   .page[data-page=create] .ce-tier .ce-rm::after{content:"Remove ticket type";font-size:13px;font-weight:700}
   .page[data-page=create] .ce-tier.ce-date .ce-rm::after{content:"Remove date"}

@@ -30,6 +30,7 @@ use App\Services\BookingTicketDeliveryService;
 use App\Services\ComplimentaryTicketService;
 use App\Services\EventCancellationService;
 use App\Services\EventLifecycleNotificationService;
+use App\Services\OperationalArchiveService;
 use App\Services\OrganizerPayoutAccountService;
 use App\Services\OrganizerEmailVerificationService;
 use App\Services\PasswordPolicy;
@@ -98,6 +99,7 @@ class TicaWorkspaceController extends Controller
 
     DB::transaction(function () use ($event, $validated) {
       $event = Event::query()->whereKey($event->id)->lockForUpdate()->firstOrFail();
+      abort_if($event->isArchived(), 409, 'Restore this event from Archived before editing it.');
       $before = $event->only(['sales_closed_at', 'fee_payer', 'visibility', 'show_remaining', 'waitlist_enabled', 'allow_transfers']);
       $event->forceFill([
         'sales_closed_at' => $validated['selling'] ? null : ($event->sales_closed_at ?: now()),
@@ -209,14 +211,30 @@ class TicaWorkspaceController extends Controller
   {
     $this->allow('events.manage');
     $event = $this->ownedEvent($id);
-    $validated = $request->validate(['reason' => ['required', 'string', 'max:500']]);
+    $validated = $request->validate(['reason' => ['required', 'string', 'min:10', 'max:500']]);
     try {
       $cancellations->requestByOrganizer($event->id, $this->organizerId(), $validated['reason']);
     } catch (RuntimeException $exception) {
       throw ValidationException::withMessages(['reason' => $exception->getMessage()]);
     }
 
-    return response()->json(['message' => 'Cancellation requested.']);
+    return response()->json(['message' => 'Cancellation requested. Sales are paused while TICA reviews it.']);
+  }
+
+  public function archiveEvent(int $id, OperationalArchiveService $archive): JsonResponse
+  {
+    $this->allow('events.manage');
+    $archive->archiveEvents([$id], $this->organizerId());
+
+    return response()->json(['message' => 'Event archived. You can restore it from Archived.']);
+  }
+
+  public function restoreEvent(int $id, OperationalArchiveService $archive): JsonResponse
+  {
+    $this->allow('events.manage');
+    $archive->restoreOrganizerEvent($id, $this->organizerId());
+
+    return response()->json(['message' => 'Event restored as a draft.']);
   }
 
   /* ------------------------------------------------------------- attendees */
@@ -939,7 +957,10 @@ class TicaWorkspaceController extends Controller
 
   private function ownedEvent(int $id): Event
   {
-    return Event::query()->whereKey($id)->where('organizer_id', $this->organizerId())->firstOrFail();
+    $event = Event::query()->whereKey($id)->where('organizer_id', $this->organizerId())->firstOrFail();
+    abort_if($event->isArchived(), 409, 'Restore this event from Archived before making changes.');
+
+    return $event;
   }
 
   private function ownedBooking(int $id): Booking

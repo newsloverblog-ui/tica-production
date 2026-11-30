@@ -1871,7 +1871,7 @@ function drawOverviewMoney(){
     '<button class="t-btn t-btn--secondary t-btn--block" type="button" data-panel="payouts">View payouts</button>';
 }
 function drawOverviewEvents(){
-  var ev=(D.events||[]).filter(function(e){return e.state!=='draft'}),up=ev.filter(function(e){return e.state==='up'}).sort(function(a,b){return a.ts-b.ts}),past=ev.filter(function(e){return e.state==='past'}).sort(function(a,b){return b.ts-a.ts});
+  var ev=(D.events||[]).filter(function(e){return e.state!=='draft'&&e.state!=='archived'&&e.status!=='Cancelling'}),up=ev.filter(function(e){return e.state==='up'}).sort(function(a,b){return a.ts-b.ts}),past=ev.filter(function(e){return e.state==='past'}).sort(function(a,b){return b.ts-a.ts});
   var list=up.concat(past),box=$('od-top');
   if(D.next&&!list.some(function(e){return String(e.id)===String(D.next.id)}))list.unshift(D.next);
   list=list.slice(0,4);
@@ -2005,17 +2005,31 @@ function bindRowMenus(root){
 function drawEvents(){
   closeRowMenu();
   [].forEach.call(document.querySelectorAll('[data-ef]'),function(b){b.setAttribute('aria-selected',b.dataset.ef===OD.ef?'true':'false')});
-  ['up','draft','past'].forEach(function(k){var c=document.querySelector('[data-efc='+k+']');if(c)c.textContent=D.events.filter(function(r){return r.state===k}).length});
+  ['up','draft','past','archived'].forEach(function(k){var c=document.querySelector('[data-efc='+k+']');if(c)c.textContent=D.events.filter(function(r){return r.state===k}).length});
   var create=document.querySelector('.od-events-create');if(create)create.hidden=!CAN.events;
   var all=evRows(),pages=Math.max(1,Math.ceil(all.length/EV_PER));OD.evPage=Math.min(OD.evPage,pages-1);
   var rows=all.slice(OD.evPage*EV_PER,OD.evPage*EV_PER+EV_PER),q=$('ev-q')&&$('ev-q').value.trim();
   if(!rows.length){
-    var empty={up:['No upcoming events','Create your next event and it shows here with its sales.'],draft:['No drafts','Events you save without publishing wait here.'],past:['No past events yet','Finished events move here, with their final sales.']}[OD.ef];
-    $('od-evlist').innerHTML='<div class="t-card"><div class="t-empty"><span class="t-empty__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><h3>'+(q?'No events match "'+esc(q)+'"':empty[0])+'</h3><p>'+(q?'Try another name or city.':empty[1])+'</p>'+(!q&&CAN.events&&OD.ef!=='past'?'<a class="t-btn t-btn--primary" href="/create">Create an event</a>':'')+'</div></div>';return}
+    var empty={up:['No upcoming events','Create your next event and it shows here with its sales.'],draft:['No drafts','Events you save without publishing wait here.'],past:['No past events yet','Finished events move here, with their final sales.'],archived:['No archived events','Events you archive appear here.']}[OD.ef];
+    $('od-evlist').innerHTML='<div class="t-card"><div class="t-empty"><span class="t-empty__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><h3>'+(q?'No events match "'+esc(q)+'"':empty[0])+'</h3><p>'+(q?'Try another name or city.':empty[1])+'</p>'+(!q&&CAN.events&&(OD.ef==='up'||OD.ef==='draft')?'<a class="t-btn t-btn--primary" href="/create">Create an event</a>':'')+'</div></div>';return}
   $('od-evlist').innerHTML='<div class="t-table-wrap"><table class="t-table t-table--cards ev-table"><thead><tr><th scope="col">Event</th><th scope="col">Date</th><th scope="col">Sold</th><th scope="col" class="t-num">Revenue</th><th scope="col">Status</th><th scope="col"><span class="t-sr">Actions</span></th></tr></thead><tbody>'+rows.map(function(r){
     var pct=r.cap?Math.min(100,Math.round(r.sold/r.cap*100)):0,menu=[];
-    if(r.state==='draft'){if(CAN.events)menu.push('<a href="'+esc(r.editUrl)+'">Continue editing</a>')}
-    else{if(CAN.events&&r.state!=='past')menu.push('<button type="button" data-manage="'+r.id+'">Manage sales and settings</button>');if(CAN.events&&r.editUrl)menu.push('<a href="'+esc(r.editUrl)+'">Edit details</a>');menu.push('<a href="/event/'+esc(r.slug)+'" target="_blank" rel="noopener">View event page</a>');if(CAN.orders)menu.push('<button type="button" data-ev-orders="'+r.id+'">See attendees</button>');if(r.registrationUrl)menu.push('<a href="'+esc(r.registrationUrl)+'">Registrations</a>');if(r.state==='past'&&CAN.payouts)menu.push('<button type="button" data-panel="payouts">Get paid</button>')}
+    if(r.state==='draft'){
+      if(CAN.events)menu.push('<a href="'+esc(r.editUrl)+'">Continue editing</a>');
+    }else if(r.state==='archived'){
+      if(CAN.orders)menu.push('<button type="button" data-ev-orders="'+r.id+'">See attendees</button>');
+      if(CAN.events&&r.registrationUrl)menu.push('<a href="'+esc(r.registrationUrl)+'">Registrations</a>');
+      if(CAN.events)menu.push(eventActionButton('restore',r.id,'Restore as draft'));
+    }else{
+      if(CAN.events&&r.state==='up'&&r.status!=='Cancelling')menu.push('<button type="button" data-manage="'+r.id+'">Manage sales and settings</button>');
+      if(CAN.events&&r.editUrl&&r.status!=='Cancelling'&&r.status!=='Cancelled')menu.push('<a href="'+esc(r.editUrl)+'">Edit details</a>');
+      menu.push('<a href="/event/'+esc(r.slug)+'" target="_blank" rel="noopener">View event page</a>');
+      if(CAN.orders)menu.push('<button type="button" data-ev-orders="'+r.id+'">See attendees</button>');
+      if(CAN.events&&r.registrationUrl)menu.push('<a href="'+esc(r.registrationUrl)+'">Registrations</a>');
+      if(r.state==='past'&&CAN.payouts)menu.push('<button type="button" data-panel="payouts">Get paid</button>');
+    }
+    if(CAN.events&&r.canCancel)menu.push(eventActionButton('cancel',r.id,'Request cancellation','is-danger'));
+    if(CAN.events&&r.canArchive)menu.push(eventActionButton('archive',r.id,'Archive event','is-danger'));
     var tags=[r.mode!=='In person'?r.mode:'',r.payer==='me'?'Fees included':'',r.regMode==='corporate'?'Registration':''].filter(Boolean);
     return '<tr><td data-label=""><div class="ev-cell"><span class="ev-thumb flyer" aria-hidden="true">'+r.art+'</span><span><span class="ev-name">'+esc(r.name)+'</span>'+(tags.length?'<span class="ev-tags">'+tags.map(function(t){return '<span class="t-badge">'+esc(t)+'</span>'}).join('')+'</span>':'')+'</span></div></td>'+
       '<td data-label="Date">'+esc(ds(r))+'<div class="t-muted">'+esc(r.time)+'</div></td>'+
@@ -2075,6 +2089,43 @@ function paintTickets(r){
 
 /* event control dialog */
 var curEv=null;
+var pendingEventAction=null;
+function eventActionButton(action,id,label,style){
+  return '<button class="'+(style||'')+'" type="button" data-event-action="'+action+'" data-event-id="'+id+'">'+label+'</button>';
+}
+function openEventAction(action,event){
+  var copy={
+    archive:['Archive event','Remove this event from sale and the public site. Its records stay available and you can restore it from Archived.'],
+    restore:['Restore as draft','Move this event to Drafts so you can review and publish it again.'],
+    cancel:['Request cancellation','Sales are paused while TICA reviews your request. If approved, TICA notifies attendees and handles any refunds.']
+  }[action];
+  if(!event||!CAN.events||!copy)return;
+  var dialog=$('od-event-action'),form=$('od-event-action-form'),reason=$('od-event-reason');
+  pendingEventAction={event:event.id,action:action};
+  form.reset();
+  $('od-event-action-title').textContent=copy[0];
+  $('od-event-action-submit').textContent=copy[0];
+  $('od-event-action-submit').className=action==='restore'?'btn btn-hot':'btn od-red';
+  $('od-event-action-name').textContent=event.name;
+  $('od-event-action-note').textContent=copy[1];
+  $('od-event-action-status').textContent='';
+  $('od-event-reason-field').hidden=action!=='cancel';
+  reason.required=action==='cancel';
+  $('od-event-action-submit').disabled=false;
+  if($('od-ev-dlg').open)$('od-ev-dlg').close();
+  dialog.showModal();
+}
+$('od-event-action-form').addEventListener('submit',function(e){
+  e.preventDefault();
+  var submission=pendingEventAction,button=$('od-event-action-submit'),status=$('od-event-action-status');
+  if(!submission||button.disabled)return;
+  var reason=$('od-event-reason').value.trim();
+  if(submission.action==='cancel'&&reason.length<10){status.textContent='Enter at least 10 characters explaining the cancellation.';return}
+  button.disabled=true;status.textContent='';
+  api('/tica-api/organizer/events/'+submission.event+'/'+submission.action,submission.action==='cancel'?{reason:reason}:{}).then(function(r){reload(r.message)},function(error){
+    if(pendingEventAction===submission){button.disabled=false;status.textContent=errText(error)}
+  });
+});
 function seg(name,val,opts){return '<div class="od-seg" role="radiogroup">'+opts.map(function(o){return '<label><input type="radio" name="'+name+'" value="'+o[0]+'"'+(val===o[0]?' checked':'')+'><span>'+o[1]+'</span></label>'}).join('')+'</div>'}
 function sw(id,on,label,sub){return '<li><span><b>'+label+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span><input class="ck-sw" type="checkbox" id="'+id+'"'+(on?' checked':'')+' aria-label="'+esc(label)+'"></li>'}
 function feeEx(r,payer){var t=r.tiers.filter(function(x){return x.price>0})[0];if(!t)return 'Free tickets have no fee.';var p=t.price,f=window.TICA_BOOKING_FEE(p,1);return payer==='buyer'?'A '+N(p)+' '+esc(t.name)+' ticket: the buyer pays '+N(p+f)+', you get '+N(p)+'.':'A '+N(p)+' '+esc(t.name)+' ticket: the buyer pays '+N(p)+', you get '+N(Math.max(0,p-f))+'.'}
@@ -2092,7 +2143,7 @@ function openEv(id){
   '<section><h3>Event page</h3><ul class="od-sw">'+sw('ev-left',r.showRemaining,'Show tickets left','')+sw('ev-wait',r.waitlist,'Waitlist when sold out','')+sw('ev-tr',r.transfers,'Allow ticket transfers','Buyers can pass a ticket to a friend before the event.')+'</ul>'+
   '<div class="inp"><label for="ev-rf">Refunds</label><select id="ev-rf"><option value="standard">TICA standard: refunds only if cancelled or changed</option><option value="7">Refunds up to 7 days before the event</option><option value="48">Refunds up to 48 hours before the event</option></select></div></section>'+
   '<div class="od-dlgb"><button class="btn btn-hot" type="submit">Save changes</button><a class="btn btn-line" href="'+esc(r.editUrl)+'">Full event editor</a><a class="btn btn-line" href="/event/'+r.slug+'">View page</a></div><p class="hint" id="ev-m" role="status"></p>'+
-  '<section class="od-danger"><h3>Postpone or cancel</h3><p>Buyers are told by email. If you cancel, all '+r.sold+' buyers get a full refund, booking fee included, from your sales.</p><div id="ev-postf" hidden><div class="od-row2"><div class="inp"><label for="ev-nd">New date</label><input id="ev-nd" type="date"></div><div class="inp"><label for="ev-ntm">Start time</label><input id="ev-ntm" type="time"></div></div></div><div class="od-dlgb"><button class="btn btn-line" type="button" id="ev-post">Change the date</button><button class="btn od-red" type="button" id="ev-cancel">Cancel event</button></div><p class="hint" id="ev-dz" role="status"></p></section>'+
+  (r.canCancel?'<section class="od-danger"><h3>Postpone or cancel</h3><p>Change the date or submit a cancellation request for TICA to review.</p><div id="ev-postf" hidden><div class="od-row2"><div class="inp"><label for="ev-nd">New date</label><input id="ev-nd" type="date"></div><div class="inp"><label for="ev-ntm">Start time</label><input id="ev-ntm" type="time"></div></div></div><div class="od-dlgb"><button class="btn btn-line" type="button" id="ev-post">Change the date</button>'+eventActionButton('cancel',r.id,'Request cancellation','btn od-red')+'</div><p class="hint" id="ev-dz" role="status"></p></section>':'')+
   '</form>';
   $('ev-rf').value=['standard','7','48'].indexOf(r.refund)>-1?r.refund:'standard';if($('ev-rv'))$('ev-rv').value=String(r.reveal);
   $('od-ev-dlg').setAttribute('aria-labelledby','od-ev-h');
@@ -2159,6 +2210,7 @@ document.addEventListener('click',function(ev){
     $('od-wd').showModal();return}
   if(t.id==='rf-go'){var a3=ATT[refundI];t.disabled=true;api('/tica-api/organizer/orders/'+a3.bookingId+'/refund',{amount:document.querySelector('[name=rf-amt]:checked').value,reason:$('rf-why').value}).then(function(){$('od-wd').close();loadAtt();toast('Refund requested. '+a3.name+' will get an email once it\'s sent.')},function(er){t.disabled=false;$('rf-m').textContent=errText(er)});return}
   var m=t.closest('[data-manage]');if(m){openEv(m.dataset.manage);return}
+  var action=t.closest('[data-event-action]');if(action){openEventAction(action.dataset.eventAction,evById(action.dataset.eventId));return}
   var p=t.closest('.page[data-page=dashboard] [data-panel], .od-dlg [data-panel]');if(p){var dl0=p.closest('dialog');if(dl0)dl0.close();show(p.dataset.panel,true);return}
   var ef=t.closest('[data-ef]');if(ef){OD.ef=ef.dataset.ef;OD.evPage=0;drawEvents();return}
   var d=t.closest('[data-dlg]');if(d){if(d.dataset.dlg==='od-msg'||d.dataset.dlg==='od-comp')fillDlg(d.dataset.dlg);$(d.dataset.dlg).showModal();return}
@@ -2172,8 +2224,6 @@ document.addEventListener('click',function(ev){
   if(t.id==='ev-post'){var pf=$('ev-postf');if(pf.hidden){pf.hidden=false;t.textContent='Save new date';$('ev-dz').textContent='Tickets stay valid. Buyers are emailed the new date and can ask for a refund.';return}
     if(!$('ev-nd').value||!$('ev-ntm').value){$('ev-dz').textContent='Choose the new date and start time.';return}
     t.disabled=true;api('/tica-api/organizer/events/'+curEv+'/date',{date:$('ev-nd').value,time:$('ev-ntm').value}).then(function(){reload('New date saved. Buyers are being told.')},function(er){t.disabled=false;$('ev-dz').textContent=errText(er)});return}
-  if(t.id==='ev-cancel'){if(!t.dataset.sure){t.dataset.sure='1';t.textContent='Yes, cancel and refund everyone';$('ev-dz').textContent='This can\'t be undone. Press again to confirm.';return}
-    t.disabled=true;api('/tica-api/organizer/events/'+curEv+'/cancel',{reason:'Cancelled by the organiser'}).then(function(){reload('Cancellation requested. TICA will refund your buyers and tell them by email.')},function(er){t.disabled=false;$('ev-dz').textContent=errText(er)});return}
   var cp=t.closest('[data-copy]');if(cp){var l=D.links.filter(function(x){return x.id===+cp.dataset.copy})[0],ev2=l.eventId?evById(l.eventId):(D.next||D.events[0]),u=location.origin+(ev2?'/event/'+ev2.slug:'/discover')+'?ref='+l.code;try{navigator.clipboard.writeText(u).then(function(){toast('Link copied.')},function(){toast(u)})}catch(e){toast(u)}return}
   if(t.id==='od-wd-btn'||t.closest('#od-wd-btn')){if(CAN.withdraw)openWd();return}
   if(t.id==='wd-go'){sendWd();return}
@@ -2508,6 +2558,7 @@ var $=function(i){return document.getElementById(i)},N=function(n){return window
 var f=$('create-form');if(!f)return;
 var CD=TICA_DATA.currency||{},OPTS=CD.options||[],CUR=CD.symbol||'₦',MAX_TYPES=Math.max(1,+TICA_DATA.ticketTypeLimit||50);
 var ADMIN=TICA_DATA.adminBuilder||null,EDIT=TICA_DATA.builderEdit||null;
+var SEATING_LOCKED=!!(EDIT&&EDIT.event.locks&&EDIT.event.locks.seating);
 var requestedType=(new URLSearchParams(location.search).get('type')||'').toLowerCase();
 if(requestedType==='online'||requestedType==='venue'){
   var requestedMode=f.querySelector('[name=c-mode][value="'+(requestedType==='online'?'Online':'In person')+'"]');
@@ -2622,6 +2673,7 @@ $('ce-add').addEventListener('click',function(){
   if(f.querySelectorAll('#ce-tiers .ce-tier').length>=MAX_TYPES){$('c-msg').textContent='This event has reached the platform limit of '+MAX_TYPES+' ticket types.';return}
   n++;var d=document.createElement('div');d.className='ce-tier ce-ticket-row';
   d.innerHTML='<div class="inp"><label for="c-tier'+n+'">Ticket name</label><input id="c-tier'+n+'" type="text" placeholder="VIP" list="ce-ticket-presets"></div><div class="inp"><label for="c-price'+n+'">Price ('+esc(CUR)+')</label><input id="c-price'+n+'" type="number" min="0" step="500" value="15000"><small>Leave at 0 for a free event.</small></div><div class="inp"><label for="c-qty'+n+'">Quantity</label><input id="c-qty'+n+'" type="number" min="1" value="50"><small>Leave empty for unlimited tickets.</small></div><button class="ce-rm" type="button" aria-label="Remove this ticket type">×</button>'+tierOptions(n);
+  if(SEATING_LOCKED)d.querySelector('.ce-seat-on').disabled=true;
   $('ce-tiers').appendChild(d);d.querySelector('input').focus();upd();
 });
 $('ce-tiers').addEventListener('click',function(e){var r=e.target.closest('.ce-rm');if(r&&r.parentElement&&r.parentElement.classList.contains('ce-tier')){r.closest('.ce-tier').remove();upd()}});
@@ -2647,12 +2699,12 @@ $('ce-tiers').addEventListener('click',function(e){var tier=e.target.closest('.c
 var dn=0;
 function dateRow(){
   dn++;var d=document.createElement('div');d.className='ce-tier ce-date';
-  d.innerHTML='<div class="inp"><label for="c-md'+dn+'">Date</label><input id="c-md'+dn+'" class="ce-md" type="date"></div><div class="inp"><label for="c-mt'+dn+'">Starts</label><input id="c-mt'+dn+'" class="ce-mt" type="time"></div><div class="inp"><label for="c-me'+dn+'">Ends</label><input id="c-me'+dn+'" class="ce-me" type="time"></div><button class="ce-rm" type="button" aria-label="Remove this date">×</button>';
+  d.innerHTML='<div class="inp"><label for="c-md'+dn+'">Start date</label><input id="c-md'+dn+'" class="ce-md" type="date"></div><div class="inp"><label for="c-mt'+dn+'">Start time</label><input id="c-mt'+dn+'" class="ce-mt" type="time"></div><div class="inp"><label for="c-med'+dn+'">End date</label><input id="c-med'+dn+'" class="ce-med" type="date"></div><div class="inp"><label for="c-me'+dn+'">End time</label><input id="c-me'+dn+'" class="ce-me" type="time"></div><button class="ce-rm" type="button" aria-label="Remove this date">×</button>';
   $('ce-dates').appendChild(d);return d;
 }
 $('c-multi').addEventListener('change',function(){
   var on=this.checked;f.querySelector('.ce-one').hidden=on;$('ce-dates').hidden=!on;$('ce-add-date').hidden=!on;
-  if(on&&!$('ce-dates').children.length){var r=dateRow();r.querySelector('.ce-md').value=$('c-date').value;r.querySelector('.ce-mt').value=$('c-time').value;r.querySelector('.ce-me').value=$('c-etime').value}
+  if(on&&!$('ce-dates').children.length){var r=dateRow();r.querySelector('.ce-md').value=$('c-date').value;r.querySelector('.ce-mt').value=$('c-time').value;r.querySelector('.ce-med').value=$('c-edate').value;r.querySelector('.ce-me').value=$('c-etime').value}
 });
 $('ce-add-date').addEventListener('click',function(){dateRow().querySelector('input').focus()});
 $('ce-dates').addEventListener('click',function(e){var r=e.target.closest('.ce-rm');if(r&&$('ce-dates').children.length>1)r.closest('.ce-tier').remove()});
@@ -2663,7 +2715,17 @@ function payload(draft){
   var fd=new FormData(),v=function(id){return $(id).value.trim()},m=mode();
   fd.append('draft',draft?'1':'0');fd.append('name',v('c-name'));fd.append('category_id',$('c-cat').value);fd.append('age_restriction',$('c-age').value);
   fd.append('description',$('c-desc').value);fd.append('mode',m);fd.append('entry',entry());fd.append('use_registration',$('c-use-registration').checked?'1':'0');
-  if($('c-multi').checked){fd.append('multiple','1');[].forEach.call($('ce-dates').children,function(r,i){var d=r.querySelector('.ce-md').value;fd.append('dates['+i+'][start_date]',d);fd.append('dates['+i+'][start_time]',r.querySelector('.ce-mt').value);if(r.querySelector('.ce-me').value){fd.append('dates['+i+'][end_date]',d);fd.append('dates['+i+'][end_time]',r.querySelector('.ce-me').value)}})}
+  if($('c-multi').checked){
+    fd.append('multiple','1');
+    [].forEach.call($('ce-dates').children,function(r,i){
+      var key='dates['+i+']',endDate=r.querySelector('.ce-med').value,endTime=r.querySelector('.ce-me').value;
+      if(r.dataset.dateId)fd.append(key+'[id]',r.dataset.dateId);
+      fd.append(key+'[start_date]',r.querySelector('.ce-md').value);
+      fd.append(key+'[start_time]',r.querySelector('.ce-mt').value);
+      if(endDate)fd.append(key+'[end_date]',endDate);
+      if(endTime)fd.append(key+'[end_time]',endTime);
+    });
+  }
   else{fd.append('multiple','0');['start_date:c-date','start_time:c-time','end_date:c-edate','end_time:c-etime'].forEach(function(x){var k=x.split(':');if(v(k[1]))fd.append(k[0],v(k[1]))})}
   fd.append('currency',curCode());fd.append('country',$('c-country').value);fd.append('timezone',$('c-timezone').value);
   if(m!=='Online'){fd.append('address',v('c-venue'));fd.append('city',v('c-city'));fd.append('state',v('c-state'))}
@@ -2677,7 +2739,7 @@ function payload(draft){
     fd.append('tiers['+i+'][seating_mode]',reserved?'reserved':'general_admission');
     var grpOn=x&&x.querySelector('.ce-group-on')&&x.querySelector('.ce-group-on').checked;fd.append('tiers['+i+'][admits]',grpOn&&!reserved?String(Math.max(2,Math.min(100,parseInt(g('.ce-tadm'),10)||2))):'1');
     if(adv){if(g('.ce-tdesc'))fd.append('tiers['+i+'][description]',g('.ce-tdesc'));fd.append('tiers['+i+'][min_per_order]',g('.ce-tmin')||'1');if(g('.ce-tmax'))fd.append('tiers['+i+'][max_per_order]',g('.ce-tmax'));if(g('.ce-tsales'))fd.append('tiers['+i+'][sales_start]',g('.ce-tsales'));if(g('.ce-tends'))fd.append('tiers['+i+'][sales_end]',g('.ce-tends'));fd.append('tiers['+i+'][ticket_visibility]',g('.ce-tvis'));fd.append('tiers['+i+'][sales_status]',g('.ce-tstatus'));fd.append('tiers['+i+'][numbering_enabled]',ck('.ce-num-on'));fd.append('tiers['+i+'][numbering_scope]',g('.ce-num-scope'));if(g('.ce-prefix'))fd.append('tiers['+i+'][number_prefix]',g('.ce-prefix'));fd.append('tiers['+i+'][number_start]',g('.ce-num-start')||'1');fd.append('tiers['+i+'][number_padding]',g('.ce-padding')||'3');fd.append('tiers['+i+'][number_format]',g('.ce-num-format')||'{PREFIX}-{NUMBER}');fd.append('tiers['+i+'][design_settings][accent]',g('.ce-design-color'));['logo','attendee','category','number','section','row','seat','date','venue','status'].forEach(function(k){fd.append('tiers['+i+'][design_settings][show_'+k+']',ck('.ce-design-'+k))})}
-    if(reserved)[].forEach.call(x.querySelectorAll('.ce-seat-section'),function(section){fd.append('seat_map['+si+'][name]',section.querySelector('.ce-section-name').value.trim());fd.append('seat_map['+si+'][kind]',section.querySelector('.ce-section-kind').value);fd.append('seat_map['+si+'][ticket_index]',String(i));[].forEach.call(section.querySelectorAll('.ce-seat-row'),function(row,ri){fd.append('seat_map['+si+'][rows]['+ri+'][label]',row.querySelector('.ce-row-label').value.trim());[].forEach.call(row.querySelectorAll('.ce-seat'),function(seat,sj){fd.append('seat_map['+si+'][rows]['+ri+'][seats]['+sj+'][label]',seat.dataset.label);fd.append('seat_map['+si+'][rows]['+ri+'][seats]['+sj+'][status]',seat.dataset.state==='unavailable'?'unavailable':'available');fd.append('seat_map['+si+'][rows]['+ri+'][seats]['+sj+'][accessible]',seat.dataset.state==='accessible'?'1':'0')})});si++})
+    if(reserved&&!SEATING_LOCKED)[].forEach.call(x.querySelectorAll('.ce-seat-section'),function(section){fd.append('seat_map['+si+'][name]',section.querySelector('.ce-section-name').value.trim());fd.append('seat_map['+si+'][kind]',section.querySelector('.ce-section-kind').value);fd.append('seat_map['+si+'][ticket_index]',String(i));[].forEach.call(section.querySelectorAll('.ce-seat-row'),function(row,ri){fd.append('seat_map['+si+'][rows]['+ri+'][label]',row.querySelector('.ce-row-label').value.trim());[].forEach.call(row.querySelectorAll('.ce-seat'),function(seat,sj){fd.append('seat_map['+si+'][rows]['+ri+'][seats]['+sj+'][label]',seat.dataset.label);fd.append('seat_map['+si+'][rows]['+ri+'][seats]['+sj+'][status]',seat.dataset.state==='unavailable'?'unavailable':'available');fd.append('seat_map['+si+'][rows]['+ri+'][seats]['+sj+'][accessible]',seat.dataset.state==='accessible'?'1':'0')})});si++})
   });
   fd.append('fee_payer',payer()==='me'?'organizer':'buyer');fd.append('visibility',$('c-vis').value);fd.append('refund_policy',$('c-ref').value);
   fd.append('show_remaining',$('c-left').checked?'1':'0');fd.append('waitlist_enabled',$('c-wait').checked?'1':'0');fd.append('allow_transfers',$('c-trans').checked?'1':'0');fd.append('countdown',$('c-cd').checked?'1':'0');
@@ -2745,7 +2807,7 @@ function check(i){
     else if(!(need('c-date','Choose the date your event starts.')&&need('c-time','Choose the time your event starts.')))return false;
     if(m!=='Online'&&!(need('c-venue','Enter the venue.')&&need('c-city','Enter the city.')))return false;if(m!=='In person'&&!need('c-link','Add the link people use to join.'))return false;return true}
   if(i===2){if($('c-use-registration').checked){if(ADMIN&&!$('c-owner').value){$('c-msg').textContent='Assign an organizer before adding a registration form.';assignOwner.checked=true;syncOwnerAssignment(false);owner.focus();return false}if(!$('c-reg-form').value){$('c-msg').textContent=(TICA_DATA.registrationForms||[]).length?'Choose the registration form to attach.':'Create a registration form first, then return to attach it.';var target=(TICA_DATA.registrationForms||[]).length?$('c-reg-form'):$('ce-reg-empty').querySelector('a');target.focus();return false}}var tiers=f.querySelectorAll('#ce-tiers .ce-tier'),paid=false,ok=true;
-    [].forEach.call(tiers,function(t){var ins=t.querySelectorAll(':scope>.inp input');if(!ins[0].value.trim()&&ok){ok=false;$('c-msg').textContent='Give every ticket type a name.';ins[0].focus()}else if(ins[1].value.trim()===''&&ok){ok=false;$('c-msg').textContent='Enter a price for every ticket. Use 0 for free tickets.';ins[1].focus()}var early=t.querySelector('.ce-early-on'),earlyError='';if(ok&&early&&early.checked&&!t.querySelector('.ce-teb').value){ok=false;$('c-msg').textContent='Enter the early-bird price.';t.querySelector('.ce-teb').focus()}else if(ok&&early&&early.checked&&(earlyError=validateEarlyBird(t))){ok=false;$('c-msg').textContent=earlyError;t.querySelector('.ce-teb').focus()}else if(ok&&early&&early.checked&&!t.querySelector('.ce-tebe').value){ok=false;$('c-msg').textContent='Choose when the early-bird price ends.';t.querySelector('.ce-tebe').focus()}var sm=t.querySelector('.ce-seat-mode');if(ok&&sm&&sm.value==='reserved'&&!t.querySelector('.ce-seat-section')){ok=false;$('c-msg').textContent='Add a seating section for every reserved ticket type.';t.querySelector('.ce-seat-on').focus()}else if(ok&&sm&&sm.value==='reserved'){var emptySection=[].filter.call(t.querySelectorAll('.ce-seat-section'),function(section){return !section.querySelector('.ce-seat-row')})[0];if(emptySection){ok=false;$('c-msg').textContent='Add at least one row to every seating section.';emptySection.querySelector('.ce-add-row').focus()}}if(parseFloat(ins[1].value)>0)paid=true});
+    [].forEach.call(tiers,function(t){var ins=t.querySelectorAll(':scope>.inp input');if(!ins[0].value.trim()&&ok){ok=false;$('c-msg').textContent='Give every ticket type a name.';ins[0].focus()}else if(ins[1].value.trim()===''&&ok){ok=false;$('c-msg').textContent='Enter a price for every ticket. Use 0 for free tickets.';ins[1].focus()}var early=t.querySelector('.ce-early-on'),earlyError='';if(ok&&early&&early.checked&&!t.querySelector('.ce-teb').value){ok=false;$('c-msg').textContent='Enter the early-bird price.';t.querySelector('.ce-teb').focus()}else if(ok&&early&&early.checked&&(earlyError=validateEarlyBird(t))){ok=false;$('c-msg').textContent=earlyError;t.querySelector('.ce-teb').focus()}else if(ok&&early&&early.checked&&!t.querySelector('.ce-tebe').value){ok=false;$('c-msg').textContent='Choose when the early-bird price ends.';t.querySelector('.ce-tebe').focus()}var sm=t.querySelector('.ce-seat-mode');if(ok&&!SEATING_LOCKED&&sm&&sm.value==='reserved'&&!t.querySelector('.ce-seat-section')){ok=false;$('c-msg').textContent='Add a seating section for every reserved ticket type.';t.querySelector('.ce-seat-on').focus()}else if(ok&&!SEATING_LOCKED&&sm&&sm.value==='reserved'){var emptySection=[].filter.call(t.querySelectorAll('.ce-seat-section'),function(section){return !section.querySelector('.ce-seat-row')})[0];if(emptySection){ok=false;$('c-msg').textContent='Add at least one row to every seating section.';emptySection.querySelector('.ce-add-row').focus()}}if(parseFloat(ins[1].value)>0)paid=true});
     if(!ok)return false;if(paid&&!curOf(curCode()).paid){$('c-msg').textContent=curCode()+' can\'t take card payments yet. Make the tickets free or change the currency in step 2.';return false}return true}
   if(i===3){if($('c-askq').checked&&!need('c-question','Write the question you want to ask.'))return false;if($('c-programme').checked){var people=$('ce-people').querySelectorAll('.ce-person');if(!people.length){$('c-msg').textContent='Add at least one speaker or artist, or turn the event programme off.';$('ce-add-person').focus();return false}var unnamed=[].filter.call(people,function(row){return !row.querySelector('.ce-person-name').value.trim()})[0];if(unnamed){$('c-msg').textContent='Give every speaker or artist a name.';unnamed.querySelector('.ce-person-name').focus();return false}var badAgenda=[].filter.call($('ce-agenda-editor').querySelectorAll('.ce-agenda-row'),function(row){return !row.querySelector('.ce-agenda-title').value.trim()})[0];if(badAgenda){$('c-msg').textContent='Give every agenda item a title.';badAgenda.querySelector('.ce-agenda-title').focus();return false}}return true}
   return true;
@@ -2800,7 +2862,7 @@ function ceFormPicked(){var sel=$('c-reg-form'),note=$('c-reg-form-note');if(!se
 function fillEdit(){
   if(!EDIT)return;var E=EDIT.event,set=function(id,v){var el=$(id);if(el&&v!=null)el.value=v};
   var h=f.querySelector('h1.display');if(h)h.textContent='Edit event';
-  var ld=f.querySelector('p.lead');if(ld)ld.textContent='Change anything below and save. Tickets that have sold keep their price.';
+  var ld=f.querySelector('p.lead');if(ld)ld.textContent='Update the event details, schedule or flyer and save your changes.';
   var ap=$('ce-admin');if(ap&&ADMIN){[].forEach.call(f.querySelectorAll('.ce-admin-edit'),function(x){x.hidden=false});$('c-status').value=E.status;
     var del=$('ce-delete');if(del)del.addEventListener('click',function(){if(!window.confirm('Delete "'+E.name+'"? This removes the event, its tickets and its page, and can\'t be undone.'))return;del.disabled=true;
       var fd=new FormData();fd.append('_token',TICA_DATA.csrf);fetch(EDIT.deleteUrl,{method:'POST',credentials:'same-origin',headers:{'X-CSRF-TOKEN':TICA_DATA.csrf},body:fd}).then(function(){location.href=ADMIN.backUrl},function(){del.disabled=false;$('c-msg').textContent='We couldn\'t delete the event. Try again.'})});}
@@ -2814,8 +2876,8 @@ function fillEdit(){
   if(E.currency)set('c-cur',E.currency);
   set('c-venue',E.address);set('c-city',E.city);set('c-state',E.state);set('c-link',E.online_join_url);set('c-rev',E.join_reveal_minutes);
   if(E.online_join_url){var lk=E.online_join_url.toLowerCase(),pl=/zoom\./.test(lk)?'Zoom':/meet\.google/.test(lk)?'Google Meet':/youtu/.test(lk)?'YouTube Live':/instagram/.test(lk)?'Instagram Live':'Other link';set('c-plat',pl)}
-  if(E.multiple){$('c-multi').checked=true;$('c-multi').dispatchEvent(new Event('change'));$('ce-dates').innerHTML='';(E.dates||[]).forEach(function(d){var r=dateRow();r.querySelector('.ce-md').value=d.date;r.querySelector('.ce-mt').value=d.start;r.querySelector('.ce-me').value=d.end})}
-  else{set('c-date',E.start_date);set('c-time',E.start_time);set('c-edate',E.end_date);set('c-etime',E.end_time)}
+  if(E.multiple){$('c-multi').checked=true;$('c-multi').dispatchEvent(new Event('change'));$('ce-dates').innerHTML='';(E.dates||[]).forEach(function(d){var r=dateRow();if(d.id)r.dataset.dateId=d.id;r.querySelector('.ce-md').value=d.date;r.querySelector('.ce-mt').value=d.start;r.querySelector('.ce-med').value=d.end_date===d.date?'':d.end_date||'';r.querySelector('.ce-me').value=d.end})}
+  else{set('c-date',E.start_date);set('c-time',E.start_time);set('c-edate',E.end_date===E.start_date?'':E.end_date);set('c-etime',E.end_time)}
   (E.tiers||[]).forEach(function(t,i){
     if(i>0)$('ce-add').click();
     var rows=f.querySelectorAll('#ce-tiers .ce-tier'),row=rows[rows.length-1],ins=row.querySelectorAll(':scope>.inp input');
@@ -2827,7 +2889,12 @@ function fillEdit(){
     if(x&&t.early_price!=null){x.querySelector('.ce-early-on').checked=true;x.querySelector('.ce-early-on').setAttribute('aria-expanded','true');x.querySelector('.ce-early-fields').hidden=false;x.querySelector('.ce-teb').value=t.early_price;x.querySelector('.ce-tebe').value=t.early_ends||''}
     if(x&&t.admits>1){var gon=x.querySelector('.ce-group-on');gon.checked=true;gon.setAttribute('aria-expanded','true');x.querySelector('.ce-group-fields').hidden=false;x.querySelector('.ce-tadm').value=t.admits}
     if(x&&t.sold>0){[].forEach.call(x.querySelectorAll('.ce-group-on,.ce-tadm'),function(el){el.disabled=true})}
-    if(x&&t.seating_mode==='reserved'){x.querySelector('.ce-seat-on').checked=true;x.querySelector('.ce-seat-on').setAttribute('aria-expanded','true');x.querySelector('.ce-seat-mode').value='reserved';x.querySelector('.ce-seat-editor').hidden=false}
+    if(x&&t.seating_mode==='reserved'){x.querySelector('.ce-seat-on').checked=true;x.querySelector('.ce-seat-on').setAttribute('aria-expanded',String(!SEATING_LOCKED));x.querySelector('.ce-seat-mode').value='reserved';x.querySelector('.ce-seat-editor').hidden=SEATING_LOCKED}
+    if(x&&(SEATING_LOCKED||t.sold>0))x.querySelector('.ce-seat-on').disabled=true;
+    if(SEATING_LOCKED&&t.seating_mode==='reserved'){
+      var remove=row.querySelector('.ce-rm');if(remove)remove.remove();
+      row.insertAdjacentHTML('beforeend','<p class="ce-sold">Existing seat assignments and the seating map are kept when you save.</p>');
+    }
     if(t.sold>0||t.locked){ins[1].readOnly=true;var rm=row.querySelector('.ce-rm');if(rm)rm.remove();
       row.insertAdjacentHTML('beforeend','<p class="ce-sold">'+(t.locked?'This ticket has options set in the old editor, so it stays as it is here.':t.sold+' sold, so the price stays the same and it can\'t be removed. The quantity can\'t go below '+t.sold+'.')+'</p>');
       if(t.locked)[].forEach.call(row.querySelectorAll('input,select'),function(el){el.disabled=true})}
@@ -2840,8 +2907,8 @@ function fillEdit(){
   if(E.flyer){$('p-flyer').innerHTML='';var img=new Image();img.alt='Your flyer';img.src=E.flyer;$('p-flyer').appendChild(img);
     var fh=$('c-flyer').closest('.inp');if(fh)fh.insertAdjacentHTML('afterend','<p class="hint">Your current flyer stays unless you choose a new one.</p>')}
   if(E.programme_enabled){$('c-programme').checked=true;$('c-programme').setAttribute('aria-expanded','true');$('ce-programme-fields').hidden=false;var pr=f.querySelector('[name=c-programme-type][value="'+(E.programme_type||'speaker')+'"]');if(pr)pr.checked=true;(E.programme_people||[]).forEach(function(person){personRow(person)});(E.agenda_items||[]).forEach(function(item){agendaRow(item)});programmeCopy()}
-  if(E.locks&&E.locks.dates){['c-date','c-time','c-edate','c-etime','c-multi'].forEach(function(id){$(id).disabled=true});[].forEach.call($('ce-dates').querySelectorAll('input,button'),function(el){el.disabled=true});$('ce-add-date').disabled=true;
-    $('c-multi').closest('ul').insertAdjacentHTML('beforebegin','<p class="ce-lock">Tickets have sold, so dates are locked here. Use Change date on the event to move it. Attendees are told automatically.</p>')}
+  if(E.locks&&E.locks.sales){$('c-multi').disabled=true;
+    $('c-multi').closest('ul').insertAdjacentHTML('beforebegin','<p class="ce-lock">Date and time changes update existing bookings and notify affected attendees.</p>')}
   if(E.locks&&E.locks.currency){$('c-cur').disabled=true;$('c-cur').closest('.inp').insertAdjacentHTML('beforeend','<p class="ce-lock">Tickets have sold in '+esc(E.currency)+', so the currency can\'t change.</p>')}
   ['c-name','c-date','c-time','c-venue','c-city','c-price'].forEach(function(i){$(i).dispatchEvent(new Event('input',{bubbles:true}))});
   var pub=$('ce-publish'),dr=$('ce-draft');

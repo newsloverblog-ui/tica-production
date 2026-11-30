@@ -12,7 +12,10 @@ use App\Models\Event\TicketContent;
 use App\Models\EventRegistrationForm;
 use App\Models\EventAgendaItem;
 use App\Models\EventProgrammePerson;
+use App\Models\EventSeat;
 use App\Models\SeatingSection;
+use App\Models\SeatReservation;
+use App\Models\TicketReservation;
 use App\Support\PublicImage;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Schema;
@@ -43,6 +46,23 @@ class EventBuilderPrefill
     return (int) ceil($people / $ticket->admitsPerTicket());
   }
 
+  public static function seatingLocked(Event $event): bool
+  {
+    return BookingTicket::query()->where('event_id', $event->id)->whereNotNull('seat_id')->exists()
+      || EventSeat::query()->where('event_id', $event->id)->where('status', 'sold')->exists()
+      || SeatReservation::query()->where('event_id', $event->id)
+        ->where(fn ($holds) => $holds->where('status', 'pending_payment')
+          ->orWhere(fn ($active) => $active->where('status', 'active')->where('expires_at', '>', now())))
+        ->exists();
+  }
+
+  public static function heldFor(Ticket $ticket): int
+  {
+    // Holds reduce availability until the reservation service releases them.
+    return (int) TicketReservation::query()->where('ticket_id', $ticket->id)
+      ->where('status', 'active')->sum('quantity');
+  }
+
   public function build(Event $event, int $languageId): array
   {
     $content = EventContent::query()->where('event_id', $event->id)->where('language_id', $languageId)->first()
@@ -53,10 +73,13 @@ class EventBuilderPrefill
       ->where('event_id', $event->id)->whereNotNull('source_form_id')->whereNull('archived_at')
       ->with('source:id,public_id')->first()?->source?->public_id;
 
+    $seatingLocked = self::seatingLocked($event);
     $dates = EventDates::query()->where('event_id', $event->id)->orderBy('start_date_time')->get()
       ->map(fn ($date) => [
+        'id' => (int) $date->id,
         'date' => (string) $date->start_date,
         'start' => substr((string) $date->start_time, 0, 5),
+        'end_date' => (string) $date->end_date,
         'end' => substr((string) $date->end_time, 0, 5),
       ])->values()->all();
 
@@ -75,7 +98,7 @@ class EventBuilderPrefill
         'id' => (int) $ticket->id,
         'name' => (string) $ticket->title,
         'price' => $price,
-        'quantity' => $ticket->ticket_available_type === 'limited' ? (int) $ticket->ticket_available + $sold : null,
+        'quantity' => $ticket->ticket_available_type === 'limited' ? (int) $ticket->ticket_available + $sold + self::heldFor($ticket) : null,
         'max_per_order' => $ticket->max_ticket_buy_type === 'limited' ? (int) $ticket->max_buy_ticket : null,
         'min_per_order' => (int) ($ticket->min_buy_ticket ?: 1),
         'description' => (string) ($description ?? ''),
@@ -136,7 +159,7 @@ class EventBuilderPrefill
       'entry' => $event->registration_mode === 'corporate' ? 'corporate' : 'ticketing',
       'registration_form_id' => $attachedFormId,
       'tiers' => $tiers,
-      'seat_map' => $this->seatMap($event, $tiers),
+      'seat_map' => $seatingLocked ? [] : $this->seatMap($event, $tiers),
       'fee_payer' => $event->fee_payer === 'organizer' ? 'organizer' : 'buyer',
       'visibility' => (string) ($event->visibility ?: 'public'),
       'refund_policy' => $refund === false ? '' : $refund,
@@ -170,7 +193,7 @@ class EventBuilderPrefill
       ])->values()->all(),
       'locks' => [
         'sales' => $sales,
-        'dates' => $sales,
+        'seating' => $seatingLocked,
         'currency' => $sales,
         'entry' => true,
       ],

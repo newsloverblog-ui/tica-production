@@ -87,6 +87,9 @@ class TicaUiController extends Controller
   {
     $organizer = \Illuminate\Support\Facades\Auth::guard('organizer')->user();
     $event = Event::query()->whereKey($id)->where('organizer_id', $organizer->id)->firstOrFail();
+    if ($event->isArchived()) {
+      return redirect('/dashboard/events')->with('error', 'Restore this event from Archived before editing it.');
+    }
 
     return $this->render($request, $payload, 'create', 'create/' . $event->id, 200, null, [
       'builderEdit' => [

@@ -29,6 +29,7 @@ class EventPublicVisibilityTest extends TestCase
             'published event' => [1, 'scheduled', true],
             'draft event' => [0, 'scheduled', false],
             'archived legacy event' => [0, null, false],
+            'archived event with a stale published flag' => [1, Event::ARCHIVED_LIFECYCLE, false],
             'cancellation pending notice' => [0, 'cancellation_pending', true],
             'cancelled notice' => [0, 'cancelled', true],
         ];
@@ -58,6 +59,7 @@ class EventPublicVisibilityTest extends TestCase
             ['id' => 3, 'status' => 0, 'lifecycle_status' => null],
             ['id' => 4, 'status' => 0, 'lifecycle_status' => 'cancellation_pending'],
             ['id' => 5, 'status' => 0, 'lifecycle_status' => 'cancelled'],
+            ['id' => 6, 'status' => 1, 'lifecycle_status' => Event::ARCHIVED_LIFECYCLE],
         ]);
 
         $query = DB::table('events_visibility_test');

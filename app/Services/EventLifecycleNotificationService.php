@@ -27,7 +27,7 @@ class EventLifecycleNotificationService
         }
     }
 
-    public function notifyDateChanged(Event $event, ?CarbonInterface $oldStart): int
+    public function notifyDateChanged(Event $event, ?CarbonInterface $oldStart, ?array $updatedSessions = null, ?int $changeId = null): int
     {
         $event->refresh()->loadMissing('information');
         $newStart = $this->start($event);
@@ -35,8 +35,9 @@ class EventLifecycleNotificationService
 
         $eventName = $event->information->title ?? 'Your event';
         $slug = $event->information->slug ?? 'event';
-        $dateChanged = $oldStart && !$oldStart->equalTo($newStart);
-        $dedupe = 'updated:'.($event->updated_at?->toIso8601String() ?: now()->toIso8601String());
+        $dedupe = $changeId === null
+            ? 'updated:'.($event->updated_at?->toIso8601String() ?: now()->toIso8601String())
+            : 'schedule-update:'.$changeId;
         $queued = 0;
 
         Booking::query()
@@ -44,23 +45,33 @@ class EventLifecycleNotificationService
             ->whereIn('paymentStatus', ['completed', 'free', '1'])
             ->whereNotNull('email')
             ->orderBy('id')
-            ->chunkById(100, function ($bookings) use ($event, $eventName, $slug, $oldStart, $newStart, $dateChanged, $dedupe, &$queued): void {
+            ->chunkById(100, function ($bookings) use ($event, $eventName, $slug, $oldStart, $newStart, $updatedSessions, $dedupe, &$queued): void {
                 foreach ($bookings as $booking) {
+                    $previous = $oldStart;
+                    $current = $newStart;
+                    if ($updatedSessions !== null) {
+                        $previous = $booking->event_date ? ($updatedSessions[FullDateTime($booking->event_date)] ?? null) : null;
+                        if (!$previous) {
+                            continue;
+                        }
+                        $current = Carbon::parse($booking->event_date);
+                    }
+                    $dateChanged = $previous && !$previous->equalTo($current);
                     $delivery = app(LifecycleMailService::class)->queueSafely(
                         LifecycleMailCatalog::BUYER_EVENT_DATE_CHANGED,
                         $booking->email,
                         [
                             'event_name' => $eventName,
-                            'old_date' => $oldStart?->format('D, j M Y · g:i A'),
-                            'new_date' => $newStart->format('D, j M Y · g:i A'),
-                            'event_date' => $newStart->format('D, j M Y · g:i A'),
+                            'old_date' => $previous?->format('D, j M Y · g:i A'),
+                            'new_date' => $current->format('D, j M Y · g:i A'),
+                            'event_date' => $current->format('D, j M Y · g:i A'),
                             'event_venue' => trim(collect([
                                 $event->information->address ?? null,
                                 $event->information->city ?? null,
                                 $event->information->state ?? null,
                             ])->filter()->implode(', ')) ?: ($event->event_type === 'online' ? 'Online' : 'See event page'),
                             'change_summary' => $dateChanged ? 'The event date or time changed.' : 'The organizer updated the event details.',
-                            'refund_deadline' => $newStart->copy()->subDay()->format('D, j M Y · g:i A'),
+                            'refund_deadline' => $current->copy()->subDay()->format('D, j M Y · g:i A'),
                             'event_url' => route('event.details', [$slug, $event->id]),
                             'refund_url' => url('/customer/booking/details/' . $booking->id),
                         ],

@@ -623,6 +623,10 @@ class EventRegistrationService
             unset($validatedAttendee);
 
             $submission = DB::transaction(function () use ($form, $event, $customerId, $ip, $name, $email, $validatedAttendees, $registrantValidated, $sourceImport, $sourceAllocationClaimId): EventRegistrationSubmission {
+            $event = Event::query()->lockForUpdate()->findOrFail($event->id);
+            if ((int) $event->status !== 1 || ($event->lifecycle_status ?: 'scheduled') !== 'scheduled' || $event->cancelled_at) {
+                throw ValidationException::withMessages(['event' => 'Registration is not open for this event.']);
+            }
             $locked = EventRegistrationForm::whereKey($form->id)->where('status', 'published')->lockForUpdate()->first();
             if (!$locked || $locked->version !== $form->version) {
                 throw ValidationException::withMessages(['form' => 'The registration form changed. Review it and submit again.']);

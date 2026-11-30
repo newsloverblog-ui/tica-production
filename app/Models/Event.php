@@ -14,6 +14,14 @@ use App\Models\Event\Wishlist;
 class Event extends Model
 {
   use HasFactory;
+
+  public const ARCHIVED_LIFECYCLE = 'archived';
+
+  public function isArchived(): bool
+  {
+    return $this->lifecycle_status === self::ARCHIVED_LIFECYCLE;
+  }
+
   protected $fillable = [
     'organizer_id',
     'thumbnail',

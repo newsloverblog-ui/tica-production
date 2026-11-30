@@ -4,9 +4,15 @@ namespace App\Services;
 
 use App\Models\Event;
 use App\Models\Customer;
+use App\Models\Event\Booking;
+use App\Models\EventGuestInvitation;
+use App\Models\EventRegistrationSubmission;
 use App\Models\Organizer;
+use App\Models\PaymentIntent;
+use App\Models\TicketReservation;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 class OperationalArchiveService
@@ -73,22 +79,72 @@ class OperationalArchiveService
                     ]);
                 }
 
-                if ((int) $event->status === 0) {
+                if ($event->isArchived() || ($organizerId === null && (int) $event->status === 0)) {
                     continue;
                 }
 
                 $before = ['status' => (int) $event->status];
-                $event->status = 0;
-                $event->save();
+                $after = ['status' => 0];
+                if ($organizerId !== null) {
+                    $this->ensureOrganizerCanArchive($event);
+                    $before['lifecycle_status'] = $event->lifecycle_status;
+                    $after['lifecycle_status'] = Event::ARCHIVED_LIFECYCLE;
+                }
+                $event->forceFill($after)->save();
                 $archived++;
 
-                AuditLogger::record('event.archived', $event, $before, ['status' => 0], [
+                AuditLogger::record('event.archived', $event, $before, $after, [
                     'records_preserved' => true,
                 ]);
             }
 
             return $archived;
         }, 3);
+    }
+
+    public function restoreOrganizerEvent(int $eventId, int $organizerId): void
+    {
+        DB::transaction(function () use ($eventId, $organizerId): void {
+            $event = Event::query()->where('organizer_id', $organizerId)->lockForUpdate()->findOrFail($eventId);
+            if (!$event->isArchived()) {
+                throw ValidationException::withMessages(['event' => 'Only archived events can be restored.']);
+            }
+
+            $before = $event->only(['status', 'lifecycle_status']);
+            $after = ['status' => 0, 'lifecycle_status' => 'scheduled'];
+            $event->forceFill($after)->save();
+            AuditLogger::record('event.restored_as_draft', $event, $before, $after);
+        }, 3);
+    }
+
+    private function ensureOrganizerCanArchive(Event $event): void
+    {
+        if (($event->lifecycle_status ?: 'scheduled') !== 'scheduled' || $event->cancelled_at) {
+            throw ValidationException::withMessages(['event' => 'The event is in the cancellation workflow. Its cancellation notice and records remain available.']);
+        }
+
+        $eventId = $event->id;
+        $checkoutInProgress = Schema::hasTable('payment_intents') && PaymentIntent::query()->where('event_id', $eventId)
+            ->whereIn('status', ['initialized', 'pending', 'processing', 'verification_required'])->exists();
+        $ticketsHeld = Schema::hasTable('ticket_reservations') && TicketReservation::query()->where('event_id', $eventId)
+            ->where('status', 'active')->where('expires_at', '>', now())->exists();
+        if ($checkoutInProgress || $ticketsHeld) {
+            throw ValidationException::withMessages(['event' => 'This event has a checkout in progress. Wait for it to finish or request cancellation.']);
+        }
+
+        if (app(ScannerAdmissionPolicy::class)->hasEnded($event, now())) {
+            return;
+        }
+
+        $hasBookings = Booking::query()->where('event_id', $eventId)
+            ->whereIn('paymentStatus', ['completed', 'paid', 'free', '1', 'pending'])->exists();
+        $hasRegistrations = Schema::hasTable('event_registration_submissions') && EventRegistrationSubmission::query()
+            ->where('event_id', $eventId)->whereIn('status', ['submitted', 'approved'])->exists();
+        $hasInvitations = Schema::hasTable('event_guest_invitations') && EventGuestInvitation::query()
+            ->where('event_id', $eventId)->whereIn('status', ['pending', 'accepted'])->exists();
+        if ($hasBookings || $hasRegistrations || $hasInvitations) {
+            throw ValidationException::withMessages(['event' => 'This event has bookings, registrations or guest invitations. Request cancellation to handle attendees and any refunds.']);
+        }
     }
 
     public function archiveOrganizers(array $organizerIds): int

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Event;
 use App\Models\Event\Booking;
 use App\Models\Event\BookingTicket;
 use App\Models\Event\Ticket;
@@ -28,6 +29,7 @@ final class SeatReservationService
         if ($seatIds->isEmpty()) return collect();
 
         return DB::transaction(function () use ($token, $eventId, $seatIds, $sessionId, $customerId, $buyerEmailHash) {
+            Event::query()->whereKey($eventId)->lockForUpdate()->firstOrFail();
             $this->releaseExpiredForSeats($seatIds->all());
             $seats = EventSeat::query()
                 ->with(['section', 'row'])

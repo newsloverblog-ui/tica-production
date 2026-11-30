@@ -70,7 +70,7 @@
       <!-- EVENTS -->
       <div class="od-p" data-p="events" hidden>
         <header class="t-page-head"><div><h1>Events</h1><p>Edit details, control sales and manage tickets for each event.</p></div><a class="t-btn t-btn--primary od-events-create" href="/create">Create an event</a></header>
-        <div class="t-tabs" role="tablist" aria-label="Show events"><button class="t-tab" type="button" role="tab" aria-selected="true" data-ef="up">Upcoming<span class="t-count" data-efc="up">0</span></button><button class="t-tab" type="button" role="tab" aria-selected="false" data-ef="draft">Drafts<span class="t-count" data-efc="draft">0</span></button><button class="t-tab" type="button" role="tab" aria-selected="false" data-ef="past">Past<span class="t-count" data-efc="past">0</span></button></div>
+        <div class="t-tabs" role="tablist" aria-label="Show events"><button class="t-tab" type="button" role="tab" aria-selected="true" data-ef="up">Upcoming<span class="t-count" data-efc="up">0</span></button><button class="t-tab" type="button" role="tab" aria-selected="false" data-ef="draft">Drafts<span class="t-count" data-efc="draft">0</span></button><button class="t-tab" type="button" role="tab" aria-selected="false" data-ef="past">Past<span class="t-count" data-efc="past">0</span></button><button class="t-tab" type="button" role="tab" aria-selected="false" data-ef="archived">Archived<span class="t-count" data-efc="archived">0</span></button></div>
         <div class="t-toolbar"><label class="t-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="t-sr">Search events</span><input class="t-input" id="ev-q" type="search" placeholder="Search by name or city"></label></div>
         <div id="od-evlist"></div>
       </div>
@@ -378,6 +378,24 @@
   </form>
 </dialog>
 <dialog class="od-dlg" id="od-ev-dlg" aria-label="Event settings"><div id="od-ev-body"></div></dialog>
+<dialog class="od-dlg" id="od-event-action" aria-labelledby="od-event-action-title">
+  <div class="sh-head">
+    <div><h2 id="od-event-action-title"></h2><p id="od-event-action-name"></p></div>
+    <button class="sh-x" type="button" data-close aria-label="Close">×</button>
+  </div>
+  <form class="od-form" id="od-event-action-form">
+    <p id="od-event-action-note"></p>
+    <div class="inp" id="od-event-reason-field" hidden>
+      <label for="od-event-reason">Reason for cancellation</label>
+      <textarea id="od-event-reason" rows="3" minlength="10" maxlength="500"></textarea>
+    </div>
+    <p class="hint" id="od-event-action-status" role="status"></p>
+    <div class="od-dlgb">
+      <button class="btn btn-line" type="button" data-close>Back</button>
+      <button class="btn btn-hot" type="submit" id="od-event-action-submit"></button>
+    </div>
+  </form>
+</dialog>
 <dialog class="od-dlg" id="od-wd" aria-label="Payments"><div id="od-wd-body"></div></dialog>
 <dialog class="od-dlg" id="od-msg" aria-labelledby="od-msg-h">
   <div class="sh-head"><div><h2 id="od-msg-h">Message attendees</h2><p>Sent by email and SMS from TICA, with your organiser name.</p></div><button class="sh-x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>

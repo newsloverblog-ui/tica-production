@@ -28,14 +28,16 @@ class EventPublicVisibility
 
         return $query->where(function ($visibility) use ($table): void {
             $visibility
-                ->where($table . '.status', 1)
+                ->where(fn ($published) => $published->where($table . '.status', 1)
+                    ->where(fn ($lifecycle) => $lifecycle->whereNull($table . '.lifecycle_status')
+                        ->orWhere($table . '.lifecycle_status', '!=', Event::ARCHIVED_LIFECYCLE)))
                 ->orWhereIn($table . '.lifecycle_status', self::PUBLIC_LIFECYCLES);
         });
     }
 
     public function allows(Event $event): bool
     {
-        return (int) $event->status === 1
+        return ((int) $event->status === 1 && !$event->isArchived())
             || in_array((string) $event->lifecycle_status, self::PUBLIC_LIFECYCLES, true);
     }
 }
