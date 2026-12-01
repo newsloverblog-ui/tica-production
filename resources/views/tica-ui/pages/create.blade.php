@@ -28,7 +28,7 @@
             </label>
             <div class="inp ce-admin-edit" hidden><label for="c-status">Status</label><select id="c-status"><option value="live">Live, people can buy tickets</option><option value="draft">Hidden, saved as a draft</option></select></div>
           </div>
-          <div class="ce-admin-danger ce-admin-edit" hidden><span><b>Delete this event</b><small>Removes the event, its tickets and its page for good.</small></span><button class="btn btn-line ce-del" type="button" id="ce-delete">Delete event</button></div>
+          <div class="ce-admin-danger ce-admin-edit" hidden><span><b>Delete this event</b><small>Moves the event to Archived and keeps its records.</small></span><button class="btn btn-line ce-del" type="button" id="ce-delete">Delete event</button></div>
         </section>
         <div class="inp"><label for="c-name">Event name</label><input id="c-name" name="name" type="text" maxlength="255" placeholder="Give it a name people will remember"></div>
         <div class="two">

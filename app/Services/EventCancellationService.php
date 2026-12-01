@@ -47,142 +47,185 @@ class EventCancellationService
 
     public function approve(int $requestId, int $adminId): EventCancellationRequest
     {
+        $eventId = EventCancellationRequest::findOrFail($requestId)->event_id;
+
+        return DB::transaction(function () use ($eventId, $requestId, $adminId) {
+            $event = Event::whereKey($eventId)->lockForUpdate()->firstOrFail();
+            $request = EventCancellationRequest::whereKey($requestId)->lockForUpdate()->firstOrFail();
+            return $this->completeCancellation($event, $request, $adminId);
+        }, 3);
+    }
+
+    public function cancelByOrganizer(int $eventId, int $organizerId): EventCancellationRequest
+    {
+        return $this->cancelEvent($eventId, $organizerId, null);
+    }
+
+    public function cancelByAdmin(int $eventId, int $adminId): EventCancellationRequest
+    {
+        return $this->cancelEvent($eventId, null, $adminId);
+    }
+
+    private function cancelEvent(int $eventId, ?int $organizerId, ?int $adminId): EventCancellationRequest
+    {
+        return DB::transaction(function () use ($eventId, $organizerId, $adminId) {
+            $event = Event::whereKey($eventId)->lockForUpdate()->firstOrFail();
+            if ($organizerId !== null && (int) $event->organizer_id !== $organizerId) {
+                throw new RuntimeException('The organizer does not own this event.');
+            }
+            if ($event->isArchived()) {
+                throw new RuntimeException('Restore the event before cancelling it.');
+            }
+
+            $request = EventCancellationRequest::where('event_id', $event->id)
+                ->whereIn('status', self::ACTIVE_REQUEST_STATUSES)
+                ->lockForUpdate()
+                ->first();
+            if (!$request) {
+                $request = $this->createRequest($event->id, 'This event has been cancelled.', null, $organizerId, $adminId);
+                $event->refresh();
+            }
+
+            return $this->completeCancellation($event, $request, $adminId);
+        }, 3);
+    }
+
+    private function completeCancellation(Event $event, EventCancellationRequest $request, ?int $adminId): EventCancellationRequest
+    {
+        if ($request->status === 'approved') {
+            return $request;
+        }
+        if ($request->status !== 'approval_pending' || $event->lifecycle_status !== 'cancellation_pending') {
+            throw new RuntimeException('This event cannot be cancelled in its current state.');
+        }
+
         $notificationIds = [];
         $registrationNotificationIds = [];
-        $result = DB::transaction(function () use ($requestId, $adminId, &$notificationIds, &$registrationNotificationIds) {
-            $request = EventCancellationRequest::whereKey($requestId)->lockForUpdate()->firstOrFail();
-            if ($request->status === 'approved') {
-                return $request;
-            }
-            if ($request->status !== 'approval_pending') {
-                throw new RuntimeException('Only a pending cancellation request can be approved.');
-            }
+        $impact = $this->queueRefunds($request, $adminId);
+        $event->forceFill([
+            'status' => 0,
+            'lifecycle_status' => 'cancelled',
+            'sales_closed_at' => $event->sales_closed_at ?: now(),
+            'cancelled_at' => now(),
+            'cancellation_reason' => $request->reason,
+        ])->save();
 
-            $event = Event::whereKey($request->event_id)->lockForUpdate()->firstOrFail();
-            if (($event->lifecycle_status ?: 'scheduled') !== 'cancellation_pending') {
-                throw new RuntimeException('The event is not awaiting cancellation approval.');
-            }
-
-            $impact = $this->queueRefunds($request, $adminId);
-            $event->forceFill([
-                'status' => 0,
-                'lifecycle_status' => 'cancelled',
-                'sales_closed_at' => $event->sales_closed_at ?: now(),
-                'cancelled_at' => now(),
-                'cancellation_reason' => $request->reason,
-            ])->save();
-
-            $cancelledGuestInvitations = 0;
-            if (Schema::hasTable('event_guest_invitations')) {
-                EventGuestInvitation::where('event_id', $event->id)
-                    ->whereNull('checked_in_at')
-                    ->whereIn('status', ['pending', 'accepted'])
-                    ->whereIn('delivery_status', ['pending', 'processing', 'failed'])
-                    ->update([
-                        'delivery_status' => 'suppressed',
-                        'dispatch_token' => null,
-                        'processing_at' => null,
-                        'updated_at' => now(),
-                    ]);
-                $cancelledGuestInvitations = EventGuestInvitation::where('event_id', $event->id)
-                    ->whereNull('checked_in_at')
-                    ->whereIn('status', ['pending', 'accepted'])
-                    ->update([
-                        'status' => 'cancelled',
-                        'cancelled_at' => now(),
-                        'updated_at' => now(),
-                    ]);
-            }
-
-            $cancelledRegistrations = 0;
-            if (Schema::hasTable('event_registration_submissions')) {
-                $registrationIds = EventRegistrationSubmission::where('event_id', $event->id)
-                    ->whereIn('status', ['submitted', 'approved'])
-                    ->orderBy('id')
-                    ->pluck('id');
-                $cancelledRegistrations = EventRegistrationSubmission::whereIn('id', $registrationIds->all())
-                    ->update([
-                        'status' => 'cancelled',
-                        'updated_at' => now(),
-                    ]);
-                if (Schema::hasTable('event_registration_notifications')) {
-                    foreach ($registrationIds as $submissionId) {
-                        $notification = EventRegistrationNotification::firstOrCreate([
-                            'submission_id' => $submissionId,
-                            'kind' => 'cancelled',
-                        ], [
-                            'event_id' => $event->id,
-                            'status' => 'pending',
-                        ]);
-                        $registrationNotificationIds[] = $notification->id;
-                    }
-                }
-            }
-            if (Schema::hasTable('event_registration_invoices')) {
-                EventRegistrationInvoice::where('event_id', $event->id)
-                    ->where('status', 'issued')
-                    ->update(['status' => 'cancelled', 'cancelled_at' => now(), 'updated_at' => now()]);
-            }
-
-            if (Schema::hasTable('event_registration_allocations')) {
-                $allocationIds = EventRegistrationAllocation::where('event_id', $event->id)
-                    ->where('status', 'active')->pluck('id');
-                EventRegistrationAllocation::whereIn('id', $allocationIds)->update([
-                    'status' => 'cancelled', 'cancelled_at' => now(), 'delivery_status' => 'suppressed',
-                    'processing_at' => null, 'updated_at' => now(),
+        $cancelledGuestInvitations = 0;
+        if (Schema::hasTable('event_guest_invitations')) {
+            EventGuestInvitation::where('event_id', $event->id)
+                ->whereNull('checked_in_at')
+                ->whereIn('status', ['pending', 'accepted'])
+                ->whereIn('delivery_status', ['pending', 'processing', 'failed'])
+                ->update([
+                    'delivery_status' => 'suppressed',
+                    'dispatch_token' => null,
+                    'processing_at' => null,
+                    'updated_at' => now(),
                 ]);
-                if (Schema::hasTable('event_registration_allocation_claims')) {
-                    EventRegistrationAllocationClaim::whereIn('allocation_id', $allocationIds)
-                        ->where('status', 'pending')->update([
-                            'status' => 'cancelled', 'cancelled_at' => now(), 'delivery_status' => 'suppressed',
-                            'processing_at' => null, 'updated_at' => now(),
-                        ]);
-                }
-            }
-
-            if (Schema::hasTable('event_registration_sessions')) {
-                EventRegistrationSession::where('event_id', $event->id)->where('status', 'published')->update([
-                    'status' => 'cancelled', 'cancelled_at' => now(), 'updated_at' => now(),
+            $cancelledGuestInvitations = EventGuestInvitation::where('event_id', $event->id)
+                ->whereNull('checked_in_at')
+                ->whereIn('status', ['pending', 'accepted'])
+                ->update([
+                    'status' => 'cancelled',
+                    'cancelled_at' => now(),
+                    'updated_at' => now(),
                 ]);
-                if (Schema::hasTable('event_registration_session_selections')) {
-                    EventRegistrationSessionSelection::whereIn('session_id',
-                        EventRegistrationSession::where('event_id', $event->id)->pluck('id')
-                    )->whereNull('cancelled_at')->update([
-                        'cancelled_at' => now(), 'cancellation_reason' => 'event_cancelled', 'updated_at' => now(),
+        }
+
+        $cancelledRegistrations = 0;
+        if (Schema::hasTable('event_registration_submissions')) {
+            $registrationIds = EventRegistrationSubmission::where('event_id', $event->id)
+                ->whereIn('status', ['submitted', 'approved'])
+                ->orderBy('id')
+                ->pluck('id');
+            $cancelledRegistrations = EventRegistrationSubmission::whereIn('id', $registrationIds->all())
+                ->update([
+                    'status' => 'cancelled',
+                    'updated_at' => now(),
+                ]);
+            if (Schema::hasTable('event_registration_notifications')) {
+                foreach ($registrationIds as $submissionId) {
+                    $notification = EventRegistrationNotification::firstOrCreate([
+                        'submission_id' => $submissionId,
+                        'kind' => 'cancelled',
+                    ], [
+                        'event_id' => $event->id,
+                        'status' => 'pending',
                     ]);
+                    $registrationNotificationIds[] = $notification->id;
                 }
             }
+        }
+        if (Schema::hasTable('event_registration_invoices')) {
+            EventRegistrationInvoice::where('event_id', $event->id)
+                ->where('status', 'issued')
+                ->update(['status' => 'cancelled', 'cancelled_at' => now(), 'updated_at' => now()]);
+        }
 
-            $request->forceFill(array_merge($impact, [
-                'status' => 'approved',
-                'reviewed_by_admin_id' => $adminId,
-                'reviewed_at' => now(),
-                'approved_at' => now(),
-                'rejection_reason' => null,
-            ]))->save();
-
-            foreach (Booking::where('event_id', $event->id)->orderBy('id')->pluck('id') as $bookingId) {
-                $notification = EventCancellationNotification::firstOrCreate([
-                    'event_cancellation_request_id' => $request->id,
-                    'booking_id' => $bookingId,
-                ], ['status' => 'pending']);
-                $notificationIds[] = $notification->id;
+        if (Schema::hasTable('event_registration_allocations')) {
+            $allocationIds = EventRegistrationAllocation::where('event_id', $event->id)
+                ->where('status', 'active')->pluck('id');
+            EventRegistrationAllocation::whereIn('id', $allocationIds)->update([
+                'status' => 'cancelled', 'cancelled_at' => now(), 'delivery_status' => 'suppressed',
+                'processing_at' => null, 'updated_at' => now(),
+            ]);
+            if (Schema::hasTable('event_registration_allocation_claims')) {
+                EventRegistrationAllocationClaim::whereIn('allocation_id', $allocationIds)
+                    ->where('status', 'pending')->update([
+                        'status' => 'cancelled', 'cancelled_at' => now(), 'delivery_status' => 'suppressed',
+                        'processing_at' => null, 'updated_at' => now(),
+                    ]);
             }
-            AuditLogger::record('event.cancellation_approved', $event, [
-                'lifecycle_status' => 'cancellation_pending',
-            ], [
-                'lifecycle_status' => 'cancelled',
-                'queued_refund_count' => $impact['queued_refund_count'],
-                'queued_refund_amount' => $impact['queued_refund_amount'],
-                'manual_review_count' => $impact['manual_review_count'],
-                'manual_review_amount' => $impact['manual_review_amount'],
-                'cancelled_guest_invitation_count' => $cancelledGuestInvitations,
-                'cancelled_registration_count' => $cancelledRegistrations,
-            ], ['cancellation_request_id' => $request->id]);
+        }
 
-            return $request->fresh();
-        }, 3);
+        if (Schema::hasTable('event_registration_sessions')) {
+            EventRegistrationSession::where('event_id', $event->id)->where('status', 'published')->update([
+                'status' => 'cancelled', 'cancelled_at' => now(), 'updated_at' => now(),
+            ]);
+            if (Schema::hasTable('event_registration_session_selections')) {
+                EventRegistrationSessionSelection::whereIn('session_id',
+                    EventRegistrationSession::where('event_id', $event->id)->pluck('id')
+                )->whereNull('cancelled_at')->update([
+                    'cancelled_at' => now(), 'cancellation_reason' => 'event_cancelled', 'updated_at' => now(),
+                ]);
+            }
+        }
 
+        $request->forceFill(array_merge($impact, [
+            'status' => 'approved',
+            'reviewed_by_admin_id' => $adminId,
+            'reviewed_at' => $adminId === null ? null : now(),
+            'approved_at' => now(),
+            'rejection_reason' => null,
+        ]))->save();
+
+        foreach (Booking::where('event_id', $event->id)->orderBy('id')->pluck('id') as $bookingId) {
+            $notification = EventCancellationNotification::firstOrCreate([
+                'event_cancellation_request_id' => $request->id,
+                'booking_id' => $bookingId,
+            ], ['status' => 'pending']);
+            $notificationIds[] = $notification->id;
+        }
+        AuditLogger::record('event.cancellation_approved', $event, [
+            'lifecycle_status' => 'cancellation_pending',
+        ], [
+            'lifecycle_status' => 'cancelled',
+            'queued_refund_count' => $impact['queued_refund_count'],
+            'queued_refund_amount' => $impact['queued_refund_amount'],
+            'manual_review_count' => $impact['manual_review_count'],
+            'manual_review_amount' => $impact['manual_review_amount'],
+            'cancelled_guest_invitation_count' => $cancelledGuestInvitations,
+            'cancelled_registration_count' => $cancelledRegistrations,
+        ], ['cancellation_request_id' => $request->id]);
+
+        DB::afterCommit(function () use ($request, $notificationIds, $registrationNotificationIds): void {
+            $this->dispatchCancellationNotifications($request, $notificationIds, $registrationNotificationIds);
+        });
+        return $request;
+    }
+
+    private function dispatchCancellationNotifications(EventCancellationRequest $request, array $notificationIds, array $registrationNotificationIds): void
+    {
         foreach ($notificationIds as $notificationId) {
             app(EventCancellationNotificationDispatchService::class)->dispatchNotice((int) $notificationId);
         }
@@ -190,27 +233,27 @@ class EventCancellationService
             app(EventRegistrationNotificationDispatchService::class)
                 ->dispatchNotification((int) $notificationId);
         }
-        if ((int) $result->manual_review_count > 0) {
+        if ((int) $request->manual_review_count > 0) {
             app(IncidentAlertService::class)->alert(
-                'event-cancellation-manual-review:' . $result->id,
+                'event-cancellation-manual-review:' . $request->id,
                 'Cancelled event payments require manual finance review.',
                 [
-                    'event_id' => $result->event_id,
-                    'cancellation_request_id' => $result->id,
-                    'booking_count' => (int) $result->manual_review_count,
-                    'amount' => (float) $result->manual_review_amount,
+                    'event_id' => $request->event_id,
+                    'cancellation_request_id' => $request->id,
+                    'booking_count' => (int) $request->manual_review_count,
+                    'amount' => (float) $request->manual_review_amount,
                 ],
                 'critical'
             );
         }
-
-        return $result;
     }
 
     public function reject(int $requestId, int $adminId, string $reason): EventCancellationRequest
     {
         $bookingIds = [];
-        $result = DB::transaction(function () use ($requestId, $adminId, $reason, &$bookingIds) {
+        $eventId = EventCancellationRequest::findOrFail($requestId)->event_id;
+        $result = DB::transaction(function () use ($eventId, $requestId, $adminId, $reason, &$bookingIds) {
+            $event = Event::whereKey($eventId)->lockForUpdate()->firstOrFail();
             $request = EventCancellationRequest::whereKey($requestId)->lockForUpdate()->firstOrFail();
             if ($request->status === 'rejected') {
                 return $request;
@@ -219,7 +262,6 @@ class EventCancellationService
                 throw new RuntimeException('Only a pending cancellation request can be rejected.');
             }
 
-            $event = Event::whereKey($request->event_id)->lockForUpdate()->firstOrFail();
             $event->forceFill([
                 'status' => $request->event_status_before_request ? 1 : 0,
                 'lifecycle_status' => 'scheduled',
@@ -258,9 +300,9 @@ class EventCancellationService
     public function queueLateCompletedBooking(int $bookingId): ?EventCancellationRequest
     {
         $notificationId = null;
-        $result = DB::transaction(function () use ($bookingId, &$notificationId) {
-            $booking = Booking::whereKey($bookingId)->lockForUpdate()->firstOrFail();
-            $event = Event::whereKey($booking->event_id)->lockForUpdate()->firstOrFail();
+        $eventId = Booking::findOrFail($bookingId)->event_id;
+        $result = DB::transaction(function () use ($bookingId, $eventId, &$notificationId) {
+            $event = Event::whereKey($eventId)->lockForUpdate()->firstOrFail();
             if (($event->lifecycle_status ?: 'scheduled') !== 'cancelled') {
                 return null;
             }
@@ -270,10 +312,11 @@ class EventCancellationService
                 ->latest('id')
                 ->lockForUpdate()
                 ->first();
-            if (!$request || !$request->reviewed_by_admin_id) {
-                throw new RuntimeException('The cancelled event does not have an approved cancellation ledger.');
+            if (!$request) {
+                throw new RuntimeException('The cancelled event does not have a completed cancellation record.');
             }
 
+            $booking = Booking::whereKey($bookingId)->where('event_id', $event->id)->lockForUpdate()->firstOrFail();
             $intent = PaymentIntent::where('booking_id', $booking->id)
                 ->where('status', 'completed')
                 ->whereIn('gateway', ['paystack', 'flutterwave'])
@@ -291,7 +334,7 @@ class EventCancellationService
                         $intent->id,
                         $remaining,
                         'Refund for payment completed after event cancellation #' . $event->id . ': ' . $request->reason,
-                        (int) $request->reviewed_by_admin_id,
+                        $request->reviewed_by_admin_id,
                         $request->id
                     );
                     EventCancellationCase::updateOrCreate([
@@ -461,7 +504,7 @@ class EventCancellationService
         ];
     }
 
-    private function queueRefunds(EventCancellationRequest $request, int $adminId): array
+    private function queueRefunds(EventCancellationRequest $request, ?int $adminId): array
     {
         $paidBookings = Booking::where('event_id', $request->event_id)
             ->whereIn('paymentStatus', ['1', 'paid', 'completed'])

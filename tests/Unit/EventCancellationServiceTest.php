@@ -189,23 +189,57 @@ class EventCancellationServiceTest extends TestCase
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('does not own this event');
-        (new EventCancellationService())->requestByOrganizer(
-            $event->id,
-            8,
-            'Attempt to cancel another organizer event.'
-        );
+        (new EventCancellationService())->cancelByOrganizer($event->id, 8);
     }
 
-    public function test_payment_completed_after_approval_is_added_to_the_same_refund_ledger(): void
+    public function test_direct_organizer_cancellation_only_changes_the_selected_event_and_queues_refunds_once(): void
+    {
+        [$event] = $this->event();
+        [$otherEvent] = $this->event();
+        [$intent] = $this->paidBooking($event, 'paystack', 'cancelled-event-payment');
+        [$otherIntent] = $this->paidBooking($otherEvent, 'paystack', 'other-event-payment');
+        $service = app(EventCancellationService::class);
+
+        $cancellation = $service->cancelByOrganizer($event->id, 7);
+        $duplicate = $service->cancelByOrganizer($event->id, 7);
+
+        $this->assertSame($cancellation->id, $duplicate->id);
+        $this->assertSame('approved', $cancellation->status);
+        $this->assertNull($cancellation->reviewed_by_admin_id);
+        $this->assertSame('cancelled', $event->fresh()->lifecycle_status);
+        $this->assertSame(0, (int) $event->fresh()->status);
+        $this->assertSame('scheduled', $otherEvent->fresh()->lifecycle_status);
+        $this->assertSame(1, (int) $otherEvent->fresh()->status);
+        $this->assertDatabaseCount('event_cancellation_requests', 1);
+        $this->assertDatabaseHas('payment_refunds', [
+            'payment_intent_id' => $intent->id,
+            'event_cancellation_request_id' => $cancellation->id,
+            'status' => 'requested',
+        ]);
+        $this->assertDatabaseMissing('payment_refunds', ['payment_intent_id' => $otherIntent->id]);
+        Queue::assertPushed(SendEventCancellationNotice::class, 1);
+    }
+
+    public function test_admin_can_cancel_an_event_with_an_older_pending_request(): void
+    {
+        [$event] = $this->event();
+        $service = app(EventCancellationService::class);
+        $pending = $service->requestByOrganizer($event->id, 7, 'Older organizer cancellation request.');
+
+        $cancelled = $service->cancelByAdmin($event->id, 19);
+
+        $this->assertSame($pending->id, $cancelled->id);
+        $this->assertSame(19, $cancelled->reviewed_by_admin_id);
+        $this->assertSame('cancelled', $event->fresh()->lifecycle_status);
+        $this->assertDatabaseCount('event_cancellation_requests', 1);
+    }
+
+    public function test_payment_completed_after_direct_cancellation_and_deletion_is_added_to_the_same_refund_ledger(): void
     {
         [$event] = $this->event();
         $service = new EventCancellationService();
-        $request = $service->requestByOrganizer(
-            $event->id,
-            7,
-            'The event was cancelled before the pending payment completed.'
-        );
-        $approved = $service->approve($request->id, 19);
+        $approved = $service->cancelByOrganizer($event->id, 7);
+        app(\App\Services\OperationalArchiveService::class)->archiveEvents([$event->id], 7);
         [$intent, $booking] = $this->paidBooking($event, 'paystack', 'late-payment-ref');
 
         $updated = $service->queueLateCompletedBooking($booking->id);
@@ -502,6 +536,7 @@ class EventCancellationServiceTest extends TestCase
             $table->id(); $table->unsignedBigInteger('organizer_id')->nullable(); $table->boolean('status')->default(true);
             $table->string('lifecycle_status')->default('scheduled'); $table->timestamp('sales_closed_at')->nullable();
             $table->timestamp('cancelled_at')->nullable(); $table->text('cancellation_reason')->nullable();
+            $table->timestamp('archived_at')->nullable();
             $table->string('event_type')->nullable(); $table->timestamps();
         });
         Schema::create('tickets', function (Blueprint $table): void {

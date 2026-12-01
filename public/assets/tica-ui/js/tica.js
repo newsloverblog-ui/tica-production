@@ -2017,7 +2017,7 @@ function drawEvents(){
   var all=evRows(),pages=Math.max(1,Math.ceil(all.length/EV_PER));OD.evPage=Math.min(OD.evPage,pages-1);
   var rows=all.slice(OD.evPage*EV_PER,OD.evPage*EV_PER+EV_PER),q=$('ev-q')&&$('ev-q').value.trim();
   if(!rows.length){
-    var empty={up:['No upcoming events','Create your next event and it shows here with its sales.'],draft:['No drafts','Events you save without publishing wait here.'],past:['No past events yet','Finished events move here, with their final sales.'],archived:['No archived events','Events you archive appear here.']}[OD.ef];
+    var empty={up:['No upcoming events','Create your next event and it shows here with its sales.'],draft:['No drafts','Events you save without publishing wait here.'],past:['No past events yet','Finished events move here, with their final sales.'],archived:['No archived events','Deleted events and their records appear here.']}[OD.ef];
     $('od-evlist').innerHTML='<div class="t-card"><div class="t-empty"><span class="t-empty__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><h3>'+(q?'No events match "'+esc(q)+'"':empty[0])+'</h3><p>'+(q?'Try another name or city.':empty[1])+'</p>'+(!q&&CAN.events&&(OD.ef==='up'||OD.ef==='draft')?'<a class="t-btn t-btn--primary" href="/create">Create an event</a>':'')+'</div></div>';return}
   $('od-evlist').innerHTML='<div class="t-table-wrap"><table class="t-table t-table--cards ev-table"><thead><tr><th scope="col">Event</th><th scope="col">Date</th><th scope="col">Sold</th><th scope="col" class="t-num">Revenue</th><th scope="col">Status</th><th scope="col"><span class="t-sr">Actions</span></th></tr></thead><tbody>'+rows.map(function(r){
     var pct=r.cap?Math.min(100,Math.round(r.sold/r.cap*100)):0,menu=[];
@@ -2026,7 +2026,7 @@ function drawEvents(){
     }else if(r.state==='archived'){
       if(CAN.orders)menu.push('<button type="button" data-ev-orders="'+r.id+'">See attendees</button>');
       if(CAN.events&&r.registrationUrl)menu.push('<a href="'+esc(r.registrationUrl)+'">Registrations</a>');
-      if(CAN.events)menu.push(eventActionButton('restore',r.id,'Restore as draft'));
+      if(CAN.events)menu.push(eventActionButton('restore',r.id,r.isCancelled?'Restore to Past':'Restore as draft'));
     }else{
       if(CAN.events&&r.state==='up'&&r.status!=='Cancelling')menu.push('<button type="button" data-manage="'+r.id+'">Manage sales and settings</button>');
       if(CAN.events&&r.editUrl&&r.status!=='Cancelling'&&r.status!=='Cancelled')menu.push('<a href="'+esc(r.editUrl)+'">Edit details</a>');
@@ -2035,8 +2035,8 @@ function drawEvents(){
       if(CAN.events&&r.registrationUrl)menu.push('<a href="'+esc(r.registrationUrl)+'">Registrations</a>');
       if(r.state==='past'&&CAN.payouts)menu.push('<button type="button" data-panel="payouts">Get paid</button>');
     }
-    if(CAN.events&&r.canCancel)menu.push(eventActionButton('cancel',r.id,'Request cancellation','is-danger'));
-    if(CAN.events&&r.canArchive)menu.push(eventActionButton('archive',r.id,'Archive event','is-danger'));
+    if(CAN.events&&r.canCancel)menu.push(eventActionButton('cancel',r.id,'Cancel event','is-danger'));
+    if(CAN.events&&r.canArchive)menu.push(eventActionButton('archive',r.id,'Delete event','is-danger'));
     var tags=[r.mode!=='In person'?r.mode:'',r.payer==='me'?'Fees included':'',r.regMode==='corporate'?'Registration':''].filter(Boolean);
     return '<tr><td data-label=""><div class="ev-cell"><span class="ev-thumb flyer" aria-hidden="true">'+r.art+'</span><span><span class="ev-name">'+esc(r.name)+'</span>'+(tags.length?'<span class="ev-tags">'+tags.map(function(t){return '<span class="t-badge">'+esc(t)+'</span>'}).join('')+'</span>':'')+'</span></div></td>'+
       '<td data-label="Date">'+esc(ds(r))+'<div class="t-muted">'+esc(r.time)+'</div></td>'+
@@ -2102,12 +2102,12 @@ function eventActionButton(action,id,label,style){
 }
 function openEventAction(action,event){
   var copy={
-    archive:['Archive event','Remove this event from sale and the public site. Its records stay available and you can restore it from Archived.'],
-    restore:['Restore as draft','Move this event to Drafts so you can review and publish it again.'],
-    cancel:['Request cancellation','Sales are paused while TICA reviews your request. If approved, TICA notifies attendees and handles any refunds.']
+    archive:['Delete event','Move this event to Archived and keep its records. For upcoming events with attendees, cancel the event first.'],
+    restore:event&&event.isCancelled?['Restore to Past','Move this event back to Past with its cancelled status.']:['Restore as draft','Move this event to Drafts so you can review and publish it again.'],
+    cancel:['Cancel event','This immediately closes ticket sales and queues attendee notices and eligible refunds.']
   }[action];
   if(!event||!CAN.events||!copy)return;
-  var dialog=$('od-event-action'),form=$('od-event-action-form'),reason=$('od-event-reason');
+  var dialog=$('od-event-action'),form=$('od-event-action-form');
   pendingEventAction={event:event.id,action:action};
   form.reset();
   $('od-event-action-title').textContent=copy[0];
@@ -2116,8 +2116,6 @@ function openEventAction(action,event){
   $('od-event-action-name').textContent=event.name;
   $('od-event-action-note').textContent=copy[1];
   $('od-event-action-status').textContent='';
-  $('od-event-reason-field').hidden=action!=='cancel';
-  reason.required=action==='cancel';
   $('od-event-action-submit').disabled=false;
   if($('od-ev-dlg').open)$('od-ev-dlg').close();
   dialog.showModal();
@@ -2126,10 +2124,8 @@ $('od-event-action-form').addEventListener('submit',function(e){
   e.preventDefault();
   var submission=pendingEventAction,button=$('od-event-action-submit'),status=$('od-event-action-status');
   if(!submission||button.disabled)return;
-  var reason=$('od-event-reason').value.trim();
-  if(submission.action==='cancel'&&reason.length<10){status.textContent='Enter at least 10 characters explaining the cancellation.';return}
   button.disabled=true;status.textContent='';
-  api('/tica-api/organizer/events/'+submission.event+'/'+submission.action,submission.action==='cancel'?{reason:reason}:{}).then(function(r){reload(r.message)},function(error){
+  api('/tica-api/organizer/events/'+submission.event+'/'+submission.action,{}).then(function(r){reload(r.message)},function(error){
     if(pendingEventAction===submission){button.disabled=false;status.textContent=errText(error)}
   });
 });
@@ -2150,7 +2146,7 @@ function openEv(id){
   '<section><h3>Event page</h3><ul class="od-sw">'+sw('ev-left',r.showRemaining,'Show tickets left','')+sw('ev-wait',r.waitlist,'Waitlist when sold out','')+sw('ev-tr',r.transfers,'Allow ticket transfers','Buyers can pass a ticket to a friend before the event.')+'</ul>'+
   '<div class="inp"><label for="ev-rf">Refunds</label><select id="ev-rf"><option value="standard">TICA standard: refunds only if cancelled or changed</option><option value="7">Refunds up to 7 days before the event</option><option value="48">Refunds up to 48 hours before the event</option></select></div></section>'+
   '<div class="od-dlgb"><button class="btn btn-hot" type="submit">Save changes</button><a class="btn btn-line" href="'+esc(r.editUrl)+'">Full event editor</a><a class="btn btn-line" href="/event/'+r.slug+'">View page</a></div><p class="hint" id="ev-m" role="status"></p>'+
-  (r.canCancel?'<section class="od-danger"><h3>Postpone or cancel</h3><p>Change the date or submit a cancellation request for TICA to review.</p><div id="ev-postf" hidden><div class="od-row2"><div class="inp"><label for="ev-nd">New date</label><input id="ev-nd" type="date"></div><div class="inp"><label for="ev-ntm">Start time</label><input id="ev-ntm" type="time"></div></div></div><div class="od-dlgb"><button class="btn btn-line" type="button" id="ev-post">Change the date</button>'+eventActionButton('cancel',r.id,'Request cancellation','btn od-red')+'</div><p class="hint" id="ev-dz" role="status"></p></section>':'')+
+  (r.canCancel?'<section class="od-danger"><h3>Postpone or cancel</h3><p>Change the date or cancel the event and notify attendees.</p><div id="ev-postf" hidden><div class="od-row2"><div class="inp"><label for="ev-nd">New date</label><input id="ev-nd" type="date"></div><div class="inp"><label for="ev-ntm">Start time</label><input id="ev-ntm" type="time"></div></div></div><div class="od-dlgb"><button class="btn btn-line" type="button" id="ev-post">Change the date</button>'+eventActionButton('cancel',r.id,'Cancel event','btn od-red')+'</div><p class="hint" id="ev-dz" role="status"></p></section>':'')+
   '</form>';
   $('ev-rf').value=['standard','7','48'].indexOf(r.refund)>-1?r.refund:'standard';if($('ev-rv'))$('ev-rv').value=String(r.reveal);
   $('od-ev-dlg').setAttribute('aria-labelledby','od-ev-h');
@@ -2871,8 +2867,13 @@ function fillEdit(){
   var h=f.querySelector('h1.display');if(h)h.textContent='Edit event';
   var ld=f.querySelector('p.lead');if(ld)ld.textContent='Update the event details, schedule or flyer and save your changes.';
   var ap=$('ce-admin');if(ap&&ADMIN){[].forEach.call(f.querySelectorAll('.ce-admin-edit'),function(x){x.hidden=false});$('c-status').value=E.status;
-    var del=$('ce-delete');if(del)del.addEventListener('click',function(){if(!window.confirm('Delete "'+E.name+'"? This removes the event, its tickets and its page, and can\'t be undone.'))return;del.disabled=true;
-      var fd=new FormData();fd.append('_token',TICA_DATA.csrf);fetch(EDIT.deleteUrl,{method:'POST',credentials:'same-origin',headers:{'X-CSRF-TOKEN':TICA_DATA.csrf},body:fd}).then(function(){location.href=ADMIN.backUrl},function(){del.disabled=false;$('c-msg').textContent='We couldn\'t delete the event. Try again.'})});}
+    var del=$('ce-delete');if(del)del.addEventListener('click',function(){
+      if(!window.confirm('Delete "'+E.name+'"? This moves the event to Archived and keeps its records.'))return;
+      del.disabled=true;
+      window.TICA_API(EDIT.deleteUrl)
+        .then(function(){location.href=ADMIN.backUrl})
+        .catch(function(error){del.disabled=false;$('c-msg').textContent=error.message||'We couldn’t delete the event. Try again.'});
+    });}
   if(ADMIN){set('c-owner',E.organizer_id||'');assignOwner.checked=!!E.organizer_id;syncOwnerAssignment(false);$('c-featured').checked=!!E.is_featured}
   set('c-name',E.name);if(E.category_id)set('c-cat',E.category_id);set('c-age',E.age_restriction);set('c-desc',E.description);set('c-timezone',E.timezone||'Africa/Lagos');
   var mr=f.querySelector('[name=c-mode][value="'+E.mode+'"]');if(mr)mr.checked=true;

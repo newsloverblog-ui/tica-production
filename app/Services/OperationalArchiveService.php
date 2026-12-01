@@ -61,6 +61,7 @@ class OperationalArchiveService
         return DB::transaction(function () use ($ids, $organizerId) {
             $events = Event::query()
                 ->whereIn('id', $ids)
+                ->orderBy('id')
                 ->lockForUpdate()
                 ->get()
                 ->keyBy('id');
@@ -79,15 +80,19 @@ class OperationalArchiveService
                     ]);
                 }
 
-                if ($event->isArchived() || ($organizerId === null && (int) $event->status === 0)) {
+                if ($event->isArchived()) {
                     continue;
                 }
 
-                $before = ['status' => (int) $event->status];
+                $before = $event->only(['status', 'lifecycle_status']);
                 $after = ['status' => 0];
-                if ($organizerId !== null) {
-                    $this->ensureOrganizerCanArchive($event);
-                    $before['lifecycle_status'] = $event->lifecycle_status;
+                if ($event->lifecycle_status === 'cancelled') {
+                    if (!Schema::hasColumn('events', 'archived_at')) {
+                        throw ValidationException::withMessages(['event' => 'Deleting a cancelled event requires the latest database update.']);
+                    }
+                    $after['archived_at'] = now();
+                } else {
+                    $this->ensureEventCanBeDeleted($event);
                     $after['lifecycle_status'] = Event::ARCHIVED_LIFECYCLE;
                 }
                 $event->forceFill($after)->save();
@@ -111,16 +116,21 @@ class OperationalArchiveService
             }
 
             $before = $event->only(['status', 'lifecycle_status']);
-            $after = ['status' => 0, 'lifecycle_status' => 'scheduled'];
+            $isCancelled = $event->lifecycle_status === 'cancelled';
+            $after = ['status' => 0, 'lifecycle_status' => $isCancelled ? 'cancelled' : 'scheduled'];
+            if ($event->getAttribute('archived_at') !== null) {
+                $before['archived_at'] = $event->archived_at;
+                $after['archived_at'] = null;
+            }
             $event->forceFill($after)->save();
-            AuditLogger::record('event.restored_as_draft', $event, $before, $after);
+            AuditLogger::record($isCancelled ? 'event.restored_as_cancelled' : 'event.restored_as_draft', $event, $before, $after);
         }, 3);
     }
 
-    private function ensureOrganizerCanArchive(Event $event): void
+    private function ensureEventCanBeDeleted(Event $event): void
     {
         if (($event->lifecycle_status ?: 'scheduled') !== 'scheduled' || $event->cancelled_at) {
-            throw ValidationException::withMessages(['event' => 'The event is in the cancellation workflow. Its cancellation notice and records remain available.']);
+            throw ValidationException::withMessages(['event' => 'Complete cancellation before deleting this event.']);
         }
 
         $eventId = $event->id;
@@ -129,7 +139,7 @@ class OperationalArchiveService
         $ticketsHeld = Schema::hasTable('ticket_reservations') && TicketReservation::query()->where('event_id', $eventId)
             ->where('status', 'active')->where('expires_at', '>', now())->exists();
         if ($checkoutInProgress || $ticketsHeld) {
-            throw ValidationException::withMessages(['event' => 'This event has a checkout in progress. Wait for it to finish or request cancellation.']);
+            throw ValidationException::withMessages(['event' => 'This event has a checkout in progress. Wait for it to finish or cancel the event first.']);
         }
 
         if (app(ScannerAdmissionPolicy::class)->hasEnded($event, now())) {
@@ -143,7 +153,7 @@ class OperationalArchiveService
         $hasInvitations = Schema::hasTable('event_guest_invitations') && EventGuestInvitation::query()
             ->where('event_id', $eventId)->whereIn('status', ['pending', 'accepted'])->exists();
         if ($hasBookings || $hasRegistrations || $hasInvitations) {
-            throw ValidationException::withMessages(['event' => 'This event has bookings, registrations or guest invitations. Request cancellation to handle attendees and any refunds.']);
+            throw ValidationException::withMessages(['event' => 'This event has bookings, registrations or guest invitations. Cancel it before deleting it so attendees and any refunds are handled.']);
         }
     }
 

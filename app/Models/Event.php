@@ -7,7 +7,9 @@ use App\Models\Event\EventContent;
 use App\Models\Event\EventDates;
 use App\Models\Event\EventImage;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Schema;
 use App\Models\Event\Ticket;
 use App\Models\Event\Wishlist;
 
@@ -19,7 +21,29 @@ class Event extends Model
 
   public function isArchived(): bool
   {
-    return $this->lifecycle_status === self::ARCHIVED_LIFECYCLE;
+    return $this->lifecycle_status === self::ARCHIVED_LIFECYCLE
+      || $this->getAttribute('archived_at') !== null;
+  }
+
+  public function scopeWithArchiveStatus(Builder $query, bool $archived): Builder
+  {
+    $hasArchivedAt = Schema::hasColumn('events', 'archived_at');
+
+    return $query->where(function (Builder $status) use ($archived, $hasArchivedAt): void {
+      if ($archived) {
+        $status->where('events.lifecycle_status', self::ARCHIVED_LIFECYCLE);
+        if ($hasArchivedAt) {
+          $status->orWhereNotNull('events.archived_at');
+        }
+        return;
+      }
+
+      $status->where(fn (Builder $lifecycle) => $lifecycle->whereNull('events.lifecycle_status')
+        ->orWhere('events.lifecycle_status', '!=', self::ARCHIVED_LIFECYCLE));
+      if ($hasArchivedAt) {
+        $status->whereNull('events.archived_at');
+      }
+    });
   }
 
   protected $fillable = [

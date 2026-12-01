@@ -233,6 +233,7 @@ class EventCatalog
         'regMode' => $content->registration_mode ?: 'ticketing',
         'regUrl' => ($content->registration_mode ?: 'ticketing') === 'corporate' ? route('event.registration.show', $eventId) : null,
         'lifecycle' => ($content->lifecycle_status ?? 'scheduled') ?: 'scheduled',
+        'archived' => ($content->lifecycle_status ?? null) === Event::ARCHIVED_LIFECYCLE || ($content->archived_at ?? null) !== null,
         'dates' => $dateOptions,
         'countdown' => (int) ($content->countdown_status ?? 1) === 1,
         'lat' => $content->latitude,

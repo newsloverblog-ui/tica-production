@@ -207,18 +207,17 @@ class TicaWorkspaceController extends Controller
     return response()->json(['message' => 'New date saved.']);
   }
 
-  public function cancel(Request $request, int $id, EventCancellationService $cancellations): JsonResponse
+  public function cancel(int $id, EventCancellationService $cancellations): JsonResponse
   {
     $this->allow('events.manage');
     $event = $this->ownedEvent($id);
-    $validated = $request->validate(['reason' => ['required', 'string', 'min:10', 'max:500']]);
     try {
-      $cancellations->requestByOrganizer($event->id, $this->organizerId(), $validated['reason']);
+      $cancellations->cancelByOrganizer($event->id, $this->organizerId());
     } catch (RuntimeException $exception) {
-      throw ValidationException::withMessages(['reason' => $exception->getMessage()]);
+      throw ValidationException::withMessages(['event' => $exception->getMessage()]);
     }
 
-    return response()->json(['message' => 'Cancellation requested. Sales are paused while TICA reviews it.']);
+    return response()->json(['message' => 'Event cancelled. Attendee notices and eligible refunds have been queued.']);
   }
 
   public function archiveEvent(int $id, OperationalArchiveService $archive): JsonResponse
@@ -226,7 +225,7 @@ class TicaWorkspaceController extends Controller
     $this->allow('events.manage');
     $archive->archiveEvents([$id], $this->organizerId());
 
-    return response()->json(['message' => 'Event archived. You can restore it from Archived.']);
+    return response()->json(['message' => 'Event deleted. Its records are available under Archived.']);
   }
 
   public function restoreEvent(int $id, OperationalArchiveService $archive): JsonResponse
@@ -234,7 +233,7 @@ class TicaWorkspaceController extends Controller
     $this->allow('events.manage');
     $archive->restoreOrganizerEvent($id, $this->organizerId());
 
-    return response()->json(['message' => 'Event restored as a draft.']);
+    return response()->json(['message' => 'Event restored.']);
   }
 
   /* ------------------------------------------------------------- attendees */

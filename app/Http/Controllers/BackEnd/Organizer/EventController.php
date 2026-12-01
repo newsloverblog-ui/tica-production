@@ -70,6 +70,7 @@ class EventController extends Controller
 
 
     $events = Event::join('event_contents', 'event_contents.event_id', '=', 'events.id')
+      ->withArchiveStatus($request->boolean('archived'))
       ->join('event_categories', 'event_categories.id', '=', 'event_contents.event_category_id')
       ->where('event_contents.language_id', '=', $language->id)
       ->when($title, function ($query) use ($title) {
@@ -555,14 +556,14 @@ class EventController extends Controller
       (int) Auth::guard('organizer')->id()
     );
 
-    return redirect()->back()->with('success', 'Event archived. Bookings, tickets and financial history were preserved.');
+    return redirect()->back()->with('success', 'Event deleted. Bookings, tickets and financial history are available under Archived.');
   }
   //bulk_delete
   public function bulk_delete(Request $request)
   {
     $ids = $request->validate(['ids' => ['required', 'array', 'min:1'], 'ids.*' => ['integer']])['ids'];
     (new OperationalArchiveService())->archiveEvents($ids, (int) Auth::guard('organizer')->id());
-    Session::flash('success', 'Events archived. Bookings, tickets and financial history were preserved.');
+    Session::flash('success', 'Events deleted. Bookings, tickets and financial history are available under Archived.');
     return response()->json(['status' => 'success'], 200);
   }
 }

@@ -619,16 +619,20 @@ $(function ($) {
 
     const action = $(this).data('action');
     const isArchive = action === 'archive';
+    const isEventDelete = action === 'delete-event';
     const isRetire = action === 'retire';
-    const isWithdrawalCancellation = action === 'cancel-withdrawal';
+
+    const confirmation = isEventDelete
+      ? 'This moves the event to Archived and keeps its records.'
+      : isArchive
+        ? 'This will deactivate the record while preserving its history.'
+        : isRetire
+          ? 'This will remove the ticket type from future sales while preserving its history.'
+          : "You won't be able to revert this!";
 
     swal({
       title: 'Are you sure?',
-      text: isArchive
-        ? 'This will deactivate the record while preserving its history.'
-        : (isRetire
-          ? 'This will remove the ticket type from future sales while preserving its history.'
-          : "You won't be able to revert this!"),
+      text: confirmation,
       type: 'warning',
       buttons: {
         confirm: {
@@ -782,16 +786,21 @@ $(function ($) {
   $('.bulk-delete').on('click', function () {
     const action = $(this).data('action');
     const isArchive = action === 'archive';
+    const isEventDelete = action === 'delete-event';
     const isRetire = action === 'retire';
+    const isWithdrawalCancellation = action === 'cancel-withdrawal';
+    const confirmation = isEventDelete
+      ? 'This moves the selected events to Archived and keeps their records.'
+      : isArchive
+        ? 'This will deactivate the selected records while preserving their history.'
+        : isRetire
+          ? 'This will remove the selected ticket types from future sales while preserving their history.'
+          : isWithdrawalCancellation
+            ? 'This will cancel the selected pending withdrawal requests and restore their reserved balances.'
+            : "You won't be able to revert this";
     swal({
       title: 'Are you sure?',
-      text: isArchive
-        ? 'This will deactivate the selected records while preserving their history.'
-        : (isRetire
-          ? 'This will remove the selected ticket types from future sales while preserving their history.'
-          : (isWithdrawalCancellation
-            ? 'This will cancel the selected pending withdrawal requests and restore their reserved balances.'
-            : "You won't be able to revert this")),
+      text: confirmation,
       type: 'warning',
       buttons: {
         confirm: {
@@ -829,6 +838,7 @@ $(function ($) {
           url: href,
           method: 'POST',
           data: fd,
+          dataType: 'json',
           contentType: false,
           processData: false,
           success: function (data) {
@@ -837,6 +847,12 @@ $(function ($) {
             if (data.status == "success") {
               location.reload();
             }
+          },
+          error: function (response) {
+            $(".request-loader").removeClass('show');
+            const data = response.responseJSON;
+            const errors = data && data.errors ? Object.values(data.errors) : [];
+            swal('Action could not be completed', errors[0]?.[0] || data?.message || 'Please try again.', 'error');
           }
         });
       } else {

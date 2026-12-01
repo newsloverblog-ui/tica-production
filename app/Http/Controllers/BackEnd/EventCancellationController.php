@@ -27,22 +27,15 @@ class EventCancellationController extends Controller
         return view('backend.event.cancellations', compact('requests'));
     }
 
-    public function store(Request $request, int $event, EventCancellationService $service)
+    public function store(int $event, EventCancellationService $service)
     {
-        $validated = $this->requestData($request);
         try {
-            $service->requestByAdmin(
-                $event,
-                (int) Auth::guard('admin')->id(),
-                $validated['reason'],
-                $validated['customer_message'] ?? null
-            );
+            $service->cancelByAdmin($event, (int) Auth::guard('admin')->id());
         } catch (RuntimeException $exception) {
-            return back()->with('error', $exception->getMessage())->withInput();
+            return back()->with('warning', $exception->getMessage());
         }
 
-        return redirect()->route('admin.event_cancellations.index')
-            ->with('success', 'Cancellation review created and ticket sales paused.');
+        return back()->with('success', 'Event cancelled. Attendee notices and eligible refunds have been queued.');
     }
 
     public function approve(
@@ -144,14 +137,5 @@ class EventCancellationController extends Controller
         }
 
         return back()->with('success', $message);
-    }
-
-    private function requestData(Request $request): array
-    {
-        return $request->validate([
-            'reason' => ['required', 'string', 'min:10', 'max:2000'],
-            'customer_message' => ['nullable', 'string', 'max:3000'],
-            'confirm' => ['accepted'],
-        ]);
     }
 }

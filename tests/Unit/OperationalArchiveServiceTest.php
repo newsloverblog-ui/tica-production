@@ -78,7 +78,7 @@ class OperationalArchiveServiceTest extends TestCase
             app(OperationalArchiveService::class)->archiveEvents([$event->id], $organizer->id);
             $this->fail('Live attendee registrations must be handled through cancellation.');
         } catch (ValidationException $error) {
-            $this->assertStringContainsString('Request cancellation', $error->errors()['event'][0]);
+            $this->assertStringContainsString('Cancel it before deleting it', $error->errors()['event'][0]);
         }
 
         $this->assertSame(1, (int) $event->fresh()->status);
@@ -100,6 +100,26 @@ class OperationalArchiveServiceTest extends TestCase
         $this->assertDatabaseCount('events', 1);
         $this->assertDatabaseCount('withdraws', 1);
         $this->assertDatabaseHas('audit_logs', ['action' => 'organizer.archived', 'subject_id' => $organizer->id]);
+    }
+
+    public function test_admin_can_delete_a_cancelled_event_without_losing_its_cancellation_status(): void
+    {
+        $organizer = $this->organizer();
+        $cancelled = $this->event($organizer->id);
+        $cancelled->update(['status' => 0, 'lifecycle_status' => 'cancelled']);
+        $other = $this->event($organizer->id);
+        $service = app(OperationalArchiveService::class);
+
+        $this->assertSame(1, $service->archiveEvents([$cancelled->id]));
+        $this->assertTrue($cancelled->fresh()->isArchived());
+        $this->assertSame('cancelled', $cancelled->fresh()->lifecycle_status);
+        $this->assertSame([$cancelled->id], Event::withArchiveStatus(true)->pluck('id')->all());
+        $this->assertSame([$other->id], Event::withArchiveStatus(false)->pluck('id')->all());
+
+        $service->restoreOrganizerEvent($cancelled->id, $organizer->id);
+        $this->assertFalse($cancelled->fresh()->isArchived());
+        $this->assertSame('cancelled', $cancelled->fresh()->lifecycle_status);
+        $this->assertSame(0, (int) $cancelled->fresh()->status);
     }
 
     public function test_organizer_cannot_archive_another_organizers_event(): void
@@ -163,6 +183,7 @@ class OperationalArchiveServiceTest extends TestCase
         Schema::create('events', function (Blueprint $table) {
             $table->id(); $table->unsignedBigInteger('organizer_id'); $table->integer('status')->default(1);
             $table->string('lifecycle_status')->default('scheduled'); $table->date('end_date')->nullable();
+            $table->timestamp('archived_at')->nullable();
             $table->time('end_time')->nullable();
             $table->string('event_type')->nullable(); $table->timestamps();
         });

@@ -71,8 +71,13 @@
 
             <div class="col-lg-4 offset-lg-1 mt-2 mt-lg-0">
 
+              <a href="{{ request()->fullUrlWithQuery(['archived' => request()->boolean('archived') ? 0 : 1, 'page' => 1]) }}"
+                class="btn btn-secondary btn-sm float-right ml-2">
+                {{ request()->boolean('archived') ? __('All events') : __('Archived') }}
+              </a>
+
               <a href="{{ route('admin.event_cancellations.index') }}" class="btn btn-outline-danger btn-sm float-right ml-2">
-                {{ __('Cancellation reviews') }}
+                {{ __('Cancellations') }}
               </a>
 
               <div class="dropdown">
@@ -93,9 +98,9 @@
               </div>
 
               <button class="btn btn-warning btn-sm float-right mr-2 d-none bulk-delete"
-                data-action="archive"
+                data-action="delete-event"
                 data-href="{{ route('admin.event_management.bulk_delete_event') }}">
-                <i class="fas fa-archive"></i> {{ __('Archive') }}
+                <i class="fas fa-trash"></i> {{ __('Delete selected') }}
               </button>
             </div>
           </div>
@@ -105,9 +110,14 @@
           <div class="row">
             <div class="col-lg-12">
 
+              @if ($errors->any())
+                <div class="alert alert-warning" role="alert">{{ $errors->first() }}</div>
+              @endif
+
               <div class="float-right">
                 <div class="form-group">
                   <form action="" method="get">
+                    <input type="hidden" name="archived" value="{{ (int) request()->boolean('archived') }}">
                     <input type="hidden" name="language" value="{{ request()->input('language') }}" class="hidden">
                     <input type="text" name="title" value="{{ request()->input('title') }}" name="name"
                       placeholder="Enter Event Name" class="form-control">
@@ -140,7 +150,9 @@
                       @foreach ($events as $event)
                         <tr>
                           <td>
-                            <input type="checkbox" class="bulk-check" data-val="{{ $event->id }}">
+                            @unless ($event->isArchived())
+                              <input type="checkbox" class="bulk-check" data-val="{{ $event->id }}">
+                            @endunless
                           </td>
                           <td width="20%">
                             <a target="_blank"
@@ -176,6 +188,7 @@
                               <select
                                 class="form-control form-control-sm {{ $event->status == 0 ? 'bg-warning text-dark' : 'bg-primary' }}"
                                 name="status"
+                                @disabled(($event->lifecycle_status ?: 'scheduled') !== 'scheduled')
                                 onchange="document.getElementById('statusForm-{{ $event->id }}').submit()">
                                 <option value="1" {{ $event->status == 1 ? 'selected' : '' }}>
                                   {{ __('Active') }}
@@ -188,10 +201,11 @@
                           </td>
                           <td>
                             @php
-                              $lifecycle = $event->lifecycle_status ?: 'scheduled';
+                              $lifecycle = $event->isArchived() ? 'archived' : ($event->lifecycle_status ?: 'scheduled');
                               $lifecycleBadge = match ($lifecycle) {
                                 'cancelled' => 'danger',
                                 'cancellation_pending' => 'warning',
+                                'archived' => 'secondary',
                                 default => 'success',
                               };
                             @endphp
@@ -218,37 +232,39 @@
                             </form>
                           </td>
                           <td>
-                            <div class="dropdown">
-                              <button class="btn btn-secondary dropdown-toggle btn-sm" type="button"
-                                id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true"
-                                aria-expanded="false">
-                                {{ __('Select') }}
-                              </button>
+                            @unless ($event->isArchived())
+                              <div class="dropdown">
+                                <button class="btn btn-secondary dropdown-toggle btn-sm" type="button"
+                                  id="eventActions-{{ $event->id }}" data-toggle="dropdown" aria-haspopup="true"
+                                  aria-expanded="false">
+                                  {{ __('Select') }}
+                                </button>
 
-                              <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                <a href="{{ route('admin.event_builder.edit', ['id' => $event->id]) }}"
-                                  class="dropdown-item">
-                                  {{ __('Edit') }}
-                                </a>
+                                <div class="dropdown-menu" aria-labelledby="eventActions-{{ $event->id }}">
+                                  <a href="{{ route('admin.event_builder.edit', ['id' => $event->id]) }}"
+                                    class="dropdown-item">
+                                    {{ __('Edit') }}
+                                  </a>
 
-                                @if (($event->lifecycle_status ?: 'scheduled') === 'scheduled')
-                                  <button type="button" class="dropdown-item text-danger" data-toggle="modal"
-                                    data-target="#cancelEventModal-{{ $event->id }}">
-                                    {{ __('Request cancellation') }}
-                                  </button>
-                                @endif
+                                  @if (in_array($event->lifecycle_status ?: 'scheduled', ['scheduled', 'cancellation_pending'], true))
+                                    <button type="button" class="dropdown-item text-danger" data-toggle="modal"
+                                      data-target="#cancelEventModal-{{ $event->id }}">
+                                      {{ __('Cancel event') }}
+                                    </button>
+                                  @endif
 
-                                <form class="deleteForm d-block"
-                                  action="{{ route('admin.event_management.delete_event', ['id' => $event->id]) }}"
-                                  method="post">
+                                  <form class="deleteForm d-block"
+                                    action="{{ route('admin.event_management.delete_event', ['id' => $event->id]) }}"
+                                    method="post">
 
-                                  @csrf
-                                  <button type="submit" class="btn btn-sm deleteBtn" data-action="archive">
-                                    {{ __('Archive') }}
-                                  </button>
-                                </form>
+                                    @csrf
+                                    <button type="submit" class="btn btn-sm deleteBtn" data-action="delete-event">
+                                      {{ __('Delete event') }}
+                                    </button>
+                                  </form>
+                                </div>
                               </div>
-                            </div>
+                            @endunless
                           </td>
                         </tr>
                       @endforeach
@@ -257,43 +273,8 @@
                 </div>
 
                 @foreach ($events as $event)
-                  @if (($event->lifecycle_status ?: 'scheduled') === 'scheduled')
-                    <div class="modal fade" id="cancelEventModal-{{ $event->id }}" tabindex="-1" role="dialog" aria-hidden="true">
-                      <div class="modal-dialog" role="document">
-                        <div class="modal-content">
-                          <form method="post" action="{{ route('admin.event_cancellations.store', $event->id) }}">
-                            @csrf
-                            <div class="modal-header">
-                              <h5 class="modal-title">{{ __('Start controlled cancellation') }}</h5>
-                              <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                            </div>
-                            <div class="modal-body">
-                              <div class="alert alert-warning">
-                                {{ __('Submitting immediately pauses sales and releases active ticket holds. A separate approval step inventories and queues eligible refunds.') }}
-                              </div>
-                              <div class="form-group">
-                                <label>{{ __('Internal cancellation reason') }}</label>
-                                <textarea name="reason" class="form-control" rows="3" required minlength="10" maxlength="2000"></textarea>
-                              </div>
-                              <div class="form-group">
-                                <label>{{ __('Message to attendees') }}</label>
-                                <textarea name="customer_message" class="form-control" rows="3" maxlength="3000"></textarea>
-                              </div>
-                              <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="confirm" value="1" id="confirm-admin-cancel-{{ $event->id }}" required>
-                                <label class="form-check-label" for="confirm-admin-cancel-{{ $event->id }}">
-                                  {{ __('I understand that sales will close immediately.') }}
-                                </label>
-                              </div>
-                            </div>
-                            <div class="modal-footer">
-                              <button type="button" class="btn btn-secondary" data-dismiss="modal">{{ __('Keep event') }}</button>
-                              <button type="submit" class="btn btn-danger">{{ __('Pause sales and create review') }}</button>
-                            </div>
-                          </form>
-                        </div>
-                      </div>
-                    </div>
+                  @if (in_array($event->lifecycle_status ?: 'scheduled', ['scheduled', 'cancellation_pending'], true))
+                    @include('shared.event-cancellation-dialog', ['cancelUrl' => route('admin.event_cancellations.store', $event->id)])
                   @endif
                 @endforeach
               @endif
@@ -303,10 +284,7 @@
 
         <div class="card-footer text-center">
           <div class="d-inline-block mt-3">
-            {{ $events->appends([
-                    'language' => request()->input('language'),
-                    'title' => request()->input('title'),
-                ])->links() }}
+            {{ $events->withQueryString()->links() }}
           </div>
         </div>
       </div>

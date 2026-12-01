@@ -857,6 +857,15 @@ BEGIN
   END IF;
 END $$;
 
+-- Archive cancelled events without changing their cancellation lifecycle.
+DO $$
+BEGIN
+  IF to_regclass('public.events') IS NOT NULL THEN
+    ALTER TABLE public.events ADD COLUMN IF NOT EXISTS archived_at timestamp(0) without time zone;
+    PERFORM pg_temp.tica_mark_migration('2026_12_01_100000_add_archived_at_to_events');
+  END IF;
+END $$;
+
 -- Health check: every table the app uses, and every update it expects. -----
 -- One row "All good" when the database is complete; otherwise one row per
 -- missing table or update (send those rows to the developer).
@@ -1048,6 +1057,13 @@ SELECT 'missing table' AS problem, t.name AS detail
   ) AS t(name)
  WHERE to_regclass('public.' || t.name) IS NULL
 UNION ALL
+SELECT 'missing update', 'events.archived_at column'
+ WHERE to_regclass('public.events') IS NOT NULL
+   AND NOT EXISTS (
+     SELECT 1 FROM information_schema.columns
+      WHERE table_schema = 'public' AND table_name = 'events' AND column_name = 'archived_at'
+   )
+UNION ALL
 SELECT 'missing update', 'events.timezone column'
  WHERE to_regclass('public.events') IS NOT NULL
    AND NOT EXISTS (
@@ -1227,6 +1243,7 @@ SELECT 'update not recorded', m.name
   ,('2026_11_26_030000_add_automatic_payout_release_to_basic_settings')
   ,('2026_11_26_040000_add_fixed_booking_fee_to_basic_settings')
   ,('2026_11_26_060000_add_page_traffic_dimensions_to_funnel_analytics_events')
+  ,('2026_12_01_100000_add_archived_at_to_events')
   ) AS m(name)
  WHERE to_regclass('public.migrations') IS NOT NULL
    AND NOT EXISTS (SELECT 1 FROM public.migrations x WHERE x.migration = m.name)

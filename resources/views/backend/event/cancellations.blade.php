@@ -6,25 +6,24 @@
   @endphp
 
   <div class="page-header">
-    <h4 class="page-title">{{ __('Event cancellation reviews') }}</h4>
+    <h4 class="page-title">{{ __('Event cancellations') }}</h4>
     <ul class="breadcrumbs">
       <li class="nav-home"><a href="{{ route('admin.dashboard') }}"><i class="flaticon-home"></i></a></li>
       <li class="separator"><i class="flaticon-right-arrow"></i></li>
-      <li class="nav-item"><a href="#">{{ __('Event cancellation reviews') }}</a></li>
+      <li class="nav-item"><a href="#">{{ __('Event cancellations') }}</a></li>
     </ul>
   </div>
 
   <div class="row">
     <div class="col-12">
       <div class="alert alert-info">
-        <strong>{{ __('Controlled cancellation workflow') }}</strong><br>
-        {{ __('Approval permanently cancels the event, keeps sales closed, queues full refunds only for verified Paystack/Flutterwave payments that have not checked in, and sends attendee notices. Any legacy, unsupported, conflicting, or checked-in payment remains in the manual finance-review total.') }}
+        {{ __('Cancelling closes sales, queues attendee notices and refunds eligible payments. Cases that need manual handling stay here for finance review.') }}
       </div>
 
       @unless ($canManageCancellationFinance)
         <div class="alert alert-warning">
           <strong>{{ __('Finance permission required') }}</strong><br>
-          {{ __('You can review cancellation requests and booking-level evidence, but approving, rejecting, disputing, or resolving a case requires Transaction permission.') }}
+          {{ __('Transaction permission is required to resolve refund cases or reopen an event with an older pending cancellation.') }}
         </div>
       @endunless
 
@@ -48,8 +47,13 @@
                 'rejected' => 'danger',
                 default => 'warning',
               };
+              $label = match ($cancellation->status) {
+                'approved' => __('Cancelled'),
+                'rejected' => __('Reopened'),
+                default => __('Pending cancellation'),
+              };
             @endphp
-            <span class="badge badge-{{ $badge }} p-2">{{ str_replace('_', ' ', ucfirst($cancellation->status)) }}</span>
+            <span class="badge badge-{{ $badge }} p-2">{{ $label }}</span>
           </div>
           <div class="card-body">
             <div class="row">
@@ -82,14 +86,16 @@
                   </div>
                 </div>
 
-                @if ($cancellation->status === 'approval_pending' && $canManageCancellationFinance)
-                  <form method="post" action="{{ route('admin.event_cancellations.approve', $cancellation) }}" class="mb-3">
+                @if ($cancellation->status === 'approval_pending')
+                  <form method="post" action="{{ route('admin.event_cancellations.store', $cancellation->event_id) }}" class="mb-3">
                     @csrf
                     <button class="btn btn-danger btn-block" type="submit"
                       onclick="return confirm('{{ __('Cancel this event and queue all currently eligible refunds? This cannot be undone from this screen.') }}')">
-                      {{ __('Approve cancellation and queue refunds') }}
+                      {{ __('Cancel event') }}
                     </button>
                   </form>
+                @endif
+                @if ($cancellation->status === 'approval_pending' && $canManageCancellationFinance)
                   <form method="post" action="{{ route('admin.event_cancellations.reject', $cancellation) }}">
                     @csrf
                     <div class="form-group">

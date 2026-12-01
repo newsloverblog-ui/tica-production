@@ -41,7 +41,7 @@ class PaymentRefundService
         int $paymentIntentId,
         float $amount,
         string $reason,
-        int $adminId,
+        ?int $adminId,
         int $cancellationRequestId
     ): PaymentRefund {
         return $this->createRequest(
