@@ -7,7 +7,14 @@
 
 @section('content')
   @php
-    $activeSection = $filters['section'] ?? 'queue';
+    $activeSection = $filters['section'] ?? 'plans';
+    $offerPage = in_array($activeSection, ['plans', 'editor', 'analytics'], true);
+    $promotionSurfaces = [
+      'featured_event' => __('Homepage featured listing'),
+      'sponsored_event' => __('Sponsored listing on Discover'),
+      'event_popup' => __('Site pop-up'),
+    ];
+    $baseRoute = 'admin.advertise.tica_promotions';
     $statusTone = static function ($status) {
       return match ($status) {
         'active', 'approved', 'completed' => 'positive',
@@ -30,19 +37,12 @@
     };
   @endphp
 
-  <div class="tica-promotion-center" data-active-section="{{ $activeSection }}">
-    <header class="pm-head">
-      <div>
-        <h1>{{ __('Promotion management') }}</h1>
-        <p>{{ __('Review placement requests, see what is running, and set what organisers can buy.') }}</p>
-      </div>
-    </header>
-
+  <div class="tica-promotion-center {{ $offerPage ? 'promotion-offers' : '' }}">
     @if ($errors->any())
       <div class="promotion-alert" role="alert">
         <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
         <div>
-          <strong>{{ __('The promotion change was not saved.') }}</strong>
+          <strong>{{ __('Review the promotion details.') }}</strong>
           <ul>
             @foreach ($errors->all() as $error)
               <li>{{ $error }}</li>
@@ -55,21 +55,22 @@
       <div class="pm-flash" role="status"><i class="fas fa-check-circle" aria-hidden="true"></i>{{ session('success') }}</div>
     @endif
 
-    <nav class="pm-tabs" role="tablist" aria-label="{{ __('Promotion management sections') }}">
-      <div class="pm-tabs__main">
-        <button type="button" id="promotion-tab-queue" data-promotion-tab="queue" aria-controls="promotion-panel-queue" class="{{ $activeSection === 'queue' ? 'is-active' : '' }}">{{ __('Review queue') }}@if ($queue->count())<b>{{ $queue->count() }}</b>@endif</button>
-        <button type="button" id="promotion-tab-placements" data-promotion-tab="placements" aria-controls="promotion-panel-placements" class="{{ $activeSection === 'placements' ? 'is-active' : '' }}">{{ __('Placements') }}</button>
-        <button type="button" id="promotion-tab-plans" data-promotion-tab="plans" aria-controls="promotion-panel-plans" class="{{ $activeSection === 'plans' ? 'is-active' : '' }}">{{ __('Platform offers') }}</button>
-      </div>
-      <div class="pm-tabs__more">
-        <button type="button" id="promotion-tab-campaigns" data-promotion-tab="campaigns" aria-controls="promotion-panel-campaigns" class="{{ $activeSection === 'campaigns' ? 'is-active' : '' }}">{{ __('All campaigns') }}</button>
-        <button type="button" id="promotion-tab-analytics" data-promotion-tab="analytics" aria-controls="promotion-panel-analytics" class="{{ $activeSection === 'analytics' ? 'is-active' : '' }}">{{ __('Performance') }}</button>
-        <button type="button" id="promotion-tab-tracking" data-promotion-tab="tracking" aria-controls="promotion-panel-tracking" class="{{ $activeSection === 'tracking' ? 'is-active' : '' }}">{{ __('Tracking') }}</button>
-        <button type="button" id="promotion-tab-tools" data-promotion-tab="tools" aria-controls="promotion-panel-tools" class="{{ $activeSection === 'tools' ? 'is-active' : '' }}">{{ __('Codes and links') }}</button>
-      </div>
+    @if ($activeSection === 'plans')
+      <div data-promotion-panel="plans">@include('backend.tica.promotions.catalog')</div>
+    @elseif ($activeSection === 'editor')
+      @include('backend.tica.promotions.editor')
+    @elseif ($activeSection === 'analytics')
+      <div data-promotion-panel="analytics">@include('backend.tica.promotions.analytics')</div>
+    @else
+    <header class="pm-head"><div><h1>{{ __('Campaign operations') }}</h1><p>{{ __('Review placement requests and manage campaigns.') }}</p></div></header>
+    <nav class="pm-tabs po-operations-nav" aria-label="{{ __('Campaign operations') }}">
+      @foreach (['queue' => __('Review queue'), 'placements' => __('Placements'), 'campaigns' => __('All campaigns'), 'tracking' => __('Tracking'), 'tools' => __('Codes and links')] as $tab => $label)
+        <a href="{{ route($baseRoute, ['section' => $tab]) }}" id="promotion-tab-{{ $tab }}" @if ($activeSection === $tab) class="is-active" aria-current="page" @endif>{{ $label }}</a>
+      @endforeach
     </nav>
 
-    <section class="promotion-panel pm-panel" id="promotion-panel-queue" role="tabpanel" aria-labelledby="promotion-tab-queue" data-promotion-panel="queue" @if ($activeSection !== 'queue') hidden @endif>
+    @if ($activeSection === 'queue')
+    <section class="promotion-panel pm-panel" id="promotion-panel-queue" aria-labelledby="promotion-tab-queue" data-promotion-panel="queue">
       <div class="pm-review">
         <div class="pm-queue">
           <div class="pm-queue__head"><h2>{{ __('Review queue') }}</h2><span class="pm-count">{{ trans_choice(':count request|:count requests', $queue->count(), ['count' => $queue->count()]) }}</span></div>
@@ -172,8 +173,10 @@
         <div class="pm-legend"><span><i class="is-hero"></i>{{ __('Featured') }}</span><span><i class="is-disc"></i>{{ __('Sponsored') }}</span><span><i class="is-pop"></i>{{ __('Pop events') }}</span><span><i class="is-wait"></i>{{ __('Waiting for review') }}</span></div>
       </section>
     </section>
+    @endif
 
-    <section class="promotion-panel pm-panel" id="promotion-panel-placements" role="tabpanel" aria-labelledby="promotion-tab-placements" data-promotion-panel="placements" @if ($activeSection !== 'placements') hidden @endif>
+    @if ($activeSection === 'placements')
+    <section class="promotion-panel pm-panel" id="promotion-panel-placements" aria-labelledby="promotion-tab-placements" data-promotion-panel="placements">
       <div class="pm-queue__head"><h2>{{ __('Placements') }}</h2><span class="pm-count">{{ trans_choice(':count placement|:count placements', $placements->count(), ['count' => $placements->count()]) }}</span></div>
       <p class="pm-sub">{{ __('What is live now and what starts soon.') }}</p>
       <div class="pm-places">
@@ -208,8 +211,10 @@
         @endforelse
       </div>
     </section>
+    @endif
 
-    <section class="promotion-panel" id="promotion-panel-campaigns" role="tabpanel" aria-labelledby="promotion-tab-campaigns" data-promotion-panel="campaigns" @if ($activeSection !== 'campaigns') hidden @endif>
+    @if ($activeSection === 'campaigns')
+    <section class="promotion-panel" id="promotion-panel-campaigns" aria-labelledby="promotion-tab-campaigns" data-promotion-panel="campaigns">
       <div class="panel-heading">
         <div>
           <h2>{{ __('Campaigns') }}</h2>
@@ -364,132 +369,10 @@
         <div class="promotion-pagination">{{ $campaigns->onEachSide(1)->links() }}</div>
       @endif
     </section>
+    @endif
 
-    <section class="promotion-panel" id="promotion-panel-plans" role="tabpanel" aria-labelledby="promotion-tab-plans" data-promotion-panel="plans" @if ($activeSection !== 'plans') hidden @endif>
-      <div class="panel-heading">
-        <div><h2>{{ __('Platform offers') }}</h2><p>{{ __('The placements organisers can buy: price, length and how many can run at once.') }}</p></div>
-        <span class="panel-result-count">{{ trans_choice(':count plan|:count plans', $plans->count(), ['count' => $plans->count()]) }}</span>
-      </div>
-      <details class="package-create" @if($errors->any() && old('_plan_context') === 'create') open @endif>
-        <summary><i class="fas fa-plus" aria-hidden="true"></i>{{ __('Create promotion package') }}</summary>
-        <form method="post" action="{{ route('admin.advertise.tica_promotions.plan.store') }}" class="plan-editor plan-editor--create">
-          @csrf
-          <input type="hidden" name="_plan_context" value="create">
-          <div class="plan-editor-fields">
-            <label>{{ __('Package name') }}<input name="name" required maxlength="100"></label>
-            <label>{{ __('Type') }}<select name="type" required><option value="featured_event">{{ __('Featured Event') }}</option><option value="pop_event">{{ __('Pop Events') }}</option><option value="sponsored_event">{{ __('Sponsored event') }}</option></select></label>
-            <label>{{ __('Placement key') }}<input name="placement" required maxlength="40" pattern="[a-z0-9_-]+" placeholder="homepage_pop"></label>
-            <label>{{ __('Price') }}<input name="price" type="number" min="0" max="100000000" step="0.01" required></label>
-            <label>{{ __('Duration (days)') }}<input name="duration_days" type="number" min="1" max="365" value="7" required></label>
-            <label>{{ __('Status') }}<select name="status"><option value="draft">{{ __('Draft') }}</option><option value="published">{{ __('Published') }}</option><option value="unpublished">{{ __('Unpublished') }}</option></select></label>
-            <label class="field-wide">{{ __('Description') }}<textarea name="description" maxlength="500" rows="2"></textarea></label>
-            <label class="field-wide">{{ __('Benefits (one per line)') }}<textarea name="benefits" maxlength="2000" rows="3"></textarea></label>
-            <label>{{ __('Priority') }}<input name="priority" type="number" min="1" max="1000" value="100" required></label>
-            <label>{{ __('Capacity') }}<input name="capacity" type="number" min="1" max="10000"></label>
-            <label>{{ __('Maximum concurrent') }}<input name="max_concurrent" type="number" min="1" max="10000"></label>
-            <label>{{ __('Available from') }}<input name="available_from" type="datetime-local"></label>
-            <label>{{ __('Available until') }}<input name="available_until" type="datetime-local"></label>
-            <label>{{ __('Rotation interval (seconds)') }}<input name="rotation_interval_seconds" type="number" min="10" max="86400" value="30"></label>
-            <label>{{ __('Display duration (seconds)') }}<input name="display_seconds" type="number" min="3" max="3600" value="8"></label>
-            <label class="plan-switch"><input name="approval_required" value="1" type="checkbox" checked><span aria-hidden="true"></span><em>{{ __('Admin approval required') }}</em></label>
-            <label class="plan-switch"><input name="is_active" value="1" type="checkbox"><span aria-hidden="true"></span><em>{{ __('Publish immediately') }}</em></label>
-            <label>{{ __('Admin password') }}<input name="current_password" type="password" autocomplete="current-password" required></label>
-          </div>
-          <button class="btn-plan-save" type="submit"><i class="fas fa-plus" aria-hidden="true"></i>{{ __('Create package') }}</button>
-        </form>
-      </details>
-      <div class="plan-editor-list">
-        @forelse ($plans as $plan)
-          @php
-            $planReserved = (int) ($inventory[$plan->id]['reserved'] ?? 0);
-            $planLimit = (int) ($inventory[$plan->id]['limit'] ?? 0);
-            $nextPlanSlot = ($inventory[$plan->id]['next'] ?? collect())->first();
-            $planIsArchived = (bool) $plan->archived_at || $plan->status === 'archived';
-          @endphp
-          <details class="plan-card {{ $planIsArchived ? 'is-archived' : '' }}" id="promotion-plan-{{ $plan->id }}" @if($errors->any() && old('_plan_context') === 'plan-'.$plan->id) open @endif>
-            <summary class="plan-card__summary">
-              <span class="plan-card__head">
-                <span class="plan-card__icon"><i class="{{ $placementIcon($plan->placement) }}" aria-hidden="true"></i></span>
-                <span class="plan-card__copy">
-                  <small>{{ $placementLabels[$plan->placement] ?? ucwords(str_replace('_', ' ', $plan->placement)) }}</small>
-                  <strong>{{ $plan->name }}</strong>
-                  <span>{{ $plan->description ?: __('Promotion placement package') }}</span>
-                </span>
-                <span class="plan-card__status {{ $planIsArchived ? 'is-archived' : ($plan->is_active ? 'is-live' : 'is-hidden') }}">
-                  <i aria-hidden="true"></i>{{ $planIsArchived ? __('Archived') : ($plan->is_active ? __('Available') : __('Hidden')) }}
-                </span>
-              </span>
-              <span class="plan-card__metrics">
-                <span><small>{{ __('Price') }}</small><b>{{ \App\Support\TicaCurrency::base() }} {{ number_format((float) $plan->price, 0) }}</b></span>
-                <span><small>{{ __('Duration') }}</small><b>{{ trans_choice(':count day|:count days', (int) $plan->duration_days, ['count' => number_format((int) $plan->duration_days)]) }}</b></span>
-                <span><small>{{ __('Reservations') }}</small><b>{{ number_format($planReserved) }}@if($planLimit > 0) / {{ number_format($planLimit) }}@endif</b></span>
-              </span>
-              <span class="plan-card__footer">
-                <span>
-                  @if($nextPlanSlot)
-                    <i class="far fa-calendar" aria-hidden="true"></i>{{ __('Next: :date', ['date' => optional($nextPlanSlot->starts_at)->format('j M') ?: __('scheduled')]) }}
-                  @elseif($plan->approval_required)
-                    <i class="fas fa-shield-alt" aria-hidden="true"></i>{{ __('Approval required') }}
-                  @else
-                    <i class="fas fa-bolt" aria-hidden="true"></i>{{ __('Automatic approval') }}
-                  @endif
-                </span>
-                <span class="plan-card__open"><span class="when-closed">{{ __('Edit plan') }}</span><span class="when-open">{{ __('Close editor') }}</span><i class="fas fa-chevron-down" aria-hidden="true"></i></span>
-              </span>
-            </summary>
-
-            <form method="post" action="{{ route('admin.advertise.tica_promotions.plan', $plan) }}" class="plan-editor plan-card__editor">
-              @csrf
-              <input type="hidden" name="_plan_context" value="plan-{{ $plan->id }}">
-              @if(($inventory[$plan->id]['next'] ?? collect())->isNotEmpty())
-                <div class="inventory-strip" aria-label="{{ __('Upcoming occupied inventory') }}">@foreach($inventory[$plan->id]['next'] as $slot)<span><b>{{ $slot->reference }}</b><small>{{ optional($slot->starts_at)->format('j M') }}–{{ optional($slot->ends_at)->format('j M') }} · {{ str_replace('_',' ', $slot->status) }}</small></span>@endforeach</div>
-              @endif
-              <div class="plan-editor-fields">
-                <label>{{ __('Plan name') }}<input name="name" value="{{ $plan->name }}" required maxlength="100"></label>
-                <label>{{ __('Type') }}<select name="type"><option value="featured_event" @selected($plan->type === 'featured_event')>{{ __('Featured Event') }}</option><option value="pop_event" @selected($plan->type === 'pop_event')>{{ __('Pop Events') }}</option><option value="sponsored_event" @selected($plan->type === 'sponsored_event')>{{ __('Sponsored event') }}</option><option value="{{ $plan->type }}" @selected(!in_array($plan->type, ['featured_event','pop_event','sponsored_event']))>{{ ucwords(str_replace('_',' ', $plan->type)) }}</option></select></label>
-                <label>{{ __('Placement key') }}<input name="placement" value="{{ $plan->placement }}" required maxlength="40"></label>
-                <label class="field-wide">{{ __('Organizer-facing description') }}<textarea name="description" maxlength="500" rows="2">{{ $plan->description }}</textarea></label>
-                <label class="field-wide">{{ __('Benefits (one per line)') }}<textarea name="benefits" maxlength="2000" rows="3">{{ implode("\n", $plan->benefits ?: []) }}</textarea></label>
-                <label>{{ __('Price') }} <small>({{ \App\Support\TicaCurrency::base() }})</small><input name="price" type="number" min="0" max="100000000" step="0.01" value="{{ $plan->price }}" required></label>
-                <label>{{ __('Duration') }} <small>{{ __('days') }}</small><input name="duration_days" type="number" min="1" max="365" value="{{ $plan->duration_days }}" required></label>
-                <label>{{ __('Status') }}<select name="status"><option value="draft" @selected($plan->status === 'draft')>{{ __('Draft') }}</option><option value="published" @selected($plan->status === 'published')>{{ __('Published') }}</option><option value="unpublished" @selected($plan->status === 'unpublished')>{{ __('Unpublished') }}</option><option value="archived" @selected($plan->status === 'archived')>{{ __('Archived') }}</option></select></label>
-                <label>{{ __('Priority') }}<input name="priority" type="number" min="1" max="1000" value="{{ $plan->priority ?: 100 }}" required></label>
-                <label>{{ __('Capacity') }}<input name="capacity" type="number" min="1" max="10000" value="{{ $plan->capacity }}"></label>
-                <label>{{ __('Maximum concurrent') }}<input name="max_concurrent" type="number" min="1" max="10000" value="{{ $plan->max_concurrent }}"></label>
-                <label>{{ __('Available from') }}<input name="available_from" type="datetime-local" value="{{ optional($plan->available_from)->format('Y-m-d\TH:i') }}"></label>
-                <label>{{ __('Available until') }}<input name="available_until" type="datetime-local" value="{{ optional($plan->available_until)->format('Y-m-d\TH:i') }}"></label>
-                <label>{{ __('Rotation interval') }}<input name="rotation_interval_seconds" type="number" min="10" max="86400" value="{{ data_get($plan->settings, 'rotation_interval_seconds', 30) }}"></label>
-                <label>{{ __('Display seconds') }}<input name="display_seconds" type="number" min="3" max="3600" value="{{ data_get($plan->settings, 'display_seconds', 8) }}"></label>
-                <label class="plan-switch"><input name="approval_required" value="1" type="checkbox" @checked($plan->approval_required)><span aria-hidden="true"></span><em>{{ __('Approval required') }}</em></label>
-                <label class="plan-switch"><input name="is_active" value="1" type="checkbox" @checked($plan->is_active)><span aria-hidden="true"></span><em>{{ __('Available to organizers') }}</em></label>
-                <label>{{ __('Admin password') }}<input name="current_password" type="password" autocomplete="current-password" required placeholder="{{ __('Required to save') }}"></label>
-              </div>
-              <div class="plan-actions"><button class="btn-plan-save" type="submit"><i class="fas fa-save" aria-hidden="true"></i>{{ __('Save plan') }}</button><button class="btn-plan-secondary" type="submit" formaction="{{ route('admin.advertise.tica_promotions.plan.duplicate', $plan) }}"><i class="fas fa-copy"></i>{{ __('Duplicate') }}</button>@if(!$plan->archived_at)<button class="btn-plan-danger" type="submit" formaction="{{ route('admin.advertise.tica_promotions.plan.archive', $plan) }}"><i class="fas fa-archive"></i>{{ __('Archive') }}</button>@endif</div>
-            </form>
-          </details>
-        @empty
-          <div class="promotion-empty"><i class="fas fa-tags" aria-hidden="true"></i><strong>{{ __('No promotion plans') }}</strong><span>{{ __('Run the promotion governance migration to create the supported TICA placements.') }}</span></div>
-        @endforelse
-      </div>
-    </section>
-
-    <section class="promotion-panel" id="promotion-panel-analytics" role="tabpanel" aria-labelledby="promotion-tab-analytics" data-promotion-panel="analytics" @if ($activeSection !== 'analytics') hidden @endif>
-      <div class="panel-heading"><div><h2>{{ __('Performance') }}</h2><p>{{ __('Paid campaigns and attributed ticket activity.') }}</p></div></div>
-      <div class="analytics-summary">
-        <article><span>{{ __('Promotion revenue') }}</span><strong>{{ \App\Support\TicaCurrency::base() }} {{ number_format($stats['revenue'], 0) }}</strong></article>
-        <article><span>{{ __('Package purchases') }}</span><strong>{{ number_format($stats['purchases']) }}</strong></article>
-        <article><span>{{ __('Impressions') }}</span><strong>{{ number_format($stats['impressions']) }}</strong></article>
-        <article><span>{{ __('Clicks') }}</span><strong>{{ number_format($stats['clicks']) }}</strong><small>{{ $stats['impressions'] ? number_format(($stats['clicks'] / $stats['impressions']) * 100, 1) : 0 }}% CTR</small></article>
-        <article><span>{{ __('Attributed tickets') }}</span><strong>{{ number_format($stats['tickets']) }}</strong></article>
-        <article><span>{{ __('Attributed ticket revenue') }}</span><strong>{{ \App\Support\TicaCurrency::base() }} {{ number_format($stats['ticketRevenue'], 0) }}</strong></article>
-      </div>
-      <div class="promotion-table-wrap"><table class="promotion-table"><thead><tr><th>{{ __('Package') }}</th><th class="t-num">{{ __('Purchases') }}</th><th class="t-num">{{ __('Promotion revenue') }}</th><th class="t-num">{{ __('Impressions') }}</th><th class="t-num">{{ __('Clicks') }}</th><th class="t-num">{{ __('Tickets') }}</th></tr></thead><tbody>
-        @forelse($revenueByPackage as $row)<tr><td data-label="{{ __('Package') }}"><strong>{{ $row->name }}</strong></td><td data-label="{{ __('Purchases') }}" class="t-num">{{ number_format($row->sales) }}</td><td data-label="{{ __('Promotion revenue') }}" class="t-num">{{ \App\Support\TicaCurrency::base() }} {{ number_format($row->revenue, 0) }}</td><td data-label="{{ __('Impressions') }}" class="t-num">{{ number_format($row->impressions) }}</td><td data-label="{{ __('Clicks') }}" class="t-num">{{ number_format($row->clicks) }}</td><td data-label="{{ __('Tickets') }}" class="t-num">{{ number_format($row->tickets) }}</td></tr>
-        @empty<tr><td colspan="6"><div class="promotion-empty"><strong>{{ __('No paid promotion activity yet') }}</strong><span>{{ __('Package performance will appear after verified purchases and tracked placement activity.') }}</span></div></td></tr>@endforelse
-      </tbody></table></div>
-    </section>
-
-    <section class="promotion-panel" id="promotion-panel-tracking" role="tabpanel" aria-labelledby="promotion-tab-tracking" data-promotion-panel="tracking" @if ($activeSection !== 'tracking') hidden @endif>
+    @if ($activeSection === 'tracking')
+    <section class="promotion-panel" id="promotion-panel-tracking" aria-labelledby="promotion-tab-tracking" data-promotion-panel="tracking">
       <div class="panel-heading">
         <div><h2>{{ __('Tracking approvals') }}</h2><p>{{ __('Review organizer tracking IDs.') }}</p></div>
         <span class="panel-result-count">{{ trans_choice(':count submission|:count submissions', $pixels->count(), ['count' => $pixels->count()]) }}</span>
@@ -524,8 +407,10 @@
         </table>
       </div>
     </section>
+    @endif
 
-    <section class="promotion-panel" id="promotion-panel-tools" role="tabpanel" aria-labelledby="promotion-tab-tools" data-promotion-panel="tools" @if ($activeSection !== 'tools') hidden @endif>
+    @if ($activeSection === 'tools')
+    <section class="promotion-panel" id="promotion-panel-tools" aria-labelledby="promotion-tab-tools" data-promotion-panel="tools">
       <div class="panel-heading">
         <div><h2>{{ __('Codes and links') }}</h2><p>{{ __('Recent organizer discount codes and tracking links.') }}</p></div>
       </div>
@@ -552,6 +437,8 @@
         </section>
       </div>
     </section>
+    @endif
+    @endif
   </div>
 @endsection
 
@@ -562,38 +449,24 @@
       var root = document.querySelector('.tica-promotion-center');
       if (!root) return;
 
-      var tabs = Array.prototype.slice.call(root.querySelectorAll('[data-promotion-tab]'));
-      var panels = Array.prototype.slice.call(root.querySelectorAll('[data-promotion-panel]'));
-
-      function showSection(section, focusTab) {
-        tabs.forEach(function (tab) {
-          var selected = tab.getAttribute('data-promotion-tab') === section;
-          tab.classList.toggle('is-active', selected);
-          tab.setAttribute('aria-selected', selected ? 'true' : 'false');
-          tab.setAttribute('tabindex', selected ? '0' : '-1');
-          if (selected && focusTab) tab.focus();
+      var editor = root.querySelector('[data-package-editor]');
+      if (editor) {
+        var priceFormat = new Intl.NumberFormat(document.documentElement.lang || 'en', {
+          style: 'currency', currency: editor.dataset.currency, currencyDisplay: 'code'
         });
-        panels.forEach(function (panel) {
-          panel.hidden = panel.getAttribute('data-promotion-panel') !== section;
-        });
-        var url = new URL(window.location.href);
-        url.searchParams.set('section', section);
-        window.history.replaceState({}, '', url.toString());
+        function updatePreview() {
+          var fields = editor.elements;
+          var placement = editor.querySelector('[name="type"]:checked');
+          var days = Number(fields.duration_days.value);
+          editor.querySelector('[data-preview="name"]').textContent = fields.name.value.trim() || @json(__('Package name'));
+          editor.querySelector('[data-preview="price"]').textContent = priceFormat.format(Number(fields.price.value));
+          editor.querySelector('[data-preview="description"]').textContent = fields.description.value.trim();
+          editor.querySelector('[data-preview="placement"]').textContent = placement
+            ? (days ? days + (days === 1 ? ' day · ' : ' days · ') : '') + placement.dataset.placementLabel : '';
+        }
+        editor.addEventListener('input', updatePreview);
+        updatePreview();
       }
-
-      tabs.forEach(function (tab) {
-        tab.setAttribute('role', 'tab');
-        tab.addEventListener('click', function () { showSection(tab.getAttribute('data-promotion-tab')); });
-        tab.addEventListener('keydown', function (event) {
-          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-          event.preventDefault();
-          var current = tabs.indexOf(tab);
-          var next = event.key === 'ArrowRight' ? (current + 1) % tabs.length : (current - 1 + tabs.length) % tabs.length;
-          showSection(tabs[next].getAttribute('data-promotion-tab'), true);
-        });
-      });
-
-      showSection(root.getAttribute('data-active-section') || 'queue');
 
       root.querySelectorAll('[data-pm-decide]').forEach(function (form) {
         var changes = form.querySelector('[data-pm-changes]'), main = form.querySelector('[data-pm-main]'), alt = form.querySelector('[data-pm-change-actions]'), note = form.querySelector('[data-pm-note]');
@@ -625,13 +498,6 @@
         });
       });
 
-      root.querySelectorAll('[data-show-section]').forEach(function (button) {
-        button.addEventListener('click', function () {
-          showSection(button.getAttribute('data-show-section'), true);
-          var tabRail = root.querySelector('.pm-tabs');
-          if (tabRail) tabRail.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-      });
     }());
   </script>
 @endsection

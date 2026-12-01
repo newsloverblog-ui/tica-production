@@ -103,7 +103,10 @@
                         <div id="tica-promotions" class="collapse {{ $promotionsOpen ? 'show' : '' }}">
                             <ul class="nav nav-collapse">
                                 @if (is_null($roleInfo) || in_array('Advertise', $rolePermissions ?? []))
-                                    <li class="{{ request()->routeIs('admin.advertise.tica_promotions*') ? 'active' : '' }}"><a href="{{ route('admin.advertise.tica_promotions') }}"><span class="sub-item">{{ __('Campaigns and plans') }}</span></a></li>
+                                    @php $promotionSection = request()->query('section', 'plans'); @endphp
+                                    <li class="{{ request()->routeIs('admin.advertise.tica_promotions') && in_array($promotionSection, ['plans', 'editor'], true) ? 'active' : '' }}"><a href="{{ route('admin.advertise.tica_promotions') }}"><span class="sub-item">{{ __('Plans & pricing') }}</span></a></li>
+                                    <li class="{{ request()->routeIs('admin.advertise.tica_promotions') && $promotionSection === 'analytics' ? 'active' : '' }}"><a href="{{ route('admin.advertise.tica_promotions', ['section' => 'analytics']) }}"><span class="sub-item">{{ __('Plan analytics') }}</span></a></li>
+                                    <li class="{{ request()->routeIs('admin.advertise.tica_promotions') && in_array($promotionSection, ['queue', 'placements', 'campaigns', 'tracking', 'tools'], true) ? 'active' : '' }}"><a href="{{ route('admin.advertise.tica_promotions', ['section' => 'queue']) }}"><span class="sub-item">{{ __('Campaign operations') }}</span></a></li>
                                 @endif
                                 @if (is_null($roleInfo) || in_array('Event Bookings', $rolePermissions ?? []))
                                     <li class="{{ request()->routeIs('admin.event_management.coupons') ? 'active' : '' }}"><a href="{{ route('admin.event_management.coupons') }}"><span class="sub-item">{{ __('Coupons') }}</span></a></li>

@@ -92,22 +92,21 @@ class TicaPromotionGovernanceTest extends TestCase
         $this->assertStringContainsString("$" . "approvalReady = (float) $" . "campaign->price <= 0", $view);
         $this->assertStringContainsString("value=\"\" selected disabled", $view);
         $this->assertStringContainsString("Waiting for organizer payment through Paystack or TICA balance.", $view);
-        $this->assertStringContainsString('class="plan-card ', $view);
-        $this->assertStringContainsString('class="plan-card__summary"', $view);
-        $this->assertStringContainsString('class="plan-editor plan-card__editor"', $view);
-        $this->assertStringContainsString("old('_plan_context') === 'plan-'.\$plan->id", $view);
+        $editor = file_get_contents(resource_path('views/backend/tica/promotions/editor.blade.php'));
+        $this->assertStringContainsString("@include('backend.tica.promotions.editor')", $view);
+        $this->assertStringContainsString('data-package-editor', $editor);
+        $this->assertStringContainsString('name="status" value="draft"', $editor);
+        $this->assertStringContainsString('name="status" value="published"', $editor);
+        $this->assertStringContainsString('name="current_password"', $editor);
 
         $this->assertIsString($styles);
-        $this->assertStringContainsString('.plan-editor--create {', $styles);
-        $this->assertStringContainsString('.plan-card[open] {', $styles);
-        $this->assertStringContainsString('.plan-card__metrics {', $styles);
-        $this->assertStringContainsString('grid-template-areas:', $styles);
-        $this->assertStringContainsString('grid-area: fields', $styles);
-        $this->assertStringContainsString('grid-area: inventory', $styles);
+        $this->assertStringContainsString('.po-editor-grid', $styles);
+        $this->assertStringContainsString('.po-preview', $styles);
+        $this->assertStringContainsString('.po-metrics', $styles);
 
         $this->assertIsString($controller);
         $this->assertStringContainsString("Rule::in(['approve', 'reject', 'request_changes', 'pause', 'resume', 'cancel', 'refund'])", $controller);
-        $this->assertStringContainsString("where('payment_status', 'paid')->sum('price')", $controller);
+        $this->assertStringContainsString("where('payment_status', 'paid')->where('price', '>', 0)", $controller);
         $this->assertStringContainsString('An approved promotion must have an end time in the future.', $controller);
     }
 

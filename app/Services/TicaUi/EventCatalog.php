@@ -14,6 +14,7 @@ use App\Models\Event\TicketContent;
 use App\Models\Language;
 use App\Models\Organizer;
 use App\Models\OrganizerInfo;
+use App\Models\TicaPromotionCampaign;
 use App\Services\EventPublicVisibility;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
@@ -155,9 +156,8 @@ class EventCatalog
       ? EventAgendaItem::query()->with('person:id,name')->whereIn('event_id', $eventIds)->where('is_visible', true)->orderBy('starts_at')->orderBy('sort_order')->get()->groupBy('event_id')
       : collect();
     $sponsored = Schema::hasTable('tica_promotion_campaigns')
-      ? DB::table('tica_promotion_campaigns')->join('tica_promotion_plans', 'tica_promotion_plans.id', '=', 'tica_promotion_campaigns.plan_id')
-        ->whereIn('tica_promotion_campaigns.event_id', $eventIds)->where('tica_promotion_campaigns.status', 'active')
-        ->where('tica_promotion_plans.placement', 'sponsored_event')->pluck('tica_promotion_campaigns.id', 'tica_promotion_campaigns.event_id')
+      ? TicaPromotionCampaign::query()->whereIn('event_id', $eventIds)->where('status', 'active')
+        ->forPlacement('sponsored_event')->pluck('id', 'event_id')
       : collect();
 
     $checkoutForms = app(\App\Services\CheckoutRegistrationService::class)->payloads($eventIds);

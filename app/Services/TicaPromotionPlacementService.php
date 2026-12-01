@@ -12,7 +12,7 @@ class TicaPromotionPlacementService
         return TicaPromotionCampaign::query()->with(['event.information', 'plan'])
             ->where('status', 'active')->where('payment_status', 'paid')->whereNotNull('approved_at')
             ->where('starts_at', '<=', now())->where('ends_at', '>', now())
-            ->where(fn ($query) => $query->where('placement', $placement)->orWhereHas('plan', fn ($plan) => $plan->where('placement', $placement)))
+            ->forPlacement($placement)
             ->whereHas('event', fn ($query) => $query->where('status', 1))
             ->orderByDesc('priority')->orderBy('id')->get();
     }

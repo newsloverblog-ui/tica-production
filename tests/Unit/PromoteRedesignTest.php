@@ -11,11 +11,11 @@ class PromoteRedesignTest extends TestCase
         $view = file_get_contents(resource_path('views/tica-ui/pages/dashboard.blade.php'));
         $client = file_get_contents(public_path('assets/tica-ui/js/tica.js'));
 
-        foreach (['data-prnew="choose"', 'data-prnew="code"', 'data-prnew="link"', 'data-prnew="featured"', 'id="pr-feat-dlg"', 'id="pr-choose-dlg"', 'data-prfilter="feat"'] as $hook) {
+        foreach (['data-prnew="choose"', 'data-prnew="code"', 'data-prnew="link"', 'data-prnew="featured"', 'id="pr-feat-dlg"', 'id="pr-choose-dlg"', 'data-prfilter="feat"', 'id="pv-package-cards"'] as $hook) {
             $this->assertStringContainsString($hook, $view);
         }
         $this->assertStringContainsString('pr-drawer" id="pr-code-dlg"', $view);
-        $this->assertStringContainsString('function prOpenFeatured()', $client);
+        $this->assertStringContainsString('prOpenFeatured(selectedPlan.dataset.selectPromotionPlan)', $client);
         // Featured placements go straight to Paystack after the campaign is reserved.
         $this->assertStringContainsString("'/tica-api/organizer/promotions/'+id+'/checkout'", $client);
         $this->assertStringContainsString("'id' => (int) \$campaign->id", file_get_contents(app_path('Http/Controllers/FrontEnd/TicaWorkspaceController.php')));

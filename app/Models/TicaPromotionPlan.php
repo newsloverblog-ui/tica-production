@@ -6,6 +6,17 @@ use Illuminate\Database\Eloquent\Model;
 
 class TicaPromotionPlan extends Model
 {
+    public const PLACEMENT_TYPES = [
+        'featured_event' => 'featured_event',
+        'sponsored_event' => 'sponsored_event',
+        'pop_event' => 'event_popup',
+    ];
+
+    public static function placementSurface(string $placement, ?string $type): string
+    {
+        return self::PLACEMENT_TYPES[$type] ?? $placement;
+    }
+
     protected $fillable = [
         'name', 'slug', 'placement', 'type', 'description', 'price', 'currency', 'duration_days', 'is_active',
         'status', 'settings', 'benefits', 'placements', 'eligibility', 'approval_required', 'priority',

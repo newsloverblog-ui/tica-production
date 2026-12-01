@@ -27,7 +27,7 @@ class TicaPromotionService
 
             $campaign = TicaPromotionCampaign::create([
                 'reference' => $this->reference(), 'organizer_id' => $organizerId, 'event_id' => $event->id,
-                'plan_id' => $plan->id, 'placement' => $plan->placement,
+                'plan_id' => $plan->id, 'placement' => TicaPromotionPlan::placementSurface($plan->placement, $plan->type),
                 'status' => (float) $plan->price > 0 ? 'pending_payment' : ($plan->approval_required ? 'pending_review' : ($startsAt->isFuture() ? 'scheduled' : 'approved')),
                 'payment_status' => (float) $plan->price > 0 ? 'pending' : 'paid',
                 'headline' => $creative['headline'] ?? null, 'body' => $creative['body'] ?? null,
@@ -120,9 +120,9 @@ class TicaPromotionService
             ]);
             $beforeState = $campaign->only(['status', 'payment_status', 'refunded_at']);
             $campaign->forceFill(['status' => 'refunded', 'payment_status' => 'refunded', 'refunded_at' => now(), 'cancelled_at' => now()])->save();
-            if (in_array($campaign->placement, ['featured_event', 'sponsored_event'], true)) {
+            if (in_array($campaign->effectivePlacement(), TicaPromotionCampaign::FEATURED_PLACEMENTS, true)) {
                 $hasOther = TicaPromotionCampaign::query()->where('event_id', $campaign->event_id)->where('id', '!=', $campaign->id)
-                    ->where('status', 'active')->whereIn('placement', ['featured_event', 'sponsored_event'])->exists();
+                    ->where('status', 'active')->forPlacement(TicaPromotionCampaign::FEATURED_PLACEMENTS)->exists();
                 if (!$hasOther) $campaign->event()->update(['is_featured' => 'no']);
             }
             AuditLogger::record('promotion.refunded_to_organizer_balance', $campaign, $beforeState, $campaign->only(array_keys($beforeState)), ['refund_transaction_id' => $transaction->id, 'amount' => $amount]);

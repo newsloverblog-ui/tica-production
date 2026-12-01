@@ -2368,7 +2368,14 @@ function drawPromote(){
   var tickets=sum(codes,'tickets')+sum(links,'sales')+(+ps.tickets||0),uses=sum(codes,'used'),revenue=sum(codes,'revenue')+sum(links,'revenue')+sum(promos,'revenue');
   $('od-promo-kpis').innerHTML=[['code','Ticket sales','pv-s1','From codes, links and placements'],['link','Code uses','pv-s2',codes.filter(function(c){return c.active}).length+' active '+(codes.filter(function(c){return c.active}).length===1?'code':'codes')],['feat','Revenue from promotions','pv-s3','Ticket sales they brought in']].map(function(x){return '<article class="pv-stat"><i class="pv-ico pv-tone-'+x[0]+'">'+PV_ICO[x[0]]+'</i><div><span>'+x[1]+'</span><b id="'+x[2]+'">0</b><small>'+esc(x[3])+'</small></div></article>'}).join('');
   prCount($('pv-s1'),tickets,function(v){return nf(Math.round(v))});prCount($('pv-s2'),uses,function(v){return nf(Math.round(v))});prCount($('pv-s3'),revenue,function(v){return N(Math.round(v))});
-  var plans=D.promotionPlans||[];if(plans.length){var low=plans.reduce(function(a,p){return p.price<a.price?p:a},plans[0]);$('pv-feat-from').textContent='Get your event featured across TICA, from '+prMoney(low.price,low.currency)}
+  var plans=prPlans();
+  $('pv-feat-from').textContent=plans.length?'Get your event featured across TICA, from '+prMoney(plans[0].price,plans[0].currency):'Get your event featured across TICA';
+  $('pv-package-cards').innerHTML=plans.length?plans.map(function(plan){
+    return '<article class="pv-package-card"><div class="pv-package-heading"><h3>'+esc(plan.name)+'</h3><strong>'+esc(prMoney(plan.price,plan.currency))+'</strong></div>'+
+      '<p>'+esc(plan.days+(plan.days===1?' day':' days'))+(plan.description?' · '+esc(plan.description):'')+'</p>'+
+      (plan.benefits&&plan.benefits.length?'<ul>'+plan.benefits.map(function(benefit){return '<li>'+esc(benefit)+'</li>'}).join('')+'</ul>':'')+
+      '<button class="t-btn t-btn--secondary" type="button" data-select-promotion-plan="'+plan.id+'" aria-label="Choose plan: '+esc(plan.name)+'">Choose plan</button></article>';
+  }).join(''):'<div class="pv-empty"><b>No promotion plans available right now</b></div>';
   drawCampaigns();
   $('od-pixels').innerHTML=(D.trackingPixels||[]).length?(D.trackingPixels||[]).map(function(p){return '<li class="pr-row pr-row--plain"><span class="pr-row__text"><b>'+esc(p.label)+'</b><small>'+esc(p.provider.toUpperCase())+' · '+esc(p.identifier)+'</small></span><span class="pr-pill pr-pill--grey">'+esc(p.status.replace(/_/g,' '))+'</span></li>'}).join(''):'';
 }
@@ -2406,16 +2413,18 @@ function prFeatStep(n){PR.fstep=n;var labels=['','Where','Which event and when',
     $('pr-feat-sum').innerHTML='<div><dt>Placement</dt><dd>'+esc(p.name)+'</dd></div><div><dt>Dates</dt><dd>'+esc(prRun())+' · '+p.days+' days</dd></div><div class="pv-sum__total"><dt>Total</dt><dd>'+esc(prMoney(p.price,p.currency))+'</dd></div>';
     $('pr-feat-note').textContent=p.approvalRequired?'We check every placement before it goes live. If we can’t approve it, your payment is refunded.':'It starts on the date you chose once payment is confirmed.';
     $('pr-f-pay').textContent=p.price>0?'Pay '+prMoney(p.price,p.currency):'Send for review'}}
-function prOpenFeatured(){var plans=prPlans(),f=$('od-promo-f');f.reset();PR.created=null;
+function prOpenFeatured(planId){var plans=prPlans(),f=$('od-promo-f');f.reset();PR.created=null;
   $('od-package-grid').innerHTML=plans.map(function(p,i){return '<button type="button" class="pv-plan" role="radio" aria-checked="false" data-plan="'+p.id+'"><span class="pv-radio" aria-hidden="true"></span><span class="pv-plan__txt"><b>'+esc(p.name)+'</b><small>'+esc(p.description||'Shown across TICA.')+'</small>'+(p.availableSlots===0?'<small class="pv-full">Fully booked right now</small>':'')+'</span><span class="pv-plan__price"><b>'+esc(prMoney(p.price,p.currency))+'</b><small>'+p.days+' days</small></span></button>'}).join('');
   $('od-promo-empty').hidden=plans.length>0;$('od-package-grid').hidden=!plans.length;
-  var ups=D.events.filter(function(r){return r.state==='up'});
+  var ups=D.events.filter(function(r){return r.state==='up'&&r.status!=='Cancelling'});
   $('od-promo-event').innerHTML=ups.map(function(r){return '<option value="'+r.id+'">'+esc(r.name)+'</option>'}).join('')||'<option value="">No published upcoming event</option>';
   if(ups.some(function(r){return r.id===prEvent()}))$('od-promo-event').value=String(prEvent());
   $('od-promo-start').value=new Date().toISOString().slice(0,10);$('od-promo-start').min=$('od-promo-start').value;
-  PR.plan=plans.length?(plans.filter(function(p){return p.availableSlots!==0})[0]||plans[0]).id:null;prPickPlan(PR.plan);
-  prFeatStep(1);$('pr-f-next').disabled=!plans.length;$('pr-feat-dlg').showModal()}
-function prPickPlan(id){PR.plan=id;[].forEach.call(document.querySelectorAll('[data-plan]'),function(b){b.setAttribute('aria-checked',String(b.dataset.plan===String(id)))})}
+  var selected=plans.find(function(plan){return String(plan.id)===String(planId)});
+  var initial=selected||plans.find(function(plan){return plan.availableSlots!==0})||plans[0];
+  prPickPlan(initial?initial.id:null);
+  prFeatStep(selected?2:1);$('pr-f-next').disabled=!plans.length;$('pr-feat-dlg').showModal()}
+function prPickPlan(id){PR.plan=id;[].forEach.call($('od-package-grid').querySelectorAll('[data-plan]'),function(b){b.setAttribute('aria-checked',String(b.dataset.plan===String(id)))})}
 document.addEventListener('change',function(e){if(e.target.id==='od-promo-start'&&PR.fstep===2)$('od-package-summary').textContent=prPlan()?'Runs for '+prPlan().days+' days: '+prRun()+'.':''});
 $('pr-f-next').addEventListener('click',function(){var m=$('od-promo-m');
   if(PR.fstep===1){if(!prPlan()){m.textContent='Choose a placement.';return}prFeatStep(2);return}
@@ -2458,6 +2467,7 @@ $('od-promo-f').addEventListener('submit',function(e){e.preventDefault();if(PR.f
   }).catch(fail)});
 $('od-promo-pay-f').addEventListener('submit',function(e){e.preventDefault();var b=e.target.querySelector('[type=submit]'),m=$('od-promo-pay-m'),password=$('od-promo-password').value;if(!password){m.textContent='Enter your current password.';return}b.disabled=true;m.textContent='';api('/tica-api/organizer/promotions/'+PR.payCampaign+'/pay',{current_password:password}).then(function(r){$('pr-pay-dlg').close();reload(r.message)},function(er){b.disabled=false;m.textContent=errText(er)})});
 document.addEventListener('click',function(e){var t=e.target;
+  var selectedPlan=t.closest('[data-select-promotion-plan]');if(selectedPlan){prOpenFeatured(selectedPlan.dataset.selectPromotionPlan);return}
   var nw=t.closest('[data-prnew]');if(nw){var k=nw.dataset.prnew,open=document.querySelector('dialog.pr-drawer[open]');if(open)open.close();if(k==='code')prOpenCode();else if(k==='link')prOpenLink();else if(k==='featured')prOpenFeatured();else $('pr-choose-dlg').showModal();return}
   var pl=t.closest('[data-plan]');if(pl){prPickPlan(pl.dataset.plan);return}
   var ch=t.closest('[data-chan]');if(ch){$('od-link-channel').value=ch.dataset.chan;if(!$('od-ln').value.trim())$('od-ln').value=ch.dataset.chan;prChips();return}

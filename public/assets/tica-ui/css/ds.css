@@ -1514,6 +1514,15 @@ dialog.pr-drawer .pr-form__actions{position:sticky;bottom:0;margin:auto -24px 0;
 .pv-full{color:#8A4B00!important;font-weight:600}
 .pv-plan__price{text-align:right;display:flex;flex-direction:column;gap:2px}
 .pv-plan__price small{color:#526079;font-size:13px}
+.pv-package-catalog { margin: 24px 0; }
+.pv-package-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; }
+.pv-package-card { display: flex; flex-direction: column; gap: 12px; padding: 18px; border: 1px solid #e3e8f0; border-radius: 14px; background: #fff; }
+.pv-package-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.pv-package-heading h3 { margin: 0; font-size: 16px; color: #0b2447; }
+.pv-package-heading strong { color: #0b2447; white-space: nowrap; }
+.pv-package-card p, .pv-package-card ul { margin: 0; color: #526079; font-size: 14px; overflow-wrap: anywhere; }
+.pv-package-card ul { padding-inline-start: 20px; }
+.pv-package-card .t-btn { align-self: start; margin-top: auto; }
 .pv-runs{margin:0;padding:12px 14px;border-radius:12px;background:#F5F7FB;font-size:14px;color:#0B2447}
 .pv-runs:empty{display:none}
 .pv-extra summary{cursor:pointer;font-weight:600;color:#2E4FD8;min-height:32px;display:flex;align-items:center}

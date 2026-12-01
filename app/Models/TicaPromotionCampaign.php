@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
 
 class TicaPromotionCampaign extends Model
 {
+    public const FEATURED_PLACEMENTS = ['featured_event', 'sponsored_event'];
+
     protected $fillable = [
         'reference', 'organizer_id', 'event_id', 'plan_id', 'payment_transaction_id', 'approved_by', 'status',
         'payment_status', 'payment_reference', 'placement', 'headline', 'body', 'destination_url', 'creative_path',
@@ -27,6 +30,32 @@ class TicaPromotionCampaign extends Model
     public function plan() { return $this->belongsTo(TicaPromotionPlan::class, 'plan_id'); }
     public function paymentTransaction() { return $this->belongsTo(Transaction::class, 'payment_transaction_id'); }
     public function analyticsEvents() { return $this->hasMany(TicaPromotionEvent::class, 'campaign_id'); }
+
+    public function effectivePlacement(): ?string
+    {
+        if (in_array($this->placement, TicaPromotionPlan::PLACEMENT_TYPES, true) || !$this->plan) {
+            return $this->placement;
+        }
+        return TicaPromotionPlan::placementSurface($this->plan->placement, $this->plan->type);
+    }
+
+    public function scopeForPlacement(Builder $query, string|array $placements): Builder
+    {
+        $placements = (array) $placements;
+        $supported = TicaPromotionPlan::PLACEMENT_TYPES;
+        $types = array_keys(array_intersect($supported, $placements));
+
+        return $query->where(function (Builder $query) use ($placements, $types, $supported): void {
+            $query->whereIn('placement', $placements)
+                ->orWhere(function (Builder $legacy) use ($placements, $types, $supported): void {
+                    $legacy->where(fn (Builder $query) => $query->whereNull('placement')->orWhereNotIn('placement', array_values($supported)));
+                    $legacy->whereHas('plan', function (Builder $plan) use ($placements, $types, $supported): void {
+                        $plan->whereIn('type', $types)->orWhere(fn (Builder $plan) => $plan->whereIn('placement', $placements)
+                            ->where(fn (Builder $type) => $type->whereNull('type')->orWhereNotIn('type', array_keys($supported))));
+                    });
+                });
+        });
+    }
 
     public function getClickThroughRateAttribute(): float
     {

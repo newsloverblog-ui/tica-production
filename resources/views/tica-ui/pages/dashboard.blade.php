@@ -165,6 +165,11 @@
           </div>
         </section>
 
+        <section class="pv-section pv-package-catalog" aria-labelledby="pv-packages-h">
+          <div class="pv-section__head"><h2 id="pv-packages-h">Promotion plans</h2></div>
+          <div id="pv-package-cards" class="pv-package-cards"></div>
+        </section>
+
         <div class="pv-overview">
           <section class="pv-section pv-section--campaigns" aria-labelledby="pv-camps-h">
             <div class="pv-section__head"><h2 id="pv-camps-h">Your campaigns</h2>

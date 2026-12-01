@@ -12,11 +12,11 @@ use App\Services\AuditLogger;
 use App\Services\TicaPromotionService;
 use App\Services\TicaPromotionNotificationService;
 use App\Services\TicaPromotionPaystackService;
+use App\Services\TicaPromotionReport;
 use App\Support\TicaCurrency;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -44,16 +44,44 @@ class TicaPromotionController extends Controller
         'event_popup' => 'Pop Events',
     ];
 
-    public function index(Request $request)
+    public function index(Request $request, TicaPromotionReport $report)
     {
         $filters = $request->validate([
             'status' => ['nullable', Rule::in(self::CAMPAIGN_STATUSES)],
             'placement' => ['nullable', 'string', 'max:40'],
             'q' => ['nullable', 'string', 'max:100'],
-            'section' => ['nullable', Rule::in(['queue', 'placements', 'campaigns', 'plans', 'analytics', 'tracking', 'tools'])],
+            'section' => ['nullable', Rule::in(['queue', 'placements', 'campaigns', 'plans', 'editor', 'analytics', 'tracking', 'tools'])],
             'campaign' => ['nullable', 'integer'],
             'week' => ['nullable', 'integer', 'between:-8,26'],
         ]);
+
+        $section = $filters['section'] ?? 'plans';
+        if ($section === 'plans') {
+            $plans = TicaPromotionPlan::query()
+                ->withCount(['campaigns as purchases_count' => fn ($query) => $query
+                    ->where('payment_status', 'paid')->where('price', '>', 0)->whereNotNull('paid_at')])
+                ->orderByRaw('archived_at is not null')->orderBy('price')->get();
+            return view('backend.tica.promotions', compact('filters', 'plans'));
+        }
+        if ($section === 'editor') {
+            $input = $request->validate(['plan' => ['nullable', 'integer', 'min:1']]);
+            $plan = isset($input['plan']) ? TicaPromotionPlan::findOrFail($input['plan']) : null;
+            return view('backend.tica.promotions', compact('filters', 'plan'));
+        }
+        if ($section === 'analytics') {
+            $reportFilters = $request->validate([
+                'plan' => ['nullable', 'integer', Rule::exists('tica_promotion_plans', 'id')],
+                'from' => ['nullable', 'date_format:Y-m-d'],
+                'to' => ['nullable', 'date_format:Y-m-d'],
+                'export' => ['nullable', Rule::in(['csv'])],
+            ]);
+            if (($reportFilters['export'] ?? null) === 'csv') {
+                return $report->export($reportFilters);
+            }
+            $analytics = $report->summarize($reportFilters);
+            $plans = TicaPromotionPlan::query()->orderBy('name')->get(['id', 'name']);
+            return view('backend.tica.promotions', compact('filters', 'analytics', 'plans'));
+        }
 
         $campaigns = TicaPromotionCampaign::query()
             ->with(['organizer:id,username,email', 'event.information', 'plan:id,name,placement', 'paymentTransaction'])
@@ -71,35 +99,6 @@ class TicaPromotionController extends Controller
             ->latest('id')
             ->paginate(25)
             ->withQueryString();
-
-        $stats = [
-            'review' => TicaPromotionCampaign::query()->where('status', 'pending_review')->count(),
-            'live' => TicaPromotionCampaign::query()->where('status', 'active')->count(),
-            'scheduled' => TicaPromotionCampaign::query()->whereIn('status', ['approved', 'scheduled'])->count(),
-            'cancellations' => TicaPromotionCampaign::query()->where('status', 'cancellation_requested')->count(),
-            'revenue' => (float) TicaPromotionCampaign::query()->where('payment_status', 'paid')->sum('price'),
-            'completed' => TicaPromotionCampaign::query()->where('status', 'completed')->count(),
-            'rejected' => TicaPromotionCampaign::query()->where('status', 'rejected')->count(),
-            'purchases' => TicaPromotionCampaign::query()->where('payment_status', 'paid')->count(),
-            'impressions' => (int) TicaPromotionCampaign::query()->sum('impressions'),
-            'clicks' => (int) TicaPromotionCampaign::query()->sum('clicks'),
-            'tickets' => (int) TicaPromotionCampaign::query()->sum('attributed_tickets'),
-            'ticketRevenue' => (float) TicaPromotionCampaign::query()->sum('attributed_revenue'),
-        ];
-        $plans = TicaPromotionPlan::query()->orderByRaw('archived_at is not null')->orderBy('price')->get();
-        $inventory = $plans->mapWithKeys(function (TicaPromotionPlan $plan): array {
-            $reserved = TicaPromotionCampaign::query()->where('plan_id', $plan->id)
-                ->whereIn('status', ['pending_review', 'approved', 'scheduled', 'active', 'paused', 'cancellation_requested'])
-                ->where('ends_at', '>', now())->count();
-            $limit = (int) ($plan->max_concurrent ?: $plan->capacity ?: 0);
-            return [$plan->id => [
-                'reserved' => $reserved, 'limit' => $limit,
-                'available' => $limit > 0 ? max(0, $limit - $reserved) : null,
-                'next' => TicaPromotionCampaign::query()->where('plan_id', $plan->id)
-                    ->whereIn('status', ['approved', 'scheduled', 'active'])->where('ends_at', '>', now())
-                    ->orderBy('starts_at')->limit(4)->get(['reference', 'starts_at', 'ends_at', 'status']),
-            ]];
-        });
 
         // Review queue: requests that need a decision, oldest first.
         $queue = TicaPromotionCampaign::query()
@@ -133,22 +132,13 @@ class TicaPromotionController extends Controller
             'calendarStart' => $calendarStart,
             'calendarBookings' => $calendarBookings,
             'week' => $week,
-            'plans' => $plans,
-            'inventory' => $inventory,
             'campaigns' => $campaigns,
             'pixels' => TicaTrackingPixel::query()->with('organizer:id,username,email')->latest('id')->limit(100)->get(),
             'trackingLinks' => TicaTrackingLink::query()->with(['organizer:id,username', 'event.information'])->latest('id')->limit(12)->get(),
             'coupons' => Coupon::query()->with('organizer:id,username')->whereNotNull('organizer_id')->latest('id')->limit(12)->get(),
-            'stats' => $stats,
             'filters' => $filters,
             'statusOptions' => self::CAMPAIGN_STATUSES,
             'placementLabels' => TicaPromotionPlan::query()->pluck('name', 'placement')->all() + self::PLACEMENTS,
-            'revenueByPackage' => TicaPromotionCampaign::query()->join('tica_promotion_plans', 'tica_promotion_plans.id', '=', 'tica_promotion_campaigns.plan_id')
-                ->where('tica_promotion_campaigns.payment_status', 'paid')
-                ->groupBy('tica_promotion_plans.id', 'tica_promotion_plans.name')
-                ->select('tica_promotion_plans.id', 'tica_promotion_plans.name')
-                ->selectRaw('COUNT(*) as sales, SUM(tica_promotion_campaigns.price) as revenue, SUM(tica_promotion_campaigns.impressions) as impressions, SUM(tica_promotion_campaigns.clicks) as clicks, SUM(tica_promotion_campaigns.attributed_tickets) as tickets')
-                ->orderByDesc('revenue')->get(),
         ]);
     }
 
@@ -158,19 +148,19 @@ class TicaPromotionController extends Controller
         $validated = $this->validatePlan($request, null);
         $record = TicaPromotionPlan::create($this->planPayload($request, $validated));
         AuditLogger::record('promotion.plan_created', $record, [], $record->toArray(), ['admin_id' => Auth::guard('admin')->id()]);
-        return back()->with('success', __('Promotion package created.'));
+        return redirect()->route('admin.advertise.tica_promotions')->with('success', __('Promotion package created.'));
     }
 
     public function updatePlan(Request $request, int $plan)
     {
         $this->requirePassword($request);
         $record = TicaPromotionPlan::query()->whereKey($plan)->firstOrFail();
-        $validated = $this->validatePlan($request, $record->id);
+        $validated = $this->validatePlan($request, $record);
         $before = $record->toArray();
         $record->fill($this->planPayload($request, $validated, $record))->save();
         AuditLogger::record('promotion.plan_updated', $record, $before, $record->fresh()->toArray(), ['admin_id' => Auth::guard('admin')->id()]);
 
-        return back()->with('success', __('Promotion price updated.'));
+        return redirect()->route('admin.advertise.tica_promotions')->with('success', __('Promotion package updated.'));
     }
 
     public function duplicatePlan(Request $request, int $plan)
@@ -186,7 +176,8 @@ class TicaPromotionController extends Controller
         $copy->duplicated_from_id = $source->id;
         $copy->save();
         AuditLogger::record('promotion.plan_duplicated', $copy, [], $copy->toArray(), ['source_plan_id' => $source->id, 'admin_id' => Auth::guard('admin')->id()]);
-        return back()->with('success', __('Package duplicated as a draft.'));
+        return redirect()->route('admin.advertise.tica_promotions', ['section' => 'editor', 'plan' => $copy->id])
+            ->with('success', __('Package duplicated as a draft.'));
     }
 
     public function archivePlan(Request $request, int $plan)
@@ -196,7 +187,8 @@ class TicaPromotionController extends Controller
         $before = $record->only(['status', 'is_active', 'archived_at']);
         $record->forceFill(['status' => 'archived', 'is_active' => false, 'archived_at' => now()])->save();
         AuditLogger::record('promotion.plan_archived', $record, $before, $record->only(array_keys($before)), ['admin_id' => Auth::guard('admin')->id()]);
-        return back()->with('success', __('Promotion package archived. Existing campaign history was preserved.'));
+        return redirect()->route('admin.advertise.tica_promotions')
+            ->with('success', __('Promotion package archived. Existing campaign history was preserved.'));
     }
 
     public function reviewCampaign(Request $request, int $campaign, TicaPromotionService $promotions, TicaPromotionPaystackService $gatewayPayments)
@@ -225,6 +217,7 @@ class TicaPromotionController extends Controller
         }
 
         $before = $record->only(['status', 'approved_by', 'approved_at', 'admin_notes', 'starts_at', 'ends_at']);
+        $previousPlacement = $record->effectivePlacement();
         $effectiveStartsAt = isset($validated['starts_at']) ? \Carbon\Carbon::parse($validated['starts_at']) : $record->starts_at;
         $effectiveEndsAt = isset($validated['ends_at']) ? \Carbon\Carbon::parse($validated['ends_at']) : $record->ends_at;
         if (in_array($validated['decision'], ['approve', 'resume'], true) && (!$effectiveStartsAt || !$effectiveEndsAt || $effectiveEndsAt->lessThanOrEqualTo(now()))) {
@@ -256,12 +249,12 @@ class TicaPromotionController extends Controller
 
         if (in_array($before['status'], ['active', 'cancellation_requested'], true)
             && in_array($validated['decision'], ['reject', 'pause', 'cancel'], true)
-            && in_array(optional($record->plan)->placement, ['featured_event', 'sponsored_event'], true)) {
+            && in_array($previousPlacement, TicaPromotionCampaign::FEATURED_PLACEMENTS, true)) {
             $hasOtherLivePlacement = TicaPromotionCampaign::query()
                 ->where('event_id', $record->event_id)
                 ->where('id', '!=', $record->id)
                 ->where('status', 'active')
-                ->whereHas('plan', fn ($query) => $query->whereIn('placement', ['featured_event', 'sponsored_event']))
+                ->forPlacement(TicaPromotionCampaign::FEATURED_PLACEMENTS)
                 ->exists();
             if (!$hasOtherLivePlacement) {
                 $record->event()->update(['is_featured' => 'no']);
@@ -342,12 +335,17 @@ class TicaPromotionController extends Controller
         }
     }
 
-    private function validatePlan(Request $request, ?int $ignoreId): array
+    private function validatePlan(Request $request, ?TicaPromotionPlan $record): array
     {
+        $types = array_keys(TicaPromotionPlan::PLACEMENT_TYPES);
+        if ($record?->type && !in_array($record->type, $types, true)) {
+            $types[] = $record->type;
+        }
+
         return $request->validate([
             'name' => ['required', 'string', 'max:100'],
-            'placement' => ['required', 'string', 'max:40', Rule::unique('tica_promotion_plans', 'placement')->ignore($ignoreId)],
-            'type' => ['required', 'string', 'max:40'],
+            'placement' => ['nullable', 'string', 'max:40', Rule::unique('tica_promotion_plans', 'placement')->ignore($record?->id)],
+            'type' => ['required', Rule::in($types)],
             'description' => ['nullable', 'string', 'max:500'],
             'price' => ['required', 'numeric', 'min:0', 'max:100000000'],
             'duration_days' => ['required', 'integer', 'between:1,365'],
@@ -367,15 +365,17 @@ class TicaPromotionController extends Controller
     private function planPayload(Request $request, array $validated, ?TicaPromotionPlan $record = null): array
     {
         $status = $validated['status'];
+        $placement = $validated['placement'] ?? $record?->placement
+            ?? Str::limit(Str::slug($validated['name']) ?: 'promotion', 30, '') . '-' . Str::lower(Str::random(8));
         return [
             'name' => $validated['name'],
             'slug' => $record?->slug ?: Str::slug($validated['name']) . '-' . Str::lower(Str::random(5)),
-            'placement' => $validated['placement'], 'type' => $validated['type'],
-            'description' => $validated['description'] ?? null, 'price' => $validated['price'], 'currency' => TicaCurrency::base(),
+            'placement' => $placement, 'type' => $validated['type'],
+            'description' => $validated['description'] ?? null, 'price' => $validated['price'], 'currency' => $record?->currency ?? TicaCurrency::base(),
             'duration_days' => $validated['duration_days'], 'status' => $status,
             'is_active' => $status === 'published' && $request->boolean('is_active'),
             'benefits' => collect(preg_split('/\R/', (string) ($validated['benefits'] ?? '')))->map(fn ($line) => trim($line))->filter()->values()->all(),
-            'placements' => [$validated['placement']], 'eligibility' => ['published_event' => true],
+            'placements' => [TicaPromotionPlan::placementSurface($placement, $validated['type'])], 'eligibility' => ['published_event' => true],
             'approval_required' => $request->boolean('approval_required'), 'priority' => $validated['priority'],
             'capacity' => $validated['capacity'] ?? null, 'max_concurrent' => $validated['max_concurrent'] ?? null,
             'available_from' => $validated['available_from'] ?? null, 'available_until' => $validated['available_until'] ?? null,
