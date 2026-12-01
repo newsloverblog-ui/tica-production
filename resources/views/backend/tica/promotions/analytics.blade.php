@@ -6,8 +6,11 @@
   $export = ['section' => 'analytics', 'plan' => $analytics['plan'], 'from' => $analytics['from'], 'to' => $analytics['to'], 'export' => 'csv'];
 @endphp
 <header class="po-header">
-  <div><h1>{{ __('Plan analytics') }}</h1><p>{{ __('See who is using each package and how event promotions perform.') }}</p></div>
-  <a class="po-button" href="{{ route('admin.advertise.tica_promotions', $export) }}">{{ __('Export report') }}</a>
+  <div>
+    <a class="po-back" href="{{ route('admin.advertise.tica_promotions') }}"><i class="fas fa-arrow-left" aria-hidden="true"></i>{{ __('Plans & pricing') }}</a>
+    <h1>{{ __('Plan analytics') }}</h1><p>{{ __('See who is using each package and how event promotions perform.') }}</p>
+  </div>
+  <a class="po-button" href="{{ route('admin.advertise.tica_promotions', $export) }}"><i class="fas fa-file-export" aria-hidden="true"></i>{{ __('Export report') }}</a>
 </header>
 
 <form method="get" action="{{ route('admin.advertise.tica_promotions') }}" class="po-box po-filters">

@@ -62,7 +62,7 @@
     @elseif ($activeSection === 'analytics')
       <div data-promotion-panel="analytics">@include('backend.tica.promotions.analytics')</div>
     @else
-    <header class="pm-head"><div><h1>{{ __('Campaign operations') }}</h1><p>{{ __('Review placement requests and manage campaigns.') }}</p></div></header>
+    <header class="po-header"><div><h1>{{ __('Campaign operations') }}</h1><p>{{ __('Review placement requests and manage campaigns.') }}</p></div></header>
     <nav class="pm-tabs po-operations-nav" aria-label="{{ __('Campaign operations') }}">
       @foreach (['queue' => __('Review queue'), 'placements' => __('Placements'), 'campaigns' => __('All campaigns'), 'tracking' => __('Tracking'), 'tools' => __('Codes and links')] as $tab => $label)
         <a href="{{ route($baseRoute, ['section' => $tab]) }}" id="promotion-tab-{{ $tab }}" @if ($activeSection === $tab) class="is-active" aria-current="page" @endif>{{ $label }}</a>

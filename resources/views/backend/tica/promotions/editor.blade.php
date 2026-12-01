@@ -9,11 +9,12 @@
   $advancedFields = ['benefits', 'priority', 'capacity', 'max_concurrent', 'available_from', 'available_until', 'rotation_interval_seconds', 'display_seconds'];
 @endphp
 <header class="po-header">
-  <div><h1>{{ $title }}</h1><p>{{ __('Set the price, placement and duration. Organizers choose an event when buying.') }}</p></div>
+  <div>
+    <a class="po-back" href="{{ route('admin.advertise.tica_promotions') }}"><i class="fas fa-arrow-left" aria-hidden="true"></i>{{ __('Plans & pricing') }}</a>
+    <h1>{{ $title }}</h1>
+    <p>{{ __('Set the price, placement and duration. Organizers choose an event when buying.') }}</p>
+  </div>
 </header>
-<nav class="po-breadcrumb" aria-label="{{ __('Breadcrumb') }}">
-  <a href="{{ route('admin.advertise.tica_promotions') }}">{{ __('Plans & pricing') }}</a><span aria-hidden="true">/</span><span aria-current="page">{{ $plan ? $plan->name : __('New package') }}</span>
-</nav>
 <form method="post" action="{{ $plan ? route('admin.advertise.tica_promotions.plan', $plan) : route('admin.advertise.tica_promotions.plan.store') }}" class="po-editor" data-package-editor data-currency="{{ $currency }}">
   @csrf
   <input type="hidden" name="is_active" value="1">

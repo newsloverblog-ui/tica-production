@@ -6,30 +6,42 @@
 
 @section('content')
   <div class="tica-directory-page tica-directory-page--organizers">
-    <header class="directory-page-header">
-      <div>
-        <h1>{{ __('Organizers') }}</h1>
-        <p>{{ __('Manage organizer access, verification and event ownership.') }}</p>
-      </div>
-      <div class="directory-header-actions">
-        <a class="directory-btn directory-btn--primary" href="{{ route('admin.organizer_management.add_organizer') }}"><i class="fas fa-plus" aria-hidden="true"></i>{{ __('Add organizer') }}</a>
-      </div>
-    </header>
-
-    <nav class="directory-shortcuts" aria-label="{{ __('Organizer tools') }}">
-      <a href="{{ route('admin.organizer_management.settings') }}"><i class="fas fa-sliders-h" aria-hidden="true"></i>{{ __('Settings') }}</a>
-      <a href="{{ route('admin.organizer_kyc.index') }}"><i class="fas fa-user-check" aria-hidden="true"></i>{{ __('KYC reviews') }}@if($summary['kyc_pending'])<span>{{ number_format($summary['kyc_pending']) }}</span>@endif</a>
-      <a href="{{ route('admin.organizer_upgrades.index') }}"><i class="fas fa-user-plus" aria-hidden="true"></i>{{ __('Upgrade requests') }}</a>
-      <a href="{{ route('admin.duplicate_accounts.index') }}"><i class="fas fa-clone" aria-hidden="true"></i>{{ __('Duplicate accounts') }}</a>
-      <a href="{{ route('admin.directory_exports.index', ['directory' => 'organizers']) }}"><i class="fas fa-clock" aria-hidden="true"></i>{{ __('Export history') }}</a>
-    </nav>
-
-    <div class="directory-stats" aria-label="{{ __('Organizer summary') }}">
-      <article><span>{{ __('All organizers') }}</span><strong>{{ number_format($summary['total']) }}</strong></article>
-      <article><span>{{ __('Active') }}</span><strong>{{ number_format($summary['active']) }}</strong></article>
-      <article><span>{{ __('Email verified') }}</span><strong>{{ number_format($summary['verified']) }}</strong></article>
-      <article><span>{{ __('KYC needs review') }}</span><strong>{{ number_format($summary['kyc_pending']) }}</strong></article>
+    <div class="directory-overview">
+      <header class="organizer-overview-header">
+        <div>
+          <h1>{{ __('Organizers') }}</h1>
+          <p>{{ __('Manage organizer access, verification and event ownership.') }}</p>
+        </div>
+        <div class="directory-header-actions">
+          <a class="directory-btn directory-btn--primary" href="{{ route('admin.organizer_management.add_organizer') }}"><i class="fas fa-plus" aria-hidden="true"></i>{{ __('Add organizer') }}</a>
+        </div>
+      </header>
+      <nav class="organizer-tools" aria-label="{{ __('Organizer tools') }}">
+        <a @class(['directory-shortcut--pending' => $summary['kyc_pending'] > 0]) href="{{ route('admin.organizer_kyc.index') }}">
+          <i class="fas fa-user-check" aria-hidden="true"></i>{{ __('KYC reviews') }}
+          @if ($summary['kyc_pending'])<span>{{ number_format($summary['kyc_pending']) }}</span>@endif
+        </a>
+        <a href="{{ route('admin.organizer_upgrades.index') }}"><i class="fas fa-user-plus" aria-hidden="true"></i>{{ __('Upgrade requests') }}</a>
+        <a href="{{ route('admin.duplicate_accounts.index') }}"><i class="fas fa-clone" aria-hidden="true"></i>{{ __('Duplicate accounts') }}</a>
+        <a href="{{ route('admin.organizer_management.settings') }}"><i class="fas fa-sliders-h" aria-hidden="true"></i>{{ __('Settings') }}</a>
+        <a href="{{ route('admin.directory_exports.index', ['directory' => 'organizers']) }}"><i class="fas fa-clock" aria-hidden="true"></i>{{ __('Export history') }}</a>
+      </nav>
     </div>
+
+    <dl class="organizer-summary" aria-label="{{ __('Organizer summary') }}">
+      @foreach ([
+        ['total', __('All organizers'), 'fas fa-users'],
+        ['active', __('Active'), 'fas fa-user-check'],
+        ['verified', __('Email verified'), 'fas fa-envelope'],
+        ['kyc_pending', __('KYC needs review'), 'fas fa-id-card'],
+      ] as [$key, $label, $icon])
+        <div @class(['organizer-summary__metric', 'organizer-summary__metric--pending' => $key === 'kyc_pending' && $summary[$key] > 0])>
+          <i class="{{ $icon }}" aria-hidden="true"></i>
+          <dt>{{ $label }}</dt>
+          <dd>{{ number_format($summary[$key]) }}</dd>
+        </div>
+      @endforeach
+    </dl>
 
     <section class="directory-surface">
       <div class="directory-toolbar">
