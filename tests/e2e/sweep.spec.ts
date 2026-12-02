@@ -63,7 +63,7 @@ for (const [role, paths] of Object.entries(plan) as [Role, string[]][]) {
           await expect(page.locator('.h-org')).toHaveCSS('font-weight', '400');
           await expect(page.getByRole('button', { name: 'Search events', exact: true })).toHaveCSS('font-weight', '600');
           await expect(page.locator('.spot-body h2')).toHaveCSS('font-family', /Montserrat/);
-          await expect(page.locator('.spot-kicker')).toHaveCSS('font-size', '12px');
+          await expect(page.locator('.spot-kicker')).toHaveCSS('font-size', '11px');
           await expect(page.locator('.ft-nav h2').first()).toHaveCSS('font-family', /Montserrat/);
           await expect(page.locator('#h-q')).toHaveCSS('font-family', /Montserrat/);
           await expect(page.locator('#h-q')).toHaveCSS('font-size', '16px');
