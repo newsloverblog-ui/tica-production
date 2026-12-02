@@ -72,6 +72,11 @@ class TicaUiPayload
 
     $bookings = Booking::query()
       ->with(['organizer:id,email', 'event:event_id,title'])
+      ->withCount([
+        'ticketUnits',
+        'ticketUnits as ready_ticket_count' => fn ($query) => $query->where('status', 'issued'),
+      ])
+      ->withExists(['ticketUnits as attended' => fn ($query) => $query->whereNotNull('checked_in_at')])
       ->where('customer_id', $customer->id)
       ->whereIn('paymentStatus', ['completed', 'free'])
       ->latest('id')
@@ -98,16 +103,23 @@ class TicaUiPayload
         if (!$slug) {
           return null;
         }
-        $checkedIn = BookingTicket::query()->where('booking_id', $booking->id)->whereNotNull('checked_in_at')->exists();
         $total = round((float) $booking->price + (float) $booking->tax, 2);
         $refunded = in_array((string) $booking->refund_status, ['refunded', 'partially_refunded', 'completed'], true) || (float) $booking->refunded_amount > 0;
+        $selections = json_decode((string) $booking->variation, true);
+        $ticketTypes = collect(is_array($selections) ? $selections : [])
+          ->filter(fn ($selection) => is_array($selection) && is_string($selection['name'] ?? null) && filled($selection['name']) && (int) ($selection['qty'] ?? 0) > 0)
+          ->map(fn ($selection) => ['label' => $selection['name'], 'quantity' => (int) $selection['qty']])
+          ->values()->all();
 
         return [
           'slug' => $slug,
           'n' => (int) $booking->quantity,
           'ref' => $booking->order_reference,
           'url' => $urls->make((int) $booking->event_id, (int) $booking->id),
-          'attended' => $checkedIn,
+          'attended' => (bool) $booking->attended,
+          'ready' => $booking->ticket_units_count > 0 ? (int) $booking->ready_ticket_count : ($refunded ? 0 : (int) $booking->quantity),
+          'ticketTypes' => $ticketTypes,
+          'details' => route('customer.booking_details', ['id' => $booking->id]),
           'id' => (int) $booking->id,
           'placed' => Carbon::parse($booking->created_at)->format('j M Y'),
           'total' => $total,

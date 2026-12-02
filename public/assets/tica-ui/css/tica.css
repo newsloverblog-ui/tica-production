@@ -5121,6 +5121,135 @@ footer,footer.ft{--indigo-2:#0F4C9E}
 @media (prefers-reduced-motion:reduce){.ev-person-photo img{transition:none}}
 
 /* Customer workspace. */
+/* Customer workspace. */
+.acd-plan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
+  align-items: center;
+  gap: 24px;
+  padding: clamp(20px, 2.5vw, 32px);
+  border-radius: 16px;
+  background: #0d2445;
+  color: #fff;
+}
+.acd-plan .acd-plan-label {
+  margin: 0 0 8px;
+  color: #ffa65c;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.page[data-page=account] .acd-plan h1 {
+  margin: 0;
+  color: #fff;
+  font: 650 clamp(22px, 2.35vw, 32px)/1.2 var(--tica-font-ui) !important;
+}
+.acd-plan-date { margin: 8px 0 0; color: #c4d2e7; font-size: 14px; overflow-wrap: anywhere; }
+.acd-plan-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.acd-plan-metrics > div { display: grid; align-content: start; gap: 6px; min-width: 0; }
+.acd-plan-metrics dt { grid-row: 2; color: #c4d2e7; font-size: 12px; font-weight: 500; }
+.acd-plan-metrics dd {
+  grid-row: 1;
+  margin: 0;
+  color: #fff;
+  font-size: clamp(17px, 2.15vw, 29px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+#ac-next-date { text-transform: uppercase; }
+.acd-ticket-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.acd-ticket-toolbar > p, .acd-gate-tip { margin: 0; color: var(--c-mute); font-size: 13px; }
+.acd-ticket-tabs { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; gap: 8px; overflow: visible; }
+.acd-ticket-tabs button { background: #fff; padding-inline: 16px; }
+.page[data-page=account] .acd-ticket-tabs button[aria-pressed=true] {
+  background: var(--tica-brand-primary, #2f5bd8);
+  color: #fff;
+  box-shadow: none;
+}
+.acd-ticket-list { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.acd-ticket-card {
+  display: grid;
+  grid-template-columns: minmax(112px, .45fr) minmax(0, 1fr) minmax(168px, .46fr);
+  align-items: center;
+  gap: clamp(14px, 1.65vw, 24px);
+  padding: clamp(14px, 1.7vw, 24px);
+  border: 1px solid #dce4ef;
+  border-radius: 16px;
+  background: #fff;
+}
+.acd-ticket-photo { position: relative; aspect-ratio: 1.07; overflow: hidden; border-radius: 10px; background: var(--t-blue-50); }
+.acd-ticket-photo > img, .acd-ticket-photo > .flyer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.acd-ticket-content { min-width: 0; overflow-wrap: anywhere; }
+.acd-ticket-category {
+  margin: 0 0 8px;
+  color: var(--tica-brand-primary, #2f5bd8);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+.acd-ticket-content h2 { --tica-text-h2: 650 clamp(20px, 2vw, 27px)/1.2 var(--tica-font-ui); margin: 0 0 10px; color: var(--c-ink); }
+.acd-ticket-date { margin: 0 0 4px; color: var(--c-ink); font-size: 13px; font-weight: 650; }
+.acd-ticket-location { margin: 0; color: var(--c-mute); font-size: 13px; }
+.acd-ticket-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 0; }
+.acd-ticket-meta > div { flex: 1 1 120px; min-width: 0; }
+.acd-ticket-meta dt, .acd-ticket-price-label { color: var(--c-mute); font-size: 10px; font-weight: 750; text-transform: uppercase; }
+.acd-ticket-meta dd { margin: 2px 0 0; color: var(--c-ink); font-size: 13px; font-weight: 550; }
+.acd-ticket-extra { margin-top: 8px; font-size: 12px; color: var(--tica-brand-primary, #2f5bd8); }
+.acd-ticket-extra :is(a, button) { padding: 0; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.acd-ticket-extra button { min-height: 28px; }
+.acd-ticket-actions { display: grid; min-width: 0; gap: 9px; padding: 16px; border-radius: 12px; background: #edf2ff; }
+.acd-ticket-price { display: block; margin-top: 3px; color: var(--c-ink); font-size: 24px; font-weight: 750; line-height: 1.15; overflow-wrap: anywhere; }
+.acd-ticket-price.is-free { color: var(--t-green); }
+.acd-ticket-actions .btn { width: 100%; min-height: 42px; gap: 6px; padding: 7px 10px; white-space: normal; text-align: center; border-radius: 8px; }
+html body .page[data-page=account] .acd-ticket-view { background: var(--tica-brand-primary, #2f5bd8); color: #fff; border-color: transparent; }
+html body .page[data-page=account] .acd-ticket-view:hover { background: var(--t-blue-hover); color: #fff; }
+.page[data-page=account] .acd-ticket-actions .acd-ticket-details { background: #fff; color: var(--tica-brand-primary, #2f5bd8); border-color: transparent; }
+.page[data-page=account] .acd-ticket-actions .acd-ticket-details:hover { background: var(--t-bg); }
+.acd-ticket-state { margin: 0; color: var(--c-mute); font-size: 11px; line-height: 1.4; }
+.acd-ticket-help {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 1px solid #dce4ef;
+  border-radius: 14px;
+  background: #fff;
+}
+.acd-ticket-help h2 { --tica-text-h2: var(--tica-text-interface-heading); margin: 0; }
+.acd-ticket-help p { margin: 5px 0 0; color: var(--c-mute); font-size: 13px; }
+.acd-ticket-help p a { color: var(--tica-brand-primary, #2f5bd8); text-decoration: underline; }
+.acd-ticket-help .btn { min-height: 42px; gap: 6px; background: var(--t-bg); color: var(--c-ink); border-color: transparent; }
+.acd-ticket-help .btn:hover { background: var(--t-blue-50); }
+.acd-p[data-p=overview] .acd-head-acts:not(:has(> :not([hidden]))) { display: none; }
+.acd-p[data-p=overview] .acd-recs[hidden] { display: none; }
+.acd-ticket-toolbar button:focus-visible,
+.acd-ticket-card :is(a, button):focus-visible,
+.acd-ticket-help a:focus-visible { outline: 2px solid var(--tica-brand-primary, #2f5bd8); outline-offset: 2px; }
+.page[data-page=account] .ac-empty h2 {
+  font: var(--tica-text-interface-heading) !important;
+}
+@media (max-width: 1080px) {
+  .acd-plan { grid-template-columns: 1fr; }
+  .acd-ticket-card { grid-template-columns: minmax(96px, .38fr) minmax(0, 1fr); align-items: start; }
+  .acd-ticket-actions { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; }
+  .acd-ticket-state { grid-column: 1 / -1; }
+}
+@media (max-width: 540px) {
+  .acd-plan { gap: 18px; padding: 18px; }
+  .acd-plan-metrics { padding-top: 14px; border-top: 1px solid #354968; }
+  .acd-ticket-card { grid-template-columns: 76px minmax(0, 1fr); gap: 12px; padding: 12px; }
+  .acd-ticket-actions { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 12px; }
+  .acd-ticket-actions > div { grid-column: 1 / -1; }
+  .acd-ticket-meta { margin-top: 10px; }
+  .acd-ticket-meta > div { flex-basis: 85px; }
+}
+
 .page[data-page=account] .acd {
   background: #f5f7fa !important;
   background-image: none !important;

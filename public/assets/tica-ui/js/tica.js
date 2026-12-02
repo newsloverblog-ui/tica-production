@@ -922,7 +922,6 @@ function acAvatar(el,name,photo){
 function evAny(s){return bySlug(s)||(ACC.events||[]).filter(function(e){return e.slug===s})[0]}
 function acOrders(){return (ACC.orders||[]).map(function(o){return Object.assign({},o,{e:evAny(o.slug)})}).filter(function(o){return o.e})}
 function acMoney(o){var v=Math.round(o.total*100)/100;return (o.symbol||'')+v.toLocaleString('en-NG',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})}
-function acIcon(d){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>'}
 function acShow(p,focus,pushHistory){var acPanel=['overview','tickets','orders','saved','profile','help'].indexOf(p)>-1?p:'overview';
   [].forEach.call(document.querySelectorAll('.acd-p'),function(x){x.hidden=x.dataset.p!==acPanel});
   [].forEach.call(document.querySelectorAll('.acd-nav button'),function(b){var on=b.dataset.acp===acPanel;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
@@ -933,44 +932,62 @@ function acShow(p,focus,pushHistory){var acPanel=['overview','tickets','orders',
   }
   if(focus){var h=document.querySelector('.acd-p[data-p="'+acPanel+'"] h1');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}window.scrollTo({top:0,behavior:'instant'})}
 }
-function acTicketRow(o,past){var e=o.e;
-  if(past)return '<li class="ac-o past"><div class="ac-f flyer">'+e.art+'</div><div class="ac-i"><span class="ac-when">'+dstr(e)+'</span><h3>'+esc(e.name)+'</h3><p>'+esc(sameCity(e)?e.venue:e.venue+', '+e.city)+'</p><p class="ac-n">'+o.n+(o.n===1?' ticket':' tickets')+(o.attended?', attended':'')+'</p></div><div class="ac-a"><a class="btn btn-line" href="/discover">Find similar events</a></div></li>';
-  return '<li class="ac-o"><a class="ac-f flyer" href="/event/'+e.slug+'" tabindex="-1" aria-hidden="true">'+e.art+'</a><div class="ac-i"><span class="ac-when">'+dstr(e)+', '+esc(e.time)+'</span><h3>'+esc(e.name)+'</h3><p>'+esc(sameCity(e)?e.venue:e.venue+', '+e.city)+'</p><p class="ac-n">'+o.n+(o.n===1?' ticket':' tickets')+' <span>Order #'+esc(o.ref)+'</span>'+cdMini(e)+'</p></div><div class="ac-a"><a class="btn btn-hot" href="'+esc(o.url)+'">View tickets</a><button class="btn btn-line" type="button" data-addcal="'+e.slug+'">Add to calendar</button></div></li>';
+function acTicketReady(o){
+  return /^cancel/.test(o.e.lifecycle||'')?0:Number(o.ready??(o.status==='refunded'?0:o.n))||0;
+}
+function acTicketDate(e){
+  return [dstr(e)+(e.y?' '+e.y:''),e.time].filter(Boolean).join(' · ');
+}
+function acTicketRow(o,past){
+  var e=o.e,ready=acTicketReady(o),cancelled=e.lifecycle==='cancelled',cancelling=e.lifecycle==='cancellation_pending',free=o.status==='free';
+  var types=(o.ticketTypes||[]).map(function(t){return esc(t.quantity)+' × '+esc(t.label)}).join(', ');
+  var photo=e.image?'<img src="'+esc(e.image)+'" alt="" loading="lazy" decoding="async">':'<div class="flyer">'+e.art+'</div>';
+  var actions=past?'<a href="/discover">Find similar events</a>':cancelled||cancelling?'':'<button type="button" class="acd-lnk" data-addcal="'+esc(e.slug)+'">Add to calendar</button>';
+  return '<li><article class="acd-ticket-card"><div class="acd-ticket-photo" aria-hidden="true">'+photo+'</div>'+
+    '<div class="acd-ticket-content">'+(e.label?'<p class="acd-ticket-category">'+esc(e.label)+'</p>':'')+
+    '<h2>'+esc(e.name)+'</h2><p class="acd-ticket-date">'+esc(acTicketDate(e))+'</p>'+
+    '<p class="acd-ticket-location">'+esc(e.mode==='online'?'Online':[e.city,!sameCity(e)?e.venue:''].filter(Boolean).join(' · '))+'</p>'+
+    '<dl class="acd-ticket-meta"><div><dt>Ticket</dt><dd>'+(types||esc(o.n)+(o.n===1?' ticket':' tickets'))+'</dd></div>'+
+    '<div><dt>Order number</dt><dd>'+esc(o.ref?'#'+o.ref:'—')+'</dd></div></dl>'+
+    (actions?'<div class="acd-ticket-extra">'+actions+'</div>':'')+'</div>'+
+    '<div class="acd-ticket-actions"><div><span class="acd-ticket-price-label">Order total</span>'+
+    '<strong class="acd-ticket-price'+(free?' is-free':'')+'">'+(free?'Free':esc(acMoney(o)))+'</strong></div>'+
+    '<a class="btn acd-ticket-view" href="'+esc(o.url)+'">View '+(o.n===1?'ticket':'tickets')+' <span aria-hidden="true">→</span></a>'+
+    '<a class="btn acd-ticket-details" href="'+esc(o.details||'/account#orders')+'">Order details</a>'+
+    (cancelled?'<p class="acd-ticket-state">Event cancelled</p>':cancelling?'<p class="acd-ticket-state">Cancellation pending</p>':o.status==='refunded'?'<p class="acd-ticket-state">Refund recorded</p>':!past&&ready?'<p class="acd-ticket-state">Open your ticket for the QR code</p>':'')+
+    '</div></article></li>';
 }
 function renderAccount(){
-  var u=window.TICA_USER||{},pf=ACC.profile||{},links=ACC.links||{},now=Date.now(),first=(u.name||pf.fname||'').split(' ')[0];
+  var u=window.TICA_USER||{},pf=ACC.profile||{},links=ACC.links||{},now=Date.now();
   var all=acOrders(),up=all.filter(function(o){return eventTime(o.e)>=now}).sort(function(a,b){return eventTime(a.e)-eventTime(b.e)}),past=all.filter(function(o){return eventTime(o.e)<now}).sort(function(a,b){return eventTime(b.e)-eventTime(a.e)});
   var savedList=Object.keys(saved).filter(function(k){return saved[k]}).map(evAny).filter(Boolean);
-  var h=new Date().getHours();
   $('acd-name').textContent=u.name||'Your account';
   acAvatar($('acd-av'),u.name,pf.photo||u.photo);acAvatar($('pf-photo-preview'),u.name,pf.photo||u.photo);
-  $('ac-hi').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+(first?', '+first:'');
-  $('acd-today').textContent='Your ticket activity and upcoming events, all in one place.';
   var upg=ACC.upgrade,ub=$('acd-upgrade'),un=$('acd-upgrade-note');
   if(ub){ub.hidden=!(upg&&upg.state==='available');if(upg&&upg.url)ub.href=upg.url}
   if(un){un.hidden=!(upg&&upg.state==='pending');un.textContent=upg&&upg.state==='pending'?upg.label:''}
-  /* next event */
-  var nx=up[0],box=$('acd-next');
-  if(nx){var e=nx.e;box.hidden=false;box.innerHTML='<a class="acd-next-f flyer" href="/event/'+e.slug+'" tabindex="-1" aria-hidden="true">'+e.art+'</a><div class="acd-next-b"><p class="acd-k">Your next event</p><h2>'+esc(e.name)+'</h2><p class="acd-next-m">'+acIcon('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>')+dstr(e)+', '+esc(e.time)+'</p><p class="acd-next-m">'+acIcon('<path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>')+esc(sameCity(e)?e.venue:e.venue+', '+e.city)+'</p><p class="acd-next-c">'+nx.n+(nx.n===1?' ticket':' tickets')+cdMini(e)+'</p><div class="acd-next-a"><a class="btn acd-primary" href="'+esc(nx.url)+'">Show my ticket</a><button class="btn btn-line" type="button" data-addcal="'+e.slug+'">Add to calendar</button>'+(e.mode==='online'?'':'<a class="btn btn-line" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(e.venue+', '+e.city)+'" target="_blank" rel="noopener">Directions</a>')+'</div></div>'}
-  else{box.innerHTML='<div class="acd-next-empty"><div><h2>No upcoming tickets</h2><p>Your next ticket will appear here after checkout.</p></div></div>'}
-  /* stats */
-  var ticketsUp=up.reduce(function(a,o){return a+o.n},0),attended=past.filter(function(o){return o.attended}).length;
-  var paidOrders=(ACC.orders||[]).filter(function(o){return o.status!=='refunded'}),spent=paidOrders.reduce(function(a,o){return a+(Number(o.total)||0)},0),spentSymbol=(paidOrders[0]&&paidOrders[0].symbol)||'₦';
-  var statData=[['Tickets ready',ticketsUp,'<path d="M4 8h16v3a2 2 0 0 0 0 3v3H4v-3a2 2 0 0 0 0-3zM14 8v2M14 13v1M14 16v1"/>','tickets'],['Events attended',attended,'<path d="M5 12.5l4.5 4.5L19 7.5"/>','tickets'],['Orders',(ACC.orders||[]).length,'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>','orders'],['Total spent',spent,'<path d="M5 7h14M7 4h10M8 7v13M16 7v13M5 11h14"/>','orders']];
-  $('acd-stats').innerHTML=statData.map(function(x,i){var value=i===3?spentSymbol+(Math.round(x[1]*100)/100).toLocaleString('en-NG',{minimumFractionDigits:0,maximumFractionDigits:2}):x[1].toLocaleString('en-NG');return '<button type="button" class="acd-stat" data-acp="'+x[3]+'"><i class="acd-ic">'+acIcon(x[2])+'</i><span>'+x[0]+'</span><b>'+value+'</b></button>'}).join('');
-  /* later events: the first upcoming event is already shown above */
-  var later=up.slice(1,5),laterCard=$('acd-up-card');
-  laterCard.hidden=!later.length;
-  $('acd-up').innerHTML=later.map(function(o){var e=o.e;return '<li><span class="acd-date"><b>'+esc(e.day)+'</b>'+esc(e.mon)+'</span><span class="acd-mini-b"><a href="'+esc(o.url)+'">'+esc(e.name)+'</a><small>'+esc(e.time)+' · '+esc(e.venue)+'</small></span><em>'+o.n+(o.n===1?' ticket':' tickets')+'</em></li>'}).join('');
+  var plans=up.filter(function(o){return !/^cancel/.test(o.e.lifecycle||'')});
+  var next=plans[0],nextEvent=next&&next.e,upcomingEvents=new Set(plans.map(function(o){return o.e.slug})).size;
+  $('ac-hi').textContent=nextEvent?'Next stop: '+nextEvent.name:'Your tickets';
+  $('acd-today').textContent=nextEvent?[acTicketDate(nextEvent),nextEvent.city].filter(Boolean).join(' · '):'Your next event will appear here.';
+  $('ac-event-count').textContent=upcomingEvents.toLocaleString('en-NG');
+  $('ac-ticket-count').textContent=plans.reduce(function(total,o){return total+acTicketReady(o)},0).toLocaleString('en-NG');
+  $('ac-next-date').textContent=nextEvent?[nextEvent.day,nextEvent.mon].filter(Boolean).join(' '):'—';
   /* events you may like: same categories or city as your orders, not already booked */
   var mine={},cats={},cities={};all.concat(savedList.map(function(e){return {e:e}})).forEach(function(o){mine[o.e.slug]=1;if(o.e.cat)cats[o.e.cat]=1;if(o.e.city)cities[o.e.city]=1});
   var recs=(window.TICA_EVENTS||[]).filter(function(e){return !e.sold&&!mine[e.slug]&&eventTime(e)>=now&&e.visibility!=='unlisted'}).map(function(e){return {e:e,s:(cats[e.cat]?2:0)+(cities[e.city]?1:0)+(e.featured?.5:0)}}).sort(function(a,b){return b.s-a.s||eventTime(a.e)-eventTime(b.e)}).slice(0,4).map(function(x){return x.e});
-  $('acd-recs').innerHTML=recs.length?recs.map(card).join(''):'<p class="acd-none">New events appear here as they go on sale.</p>';
-  /* my tickets */
-  [].forEach.call(document.querySelectorAll('.ac-tabs button'),function(b){b.setAttribute('aria-pressed',b.dataset.tab===acTab?'true':'false')});
-  var list=acTab==='past'?past:up;
-  $('ac-list').innerHTML=list.length?'<ul class="ac-orders">'+list.map(function(o){return acTicketRow(o,acTab==='past')}).join('')+'</ul>':
-    (acTab==='past'?'<div class="ac-empty"><h2>No past events yet</h2><p>Events you\'ve been to appear here.</p><a class="btn btn-hot" href="/discover">Discover events</a></div>':'<div class="ac-empty"><h2>No upcoming tickets</h2><p>Tickets you buy appear here, ready to show at the gate.</p><a class="btn btn-hot" href="/discover">Discover events</a></div>');
+  $('acd-recs').closest('.acd-recs').hidden=!recs.length;
+  $('acd-recs').innerHTML=recs.map(card).join('');
+  var showingPast=acTab==='past';
+  document.querySelectorAll('.ac-tabs button').forEach(function(b){
+    b.setAttribute('aria-pressed',b.dataset.tab===acTab?'true':'false');
+    if(b.dataset.tab==='up')b.textContent='Upcoming ('+upcomingEvents.toLocaleString('en-NG')+')';
+  });
+  var list=showingPast?past:up;
+  var ticketCards=list.length?'<ul class="acd-ticket-list">'+list.map(function(o){return acTicketRow(o,showingPast)}).join('')+'</ul>':
+    '<div class="ac-empty"><h2>'+(showingPast?'No past events yet':'No upcoming tickets')+'</h2><p>'+(showingPast?'Events you’ve been to appear here.':'Tickets you buy appear here, ready to show at the gate.')+'</p><a class="btn btn-hot" href="/discover">Discover events</a></div>';
+  $('ac-overview-list').innerHTML=ticketCards;
+  $('ac-list').innerHTML=ticketCards;
   /* orders */
   var ST={paid:['Paid','paid'],free:['Free','free'],refunded:['Refunded','ref']};
   $('acd-orders').innerHTML=all.length?'<ul class="acd-orders">'+all.map(function(o){var e=o.e,st=ST[o.status]||ST.paid;return '<li><div class="acd-o-ev"><span class="acd-date"><b>'+esc(e.day)+'</b>'+esc(e.mon)+'</span><div><b>'+esc(e.name)+'</b><small>Order #'+esc(o.ref)+(o.placed?' · placed '+esc(o.placed):'')+' · '+o.n+(o.n===1?' ticket':' tickets')+'</small></div></div><div class="acd-o-amt"><b>'+(o.status==='free'?'Free':acMoney(o))+'</b>'+(o.status==='free'?'':'<em class="acd-st '+st[1]+'">'+st[0]+'</em>')+'</div><div class="acd-o-act"><a class="btn btn-line" href="'+esc(o.url)+'">View tickets</a>'+(o.pdf?'<a class="btn btn-line" href="'+esc(o.pdf)+'">PDF</a>':'')+(o.invoice?'<a class="btn btn-line" href="'+esc(o.invoice)+'">Receipt</a>':'')+(o.resend&&o.status!=='refunded'?'<button class="btn btn-line" type="button" data-resend="'+esc(o.resend)+'">Email again</button>':'')+'</div></li>'}).join('')+'</ul>':

@@ -20,22 +20,41 @@
     <div class="acd-main">
       <!-- OVERVIEW -->
       <div class="acd-p" data-p="overview">
-        <div class="acd-head">
-          <div><h1 id="ac-hi">Your tickets</h1><p id="acd-today"></p></div>
-          <div class="acd-head-acts"><span class="acd-upgrade-note" id="acd-upgrade-note" role="status" hidden></span><a class="btn btn-line acd-upgrade" id="acd-upgrade" href="/customer/become-organizer" hidden>Become an Organizer</a><a class="btn acd-primary" href="/discover">Find events</a></div>
+        <section class="acd-plan" aria-labelledby="ac-hi">
+          <div>
+            <p class="acd-plan-label">Your next plan</p>
+            <h1 id="ac-hi">Your tickets</h1>
+            <p class="acd-plan-date" id="acd-today"></p>
+          </div>
+          <dl class="acd-plan-metrics">
+            <div><dt>Upcoming events</dt><dd id="ac-event-count">0</dd></div>
+            <div><dt>Tickets ready</dt><dd id="ac-ticket-count">0</dd></div>
+            <div><dt>Next event</dt><dd id="ac-next-date">—</dd></div>
+          </dl>
+        </section>
+        <div class="acd-ticket-toolbar">
+          <div class="ac-tabs acd-ticket-tabs" role="group" aria-label="Show tickets">
+            <button type="button" data-tab="up" aria-pressed="true">Upcoming</button>
+            <button type="button" data-tab="past" aria-pressed="false">Past events</button>
+          </div>
+          <p>Show your QR code at the gate</p>
         </div>
-        <section class="acd-next" id="acd-next" aria-label="Your next event"></section>
-        <div class="acd-stats" id="acd-stats"></div>
-        <section class="acd-card acd-later" id="acd-up-card" aria-labelledby="acd-up-h" hidden><div class="acd-ch"><h2 id="acd-up-h">Later events</h2><button type="button" class="acd-lnk" data-acp="tickets">View tickets</button></div><ul class="acd-mini" id="acd-up"></ul></section>
+        <div id="ac-overview-list" aria-live="polite"></div>
+        <section class="acd-ticket-help">
+          <div><h2>Can’t find your ticket?</h2><p>Check your spam folder, look up an order, or email <a href="mailto:tickets@tica.ng">tickets@tica.ng</a>.</p></div>
+          <a class="btn" href="/account#orders">Find an order <span aria-hidden="true">↗</span></a>
+        </section>
+        <p class="acd-gate-tip">Open your ticket before you go so it’s ready at the gate.</p>
+        <div class="acd-head-acts"><span class="acd-upgrade-note" id="acd-upgrade-note" role="status" hidden></span><a class="btn btn-line acd-upgrade" id="acd-upgrade" href="/customer/become-organizer" hidden>Become an Organizer</a></div>
         <section class="acd-recs" aria-labelledby="acd-recs-h"><div class="acd-ch bare"><h2 id="acd-recs-h">Recommended events</h2><a class="acd-lnk" href="/discover">Browse all</a></div><div class="grid4" id="acd-recs"></div></section>
       </div>
 
       <!-- MY TICKETS -->
       <div class="acd-p" data-p="tickets" hidden>
         <div class="acd-head"><div><p class="acd-crumb">Your account</p><h1>My tickets</h1><p>Show the QR code on your ticket at the gate. Tickets also work offline once opened.</p></div></div>
-        <div class="ac-tabs acd-seg" role="group" aria-label="Show tickets">
+        <div class="ac-tabs acd-ticket-tabs" role="group" aria-label="Show tickets">
           <button type="button" data-tab="up" aria-pressed="true">Upcoming</button>
-          <button type="button" data-tab="past" aria-pressed="false">Past</button>
+          <button type="button" data-tab="past" aria-pressed="false">Past events</button>
         </div>
         <div id="ac-list" aria-live="polite"></div>
       </div>

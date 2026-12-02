@@ -200,9 +200,9 @@ class CustomerProfileMutationBoundaryTest extends TestCase
         $this->assertStringNotContainsString('acd-mfa-state', $view);
         $this->assertStringNotContainsString('acd-security', $view);
         $this->assertStringNotContainsString('Quick actions', $view);
-        $this->assertStringContainsString('id="acd-up-card"', $view);
+        $this->assertStringContainsString('id="ac-overview-list"', $view);
         $this->assertStringContainsString('Recommended events', $view);
-        $this->assertStringContainsString("['Total spent',spent", $script);
+        $this->assertStringContainsString('id="ac-next-date"', $view);
     }
 
     public function test_google_sign_in_replaces_a_numeric_provider_username_with_the_display_name(): void
