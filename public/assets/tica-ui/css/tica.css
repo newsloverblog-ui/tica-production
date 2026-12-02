@@ -6867,14 +6867,25 @@ html body .page[data-page=home] #spot-link:hover {
   .page[data-page=home] .spot-copy #spot-date { margin-top: 6px; font-size: 12px; }
   .page[data-page=home] .spot-live { grid-row: 2; }
   .page[data-page=home] .home-categories { padding-block: 32px 38px; }
-  .page[data-page=home] .home-categories .moods { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .page[data-page=home] .home-categories > .display { font-size: 24px !important; font-weight: 700 !important; }
+  .page[data-page=home] .home-categories .moods { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
   .page[data-page=home] .home-categories .catc {
-    display: flex;
-    flex-direction: column;
-    min-height: 96px;
-    padding: 12px !important;
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    min-height: 58px;
+    padding: 9px !important;
   }
-  .page[data-page=home] .home-categories .catc b { font-size: 14px !important; }
+  .page[data-page=home] .home-categories .catc i {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 10px !important;
+    box-shadow: none;
+    color: var(--ink);
+  }
+  .page[data-page=home] .home-categories .catc svg { width: 15px; height: 15px; }
+  .page[data-page=home] .home-categories .catc b { font-size: 13px !important; font-weight: 650 !important; }
 }
 
 .page[data-page=how] .x-hero .x-h1,
