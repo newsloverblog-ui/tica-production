@@ -1,4 +1,6 @@
 const TICA_CONSENT_STORAGE_KEY = 'tica_consent_v1';
+function eventPath(event){return event.publicPath||'/event/'+event.slug}
+
 if (!window.TICA_ADMIN) {
   window.TICA_consent = function () {
     var choice;
@@ -42,7 +44,6 @@ window.TICA_BOOKING_FEE=function(net,paidCount){
 [].forEach.call(document.querySelectorAll('[data-fee-pct]'),function(n){n.textContent=String(window.TICA_FEE_PCT).replace(/\.0+$/,'')+'%'});
 window.TICA_MONEY=function(n){var c=window.TICA_CUR||TICA_DATA.currency||{},r=Math.round(n*100)/100,v=r.toLocaleString('en-NG',{minimumFractionDigits:r%1?2:0,maximumFractionDigits:2});return c.position==='right'?v+(c.symbol||''):(c.symbol||'₦')+v};
 function meta(e){return e.time[0].toUpperCase()+e.time.slice(1)+', '+e.venue}
-function eventPath(e){return e.publicPath||'/event/'+e.slug}
 function bySlug(s){return EV.find(function(e){return e.slug===s||e.publicPath==='/event/'+s})}
 window.sameCity=function(e){return e.venue===e.city||!!e.city&&e.venue.toLowerCase().indexOf(String(e.city).toLowerCase())>-1};
 var saved={};
@@ -138,10 +139,10 @@ var homeRotationUpdates=[];
 function updateHomeMotion(){
   homeRotationUpdates.forEach(function(update){update()});
 }
-function rotateOnHome(region,delay,advance,{pauseOnHover=true}={}){
+function rotateOnHome(region,delay,advance,{pauseOnHover=true,pauseOnFocus=true}={}){
   var visible=!('IntersectionObserver' in window),hovered=false,timer;
   function canRotate(){
-    return visible&&!hovered&&!region.contains(document.activeElement)&&!document.hidden
+    return visible&&!hovered&&(!pauseOnFocus||!region.contains(document.activeElement))&&!document.hidden
       &&!homePage.hidden&&!reducedHomeMotion.matches;
   }
   function schedule(){
@@ -159,8 +160,10 @@ function rotateOnHome(region,delay,advance,{pauseOnHover=true}={}){
     region.addEventListener('pointerenter',function(event){if(event.pointerType!=='touch'){hovered=true;schedule()}});
     region.addEventListener('pointerleave',function(){hovered=false;schedule()});
   }
-  region.addEventListener('focusin',schedule);
-  region.addEventListener('focusout',function(){requestAnimationFrame(schedule)});
+  if(pauseOnFocus){
+    region.addEventListener('focusin',schedule);
+    region.addEventListener('focusout',function(){requestAnimationFrame(schedule)});
+  }
   homeRotationUpdates.push(schedule);
   schedule();
 }
@@ -191,7 +194,7 @@ function rotateHomePhotos(region,selector,activeClass,delay,options){
     }finally{loading=false}
   },options);
 }
-rotateHomePhotos(homePage.querySelector('.h-frame'),'.h-photo','on',6500);
+rotateHomePhotos(homePage.querySelector('.h-frame'),'.h-photo','on',6500,{pauseOnHover:false,pauseOnFocus:false});
 rotateHomePhotos(homePage.querySelector('.event-reel'),'.event-reel-slide','is-active',4000,{pauseOnHover:false});
 
 /* spotlight */
@@ -939,6 +942,18 @@ function acTicketReady(o){
 function acTicketDate(e){
   return [dstr(e)+(e.y?' '+e.y:''),e.time].filter(Boolean).join(' · ');
 }
+function acRecommendedCard(e){
+  var free=e.n===0,href=esc(eventPath(e));
+  var media=e.image?'<img src="'+esc(e.image)+'" alt="" loading="lazy" decoding="async">':'<div class="flyer" aria-hidden="true">'+e.art+'</div>';
+  var location=e.mode==='online'?'Online event':[e.city,!sameCity(e)?e.venue:''].filter(Boolean).join(', ');
+  return '<article class="acd-recommendation"><div class="acd-recommendation-media">'+media+
+    (e.label?'<span class="acd-recommendation-category">'+esc(e.label)+'</span>':'')+
+    '<button class="acd-recommendation-save" type="button" data-save="'+esc(e.slug)+'" aria-pressed="'+!!saved[e.slug]+'" aria-label="Save '+esc(e.name)+'">'+window.TICA_HEART+'</button></div>'+
+    '<div class="acd-recommendation-body"><p class="acd-recommendation-date">'+esc(dstr(e)+(e.y?' '+e.y:''))+'</p>'+
+    '<h3><a href="'+href+'">'+esc(e.name)+'</a></h3><p class="acd-recommendation-location">'+esc([e.time,location].filter(Boolean).join(' · '))+'</p>'+
+    '<div class="acd-recommendation-footer"><strong'+(free?' class="is-free"':'')+'>'+(free?'Free':'From '+esc(e.price))+'</strong>'+
+    '<a href="'+href+'" aria-label="View event: '+esc(e.name)+'">View event <span aria-hidden="true">↗</span></a></div></div></article>';
+}
 function acTicketRow(o,past){
   var e=o.e,ready=acTicketReady(o),cancelled=e.lifecycle==='cancelled',cancelling=e.lifecycle==='cancellation_pending',free=o.status==='free';
   var types=(o.ticketTypes||[]).map(function(t){return esc(t.quantity)+' × '+esc(t.label)}).join(', ');
@@ -976,13 +991,21 @@ function renderAccount(){
   $('ac-hi').textContent=nextEvent?'Next stop: '+nextEvent.name:'Your tickets';
   $('acd-today').textContent=nextEvent?[acTicketDate(nextEvent),nextEvent.city].filter(Boolean).join(' · '):'Your next event will appear here.';
   $('ac-event-count').textContent=upcomingEvents.toLocaleString('en-NG');
-  $('ac-ticket-count').textContent=plans.reduce(function(total,o){return total+acTicketReady(o)},0).toLocaleString('en-NG');
+  var ready=plans.reduce(function(total,o){return total+acTicketReady(o)},0).toLocaleString('en-NG');
+  $('ac-ticket-count').textContent=ready;
   $('ac-next-date').textContent=nextEvent?[nextEvent.day,nextEvent.mon].filter(Boolean).join(' '):'—';
+  var activity=ACC.activity||{},currency=TICA_DATA.currency||{};
+  $('ac-activity-ready').textContent=ready;
+  $('ac-activity-attended').textContent=Number(activity.attended||0).toLocaleString('en-NG');
+  $('ac-activity-orders').textContent=Number(activity.orders??all.length).toLocaleString('en-NG');
+  $('ac-activity-spent').textContent=(activity.spent||[]).map(function(total){
+    return new Intl.NumberFormat('en-NG',{style:'currency',currency:total.currency,currencyDisplay:'narrowSymbol',minimumFractionDigits:total.amount%1?2:0,maximumFractionDigits:2}).format(total.amount);
+  }).join('\n')||(currency.symbol||'₦')+'0';
   /* events you may like: same categories or city as your orders, not already booked */
   var mine={},cats={},cities={};tickets.concat(savedList.map(function(e){return {e:e}})).forEach(function(o){mine[o.e.slug]=1;if(o.e.cat)cats[o.e.cat]=1;if(o.e.city)cities[o.e.city]=1});
   var recs=(window.TICA_EVENTS||[]).filter(function(e){return !e.sold&&!mine[e.slug]&&eventTime(e)>=now&&e.visibility!=='unlisted'}).map(function(e){return {e:e,s:(cats[e.cat]?2:0)+(cities[e.city]?1:0)+(e.featured?.5:0)}}).sort(function(a,b){return b.s-a.s||eventTime(a.e)-eventTime(b.e)}).slice(0,4).map(function(x){return x.e});
   $('acd-recs').closest('.acd-recs').hidden=!recs.length;
-  $('acd-recs').innerHTML=recs.map(card).join('');
+  $('acd-recs').innerHTML=recs.map(acRecommendedCard).join('');
   var showingPast=acTab==='past';
   document.querySelectorAll('.ac-tabs button').forEach(function(b){
     b.setAttribute('aria-pressed',b.dataset.tab===acTab?'true':'false');
@@ -2296,7 +2319,7 @@ document.addEventListener('click',function(ev){
   if(t.id==='ev-post'){var pf=$('ev-postf');if(pf.hidden){pf.hidden=false;t.textContent='Save new date';$('ev-dz').textContent='Tickets stay valid. Buyers are emailed the new date and can ask for a refund.';return}
     if(!$('ev-nd').value||!$('ev-ntm').value){$('ev-dz').textContent='Choose the new date and start time.';return}
     t.disabled=true;api('/tica-api/organizer/events/'+curEv+'/date',{date:$('ev-nd').value,time:$('ev-ntm').value}).then(function(){reload('New date saved. Buyers are being told.')},function(er){t.disabled=false;$('ev-dz').textContent=errText(er)});return}
-  var cp=t.closest('[data-copy]');if(cp){var l=D.links.filter(function(x){return x.id===+cp.dataset.copy})[0],ev2=l.eventId?evById(l.eventId):(D.next||D.events[0]),u=location.origin+(ev2?eventPath(ev2):'/discover')+'?ref='+l.code;try{navigator.clipboard.writeText(u).then(function(){toast('Link copied.')},function(){toast(u)})}catch(e){toast(u)}return}
+  var cp=t.closest('[data-copy]');if(cp){var l=D.links.find(function(x){return x.id===+cp.dataset.copy});if(l){var u=prLinkUrl(l);if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(function(){toast('Link copied.')},function(){toast(u)});else toast(u)}return}
   if(t.id==='od-wd-btn'||t.closest('#od-wd-btn')){if(CAN.withdraw)openWd();return}
   if(t.id==='wd-go'){sendWd();return}
   if(t.id==='bk-change'){OD.changing=true;drawPay();return}
@@ -2399,14 +2422,46 @@ function sendWd(){
 }
 
 /* promote: one page with tool cards, one campaigns list and side panels for every flow */
-function prUrl(){var id=+$('pr-ev').value,e=evById(id);return location.origin+(e?eventPath(e):'/discover')}
 function prEvent(){return +($('pr-ev')&&$('pr-ev').value)||0}
-function drawShare(){var sel=$('pr-ev');if(!sel)return;var evs=D.events.filter(function(r){return r.state==='up'||r.state==='live'});if(!evs.length)evs=D.events;var keep=sel.value;
-  sel.innerHTML=evs.map(function(r){return '<option value="'+r.id+'">'+esc(r.name)+'</option>'}).join('')||'<option value="">No events yet</option>';if(keep)sel.value=keep;
-  var u=prUrl(),e=evById(+sel.value),txt=encodeURIComponent((e?e.name+' — get your tickets on TICA: ':'Find events on TICA: ')+u);$('pr-url').value=u;$('pr-copy').disabled=!evs.length;
-  $('pr-social').innerHTML=[['WhatsApp','https://wa.me/?text='+txt],['X','https://x.com/intent/tweet?text='+txt],['Facebook','https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(u)],['LinkedIn','https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(u)],['Email','mailto:?subject='+encodeURIComponent(e?e.name:'TICA')+'&body='+txt]].map(function(x){return '<a class="t-btn t-btn--secondary t-btn--sm" href="'+esc(x[1])+'" target="_blank" rel="noopener noreferrer">'+x[0]+'</a>'}).join('')}
+function drawShare(){
+  var sel=$('pr-ev'),keep=sel.value;
+  var published=D.events.filter(function(event){return ['up','live','past'].includes(event.state)&&!['Cancelled','Cancelling'].includes(event.status)});
+  var evs=published.filter(function(event){return event.state!=='past'}).concat(published.filter(function(event){return event.state==='past'}));
+  sel.innerHTML=evs.map(function(event){return '<option value="'+event.id+'">'+esc(event.name)+'</option>'}).join('')||'<option value="">No published events</option>';
+  if(evs.some(function(event){return String(event.id)===keep}))sel.value=keep;
+  sel.disabled=!evs.length;
+  var event=evById(+sel.value),url=event?new URL(eventPath(event),location.origin).href:'';
+  $('pr-url').value=url;
+  $('pr-copy-row').hidden=!url;
+  $('pr-copy').disabled=!url;
+  $('pr-share-empty').hidden=!!url;
+  $('pr-social').hidden=!url;
+  $('pr-copy-status').textContent='';
+  var shareText=event?encodeURIComponent(event.name+' on TICA: '+url):'';
+  var encodedUrl=encodeURIComponent(url);
+  $('pr-social').innerHTML=url?[
+    ['Open event page',url],
+    ['WhatsApp','https://wa.me/?text='+shareText],
+    ['X','https://x.com/intent/tweet?text='+shareText],
+    ['Facebook','https://www.facebook.com/sharer/sharer.php?u='+encodedUrl],
+    ['LinkedIn','https://www.linkedin.com/sharing/share-offsite/?url='+encodedUrl],
+    ['Email','mailto:?subject='+encodeURIComponent(event.name)+'&body='+shareText]
+  ].map(function(channel){return '<a class="t-btn t-btn--secondary t-btn--sm" href="'+esc(channel[1])+'" target="_blank" rel="noopener noreferrer">'+channel[0]+'</a>'}).join(''):'';
+}
 document.addEventListener('change',function(e){if(e.target.id==='pr-ev'){drawShare();drawCampaigns()}});
-document.addEventListener('click',function(e){if(e.target.id!=='pr-copy')return;var u=$('pr-url').value;try{navigator.clipboard.writeText(u).then(function(){toast('Link copied.')},function(){$('pr-url').select();toast('Press Ctrl+C to copy.')})}catch(er){$('pr-url').select()}});
+document.addEventListener('click',async function(e){
+  if(!e.target.closest('#pr-copy'))return;
+  var input=$('pr-url'),status=$('pr-copy-status');
+  if(!input.value)return;
+  try{
+    await navigator.clipboard.writeText(input.value);
+    status.textContent='Link copied.';
+  }catch(error){
+    input.focus();
+    input.select();
+    status.textContent='Link selected. Copy it using your browser.';
+  }
+});
 var PR={code:null,link:null,payCampaign:null,filter:'all',menu:null,plan:null,fstep:1,created:null};
 var PV_ICO={code:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l9.5 9.5-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>',link:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>',feat:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg>',dots:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>'};
 var PV_STATUS={pending_payment:['Waiting for payment','amber'],pending_review:['In review','amber'],change_requested:['Changes requested','red'],approved:['Scheduled','blue'],scheduled:['Scheduled','blue'],active:['Live','green'],paused:['Paused','grey'],completed:['Ended','grey'],rejected:['Not approved','red'],cancelled:['Cancelled','grey'],cancellation_requested:['Cancelling','amber'],refunded:['Refunded','grey']};

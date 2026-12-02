@@ -185,8 +185,10 @@
 
         <section class="pv-share" aria-labelledby="pr-share-h">
           <div><h2 id="pr-share-h">Share your event link</h2><p>Post it anywhere. Use a tracking link instead when you want to see which post sells.</p></div>
-          <span class="pr-copy"><input class="t-input" id="pr-url" type="text" readonly aria-label="Event link"><button class="t-btn t-btn--secondary" type="button" id="pr-copy">Copy link</button></span>
-          <div class="pr-social" id="pr-social" aria-label="Share to"></div>
+          <div class="pr-copy" id="pr-copy-row" hidden><input class="t-input" id="pr-url" type="text" readonly aria-label="Event link"><button class="t-btn t-btn--secondary" type="button" id="pr-copy" disabled>Copy link</button></div>
+          <div class="pr-social" id="pr-social" role="group" aria-label="Share to" hidden></div>
+          <p id="pr-share-empty" hidden>Publish an event to get a share link. <a href="/dashboard/events">View events</a></p>
+          <span class="t-sr" id="pr-copy-status" role="status"></span>
         </section>
 
         <details class="pr-card pr-more">

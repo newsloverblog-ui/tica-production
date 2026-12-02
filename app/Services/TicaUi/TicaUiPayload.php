@@ -14,6 +14,7 @@ use App\Models\OrganizerInfo;
 use App\Models\OrganizerPayoutAccount;
 use App\Services\TicketIssuanceService;
 use App\Support\PublicImage;
+use App\Support\TicaCurrency;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 
@@ -105,8 +106,24 @@ class TicaUiPayload
     }
     $slugOf = fn (int $id) => ($known->get($id) ?? $other[$id] ?? null)['slug'] ?? null;
     $urls = app(BookingCompletionUrlService::class);
+    $orderTotals = (clone $customerOrders)
+      ->select('currencyText')
+      ->selectRaw('COUNT(*) as orders')
+      ->selectRaw("SUM(CASE WHEN paymentStatus = 'free' OR COALESCE(price, 0) + COALESCE(tax, 0) <= COALESCE(refunded_amount, 0)
+        THEN 0 ELSE COALESCE(price, 0) + COALESCE(tax, 0) - COALESCE(refunded_amount, 0) END) as spent")
+      ->groupBy('currencyText')
+      ->get();
+    $spent = $orderTotals->groupBy(fn ($order) => TicaCurrency::normalize($order->currencyText))
+      ->map(fn ($orders, $currency) => ['currency' => $currency, 'amount' => round($orders->sum('spent'), 2)])
+      ->filter(fn ($total) => $total['amount'] > 0)->values();
+    $attended = BookingTicket::query()->whereNotNull('checked_in_at')
+      ->where(fn ($query) => $query->where('holder_customer_id', $customer->id)
+        ->orWhere(fn ($legacy) => $legacy->whereNull('holder_customer_id')
+          ->whereHas('booking', fn ($booking) => $booking->where('customer_id', $customer->id))))
+      ->distinct()->count('event_id');
 
     return [
+      'activity' => ['attended' => $attended, 'orders' => $orderTotals->sum('orders'), 'spent' => $spent],
       'events' => array_values($other),
       'saved' => array_values(array_filter(array_map($slugOf, $saved))),
       'receivedTickets' => $received->map(function (BookingTicket $ticket) use ($slugOf) {

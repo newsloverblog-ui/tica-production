@@ -11,6 +11,25 @@ test.describe('promote panels', () => {
     const problems = watch(page);
     await page.goto('/dashboard/promote', { waitUntil: 'networkidle' });
     await expect(page.locator('.pv-head h1')).toHaveText('Promote your event');
+    await expect(page.locator('#od-promo-kpis .pv-stat')).toHaveCount(3);
+    await expect(page.locator('#od-campaigns > :not(.pv-row--head)').first()).toBeVisible();
+    const event = page.locator('#pr-ev');
+    if (await event.isEnabled()) {
+      const share = page.getByRole('region', { name: 'Share your event link' });
+      const url = await share.getByRole('textbox', { name: 'Event link' }).inputValue();
+      expect(new URL(url).pathname).toMatch(/^\/event\/[^/]+\/[^/]+$/);
+      expect((await page.request.get(url, { maxRedirects: 0 })).status()).toBe(200);
+      await expect(share.getByRole('link', { name: 'Open event page' })).toHaveAttribute('href', url);
+      const whatsapp = await share.getByRole('link', { name: 'WhatsApp' }).getAttribute('href');
+      expect(new URL(whatsapp!).searchParams.get('text')).toContain(url);
+      await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+      await share.getByRole('button', { name: 'Copy link' }).click();
+      await expect(share.getByRole('status')).toHaveText('Link copied.');
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(url);
+    } else {
+      await expect(page.getByText('Publish an event to get a share link.', { exact: false })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Copy link', exact: true })).toBeHidden();
+    }
     await page.waitForTimeout(1000);
     await shot(page, 'promote-page');
 

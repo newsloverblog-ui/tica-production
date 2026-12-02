@@ -37,16 +37,28 @@
             <button type="button" data-tab="up" aria-pressed="true">Upcoming</button>
             <button type="button" data-tab="past" aria-pressed="false">Past events</button>
           </div>
-          <p>Show your QR code at the gate</p>
         </div>
         <div id="ac-overview-list" aria-live="polite"></div>
         <section class="acd-ticket-help">
           <div><h2>Can’t find your ticket?</h2><p>Check your spam folder, look up an order, or email <a href="mailto:tickets@tica.ng">tickets@tica.ng</a>.</p></div>
           <a class="btn" href="/account#orders">Find an order <span aria-hidden="true">↗</span></a>
         </section>
-        <p class="acd-gate-tip">Open your ticket before you go so it’s ready at the gate.</p>
         <div class="acd-head-acts"><span class="acd-upgrade-note" id="acd-upgrade-note" role="status" hidden></span><a class="btn btn-line acd-upgrade" id="acd-upgrade" href="/customer/become-organizer" hidden>Become an Organizer</a></div>
-        <section class="acd-recs" aria-labelledby="acd-recs-h"><div class="acd-ch bare"><h2 id="acd-recs-h">Recommended events</h2><a class="acd-lnk" href="/discover">Browse all</a></div><div class="grid4" id="acd-recs"></div></section>
+        <dl class="acd-activity" aria-label="Ticket activity">
+          <div>
+            <dt><span class="acd-activity-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h18v4a1 1 0 0 0 0 2v4H3v-4a1 1 0 0 0 0-2zM15 7v3m0 4v3"/></svg></span>Tickets ready</dt><dd id="ac-activity-ready">0</dd>
+          </div>
+          <div>
+            <dt><span class="acd-activity-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></svg></span>Events attended</dt><dd id="ac-activity-attended">0</dd>
+          </div>
+          <div>
+            <dt><span class="acd-activity-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h14v18l-3.5-2.5L12 21l-3.5-2.5L5 21zM8 8h8M8 12h8"/></svg></span>Orders</dt><dd id="ac-activity-orders">0</dd>
+          </div>
+          <div>
+            <dt><span class="acd-activity-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 20V4l10 16V4M4 10h16M4 14h16"/></svg></span>Total spent</dt><dd id="ac-activity-spent">₦0</dd>
+          </div>
+        </dl>
+        <section class="acd-recs" aria-labelledby="acd-recs-h"><div class="acd-ch bare"><h2 id="acd-recs-h">Recommended events</h2><a class="acd-lnk" href="/discover">Browse all</a></div><div class="acd-recommendations" id="acd-recs"></div></section>
       </div>
 
       <!-- MY TICKETS -->
