@@ -52,8 +52,7 @@ for (const [role, paths] of Object.entries(plan) as [Role, string[]][]) {
         expect(res?.status() ?? 0, `${role} ${path}`).toBeLessThan(500);
         if (role === 'guest' && path === '/') {
           await expect(page.locator('.h-photo.on[fetchpriority="high"]')).toHaveCount(1);
-          await expect(page.locator('.h-photo.on')).toHaveCSS('object-fit', 'contain');
-          await expect(page.locator('.h-slide:has(.h-photo.on) .h-photo-fill')).toHaveCSS('object-fit', 'cover');
+          await expect(page.locator('.h-photo.on')).toHaveCSS('object-fit', 'cover');
           await expect(page.locator('.h-photo[data-slide-src]')).not.toHaveCount(0);
           await expect(page.getByText('E-ticket sent to your email', { exact: true })).toHaveCount(0);
           const hero = page.locator('.h-in h1');

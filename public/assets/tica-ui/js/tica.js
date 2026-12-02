@@ -185,8 +185,6 @@ function rotateHomePhotos(region,selector,activeClass,delay,options){
       if(!photo.getAttribute('src'))photo.src=photo.dataset.slideSrc;
       await photo.decode();
       if(canRotate()&&!photo.dataset.fb){
-        var fill=photo.parentElement.querySelector('.h-photo-fill');
-        if(fill&&!fill.getAttribute('src'))fill.src=photo.currentSrc;
         photo.classList.add(activeClass);
         activePhoto.classList.remove(activeClass);
         activePhoto=photo;

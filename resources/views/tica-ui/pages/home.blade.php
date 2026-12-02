@@ -21,20 +21,12 @@
       @if ($tsHeroPhotos)
         <div class="h-slides" aria-hidden="true">
           @foreach ($tsHeroPhotos as $tsHeroPhoto)
-            @php($heroUrl = $tsImg($tsHeroPhoto))
-            <div class="h-slide">
-              <img class="h-photo{{ $loop->first ? ' on' : '' }}"
-                @if ($loop->first && $initialPage === 'home') src="{{ $heroUrl }}" fetchpriority="high"
-                @elseif ($loop->first) data-src="{{ $heroUrl }}"
-                @else data-slide-src="{{ $heroUrl }}"
-                @endif
-                alt="" decoding="async">
-              <img class="h-photo-fill"
-                @if ($loop->first && $initialPage === 'home') src="{{ $heroUrl }}"
-                @elseif ($loop->first) data-src="{{ $heroUrl }}"
-                @endif
-                alt="" decoding="async">
-            </div>
+            <img class="h-photo{{ $loop->first ? ' on' : '' }}"
+              @if ($loop->first && $initialPage === 'home') src="{{ $tsImg($tsHeroPhoto) }}" fetchpriority="high"
+              @elseif ($loop->first) data-src="{{ $tsImg($tsHeroPhoto) }}"
+              @else data-slide-src="{{ $tsImg($tsHeroPhoto) }}"
+              @endif
+              alt="" decoding="async">
           @endforeach
         </div>
       @endif

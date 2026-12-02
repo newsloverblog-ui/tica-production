@@ -601,13 +601,10 @@ footer{background:var(--ink)}
 /* hero: inset photo frame with centred search */
 .h-hero{padding:12px clamp(8px,1.2vw,16px) 0}
 .h-frame{position:relative;border-radius:22px;overflow:hidden;background:var(--indigo-2);color:#fff}
-.h-slides{position:absolute;inset:0;isolation:isolate}
-.h-slide{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity 1.2s ease}
-.h-slide:has(>.h-photo.on){opacity:1}
-.h-slide img{position:absolute;inset:0;width:100%;height:100%;object-position:center}
-.h-photo-fill{object-fit:cover;filter:blur(28px) brightness(.8);transform:scale(1.15)}
-.h-photo{z-index:1;object-fit:contain}
-@media (prefers-reduced-motion:reduce){.h-slide{transition:none}}
+.h-slides{position:absolute;inset:0}
+.h-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:0;transition:opacity 1.2s ease}
+.h-photo.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.h-photo{transition:none}}
 .h-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,36,71,.72),rgba(15,76,158,.78) 62%,rgba(11,36,71,.9))}
 .h-in{position:relative;max-width:1080px;margin-inline:auto;padding:clamp(56px,6.5vw,92px) 16px clamp(136px,13vw,176px);text-align:center}
 .h-in h1{margin-bottom:16px}
