@@ -56,28 +56,13 @@ class AdminFinanceReportsTest extends TestCase
         $this->assertSame(0, $revenue['incomes'][1]);
     }
 
-    public function test_dashboard_renders_report_links_only_with_their_permissions(): void
+    public function test_standalone_reports_hub_is_retired(): void
     {
-        $render = fn (array $granted) => view('backend.admin.dashboard-reports', [
-            'can' => fn (string ...$permissions) => array_intersect($permissions, $granted) !== [],
-        ])->render();
-
-        $bookings = $render(['Event Bookings']);
-        $this->assertStringContainsString('Booking report', $bookings);
-        $this->assertStringContainsString('from_date=', $bookings);
-        $this->assertStringNotContainsString('Monthly revenue', $bookings);
-
-        $finance = $render(['Lifetime Earning', 'Total Profit', 'Transaction', 'Withdraw Method']);
-        $this->assertStringContainsString('Monthly revenue', $finance);
-        $this->assertStringContainsString('Payment reconciliation', $finance);
-        $this->assertStringContainsString('Payout exports', $finance);
-        $this->assertStringContainsString('Transaction exports', $finance);
-        $this->assertStringContainsString('Reconciliation exports', $finance);
-        $this->assertStringNotContainsString('Booking report', $finance);
-        $this->assertStringNotContainsString('Cancellation exports', $finance);
-        $this->assertStringNotContainsString('Directory exports', $finance);
-
-        $this->assertStringContainsString('Cancellation exports', $render(['Transaction', 'Event Management']));
-        $this->assertStringContainsString('Directory exports', $render(['Customer Management']));
+        $routes = app('router')->getRoutes();
+        $this->assertNull($routes->getByName('admin.reports.index'));
+        $this->assertFalse(view()->exists('backend.admin.reports'));
+        $this->assertNotNull($routes->getByName('admin.event_booking.report'));
+        $this->assertNotNull($routes->getByName('admin.monthly_earning'));
+        $this->assertNotNull($routes->getByName('admin.monthly_profit'));
     }
 }

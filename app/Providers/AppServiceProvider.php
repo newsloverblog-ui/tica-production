@@ -71,7 +71,7 @@ class AppServiceProvider extends ServiceProvider
 
         $language = Language::where('is_default', 1)->first();
 
-        $websiteSettings = DB::table('basic_settings')->select('admin_theme_version', 'base_currency_symbol_position', 'base_currency_symbol', 'base_currency_text')->first();
+        $websiteSettings = DB::table('basic_settings')->select('base_currency_symbol_position', 'base_currency_symbol', 'base_currency_text')->first();
 
         $footerText = $language->footerContent()->first();
 
@@ -90,8 +90,7 @@ class AppServiceProvider extends ServiceProvider
 
         $language = Language::where('is_default', 1)->first();
 
-        //$websiteSettings = DB::table('basic_settings')->select('admin_theme_version')->first();
-        $websiteSettings = DB::table('basic_settings')->select('admin_theme_version', 'base_currency_symbol', 'base_currency_symbol_position', 'base_currency_text', 'base_currency_text_position', 'base_currency_rate', 'organizer_email_verification')->first();
+        $websiteSettings = DB::table('basic_settings')->select('base_currency_symbol', 'base_currency_symbol_position', 'base_currency_text', 'base_currency_text_position', 'base_currency_rate', 'organizer_email_verification')->first();
 
         $footerText = $language->footerContent()->first();
 

@@ -69,36 +69,6 @@ class BasicController extends Controller
   }
 
 
-  public function themeAndHome()
-  {
-    $data = DB::table('basic_settings')->select('theme_version')->first();
-
-    return view('backend.basic-settings.theme-&-home', ['data' => $data]);
-  }
-
-  public function updateThemeAndHome(Request $request)
-  {
-    $rules = [
-      'theme_version' => 'required|numeric'
-    ];
-
-    $validator = Validator::make($request->all(), $rules);
-
-    if ($validator->fails()) {
-      return redirect()->back()->withErrors($validator->errors());
-    }
-
-    DB::table('basic_settings')->updateOrInsert(
-      ['uniqid' => 12345],
-      ['theme_version' => $request->theme_version]
-    );
-
-    Session::flash('success', 'Updated Successfully');
-
-    return redirect()->back();
-  }
-
-
   public function currency()
   {
     $data = DB::table('basic_settings')

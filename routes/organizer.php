@@ -103,9 +103,6 @@ Route::prefix('/organizer')->middleware('auth:organizer', 'Deactive:organizer', 
   Route::get('/finance', 'BackEnd\Organizer\OrganizerFinanceController@index')->name('organizer.finance.index');
   Route::get('/finance/export', 'BackEnd\Organizer\OrganizerFinanceController@export')->name('organizer.finance.export');
 
-  // change admin-panel theme (dark/light) route
-  Route::post('/change-theme', 'BackEnd\Organizer\OrganizerController@changeTheme')->name('organizer.change_theme');
-
   Route::get('/edit-profile', 'BackEnd\Organizer\OrganizerWorkspaceRedirectController@settings')->name('organizer.edit.profile');
   Route::post('/organizer-update-profile', 'BackEnd\Organizer\OrganizerController@update_profile')->name('organizer.update_profile');
 

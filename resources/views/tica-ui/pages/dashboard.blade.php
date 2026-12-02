@@ -79,7 +79,7 @@
       <div class="od-p tk" data-p="tickets" hidden>
         <header class="t-page-head"><div><h1>Ticket management</h1><p>Monitor inventory, ticket numbers, reserved seats and attendee assignments.</p></div>
           <div class="or-actions"><button class="t-btn t-btn--secondary" type="button" id="tk-export">Export tickets</button><button class="t-btn t-btn--primary" type="button" data-dlg="od-comp">Issue complimentary ticket</button></div></header>
-        <div class="tk-stats" id="tk-stats"></div>
+        <dl class="tk-stats" id="tk-stats" aria-label="Ticket summary"></dl>
         <section class="t-card tk-categories" aria-labelledby="tk-cat-h">
           <div class="t-card__head"><div><h2 class="t-card__title" id="tk-cat-h">Inventory by ticket type</h2><p class="t-help">Unlimited categories show an em dash for inventory and availability.</p></div></div>
           <div class="t-toolbar"><label class="t-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="t-sr">Search ticket types</span><input class="t-input" id="tk-cat-q" type="search" placeholder="Event or ticket type"></label><select class="t-select" id="tk-cat-event" aria-label="Event"><option value="">All events</option></select></div>

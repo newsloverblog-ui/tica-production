@@ -12,7 +12,6 @@ class AdminMutationAuthorizationTest extends TestCase
             'admin.auth',
             'admin.mail_for_forget_password',
             'admin.update_forgotten_password',
-            'admin.change_theme',
             'admin.update_profile',
             'admin.update_password',
             'admin.logout',

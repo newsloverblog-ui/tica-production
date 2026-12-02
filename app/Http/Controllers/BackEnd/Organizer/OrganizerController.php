@@ -852,12 +852,6 @@ class OrganizerController extends Controller
     return $this->check_qrcode($request);
   }
 
-  public function changeTheme(Request $request)
-  {
-    Session::put('organizer_theme_version', $request->organizer_theme_version);
-    return redirect()->back();
-  }
-
   //transaction
   public function transaction(Request $request)
   {

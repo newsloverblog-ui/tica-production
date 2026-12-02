@@ -19,7 +19,7 @@
     <div>
       <p class="ta-kicker">{{ __('Website') }}</p>
       <h1>{{ __('Your website') }}</h1>
-      <p>{{ __('Everything here changes the public TICA site straight away. Leave a field as it is to keep the design\'s original content.') }}</p>
+      <p>{{ __('Saved changes appear on the public TICA site straight away.') }}</p>
     </div>
     <a class="btn btn-secondary" href="{{ url('/') }}" target="_blank" rel="noopener"><i class="fal fa-external-link" aria-hidden="true"></i>{{ __('View the site') }}</a>
   </header>

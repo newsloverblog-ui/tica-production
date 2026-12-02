@@ -27,8 +27,7 @@ class TicaRetiredAdminPage
     }
     foreach (self::RETIRED as [$patterns, $tab]) {
       if ($request->routeIs(...$patterns)) {
-        return redirect()->route('admin.tica.website', ['tab' => $tab])
-          ->with('warning', __('That page belonged to the old site design and has no effect on TICA. Edit the website here instead.'));
+        return redirect()->route('admin.tica.website', ['tab' => $tab]);
       }
     }
 

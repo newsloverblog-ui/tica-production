@@ -14,9 +14,6 @@ Route::get('admin/get-state-city/{id}', 'BackEnd\Event\EventController@city_stat
 Route::prefix('/admin')->middleware(['auth:admin', 'Deactive:admin', 'adminLang', 'audit.configuration', 'tica.retired'])->group(function () {
   // admin redirect to dashboard route
   Route::get('/dashboard', 'BackEnd\AdminController@redirectToDashboard')->name('admin.dashboard');
-  Route::view('/reports', 'backend.admin.reports')
-    ->middleware('permission:' . implode(',', \App\Http\Controllers\BackEnd\AdminController::REPORT_PERMISSIONS))
-    ->name('admin.reports.index');
 
   Route::get('/directory-exports', 'BackEnd\AdminDirectoryExportController@index')
     ->name('admin.directory_exports.index');
@@ -78,10 +75,6 @@ Route::prefix('/admin')->middleware(['auth:admin', 'Deactive:admin', 'adminLang'
     Route::get('/reconciliation-exports/{export}/download', 'BackEnd\ReconciliationExportController@download')
       ->middleware('signed')->name('admin.reconciliation_exports.download');
   });
-
-
-  // change admin-panel theme (dark/light) route
-  Route::post('/change-theme', 'BackEnd\AdminController@changeTheme')->name('admin.change_theme');
 
   // admin profile settings route start
   Route::get('/edit-profile', 'BackEnd\AdminController@editProfile')->name('admin.edit_profile');
@@ -568,11 +561,6 @@ Route::prefix('/admin')->middleware(['auth:admin', 'Deactive:admin', 'adminLang'
     Route::get('/general-settings', 'BackEnd\BasicSettings\BasicController@general_settings')->name('admin.basic_settings.general_settings');
 
     Route::post('/update-general-settings', 'BackEnd\BasicSettings\BasicController@update_general_setting')->name('admin.basic_settings.general_settings.update');
-
-    // basic settings (theme & home) route
-    Route::get('/theme-and-home', 'BackEnd\BasicSettings\BasicController@themeAndHome')->name('admin.basic_settings.theme_and_home');
-
-    Route::post('/update-theme-and-home', 'BackEnd\BasicSettings\BasicController@updateThemeAndHome')->name('admin.basic_settings.update_theme_and_home');
 
     // basic settings currency route
     Route::get(

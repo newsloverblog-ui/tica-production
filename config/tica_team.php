@@ -45,7 +45,7 @@ return [
 
   /* Reachable by any signed-in team member. */
   'common_routes' => [
-    'organizer.dashboard', 'organizer.change_theme', 'organizer.logout', 'organizer.pwa',
+    'organizer.dashboard', 'organizer.logout', 'organizer.pwa',
   ],
   'common_actions' => [
     'PublicAssetController@show',

@@ -2,8 +2,11 @@
 
 namespace Tests\Unit;
 
+use App\Http\Controllers\BackEnd\TicaWebsiteController;
+use App\Models\Admin;
 use App\Support\TicaSite;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
 class TicaWebsiteCmsTest extends TestCase
@@ -45,6 +48,27 @@ class TicaWebsiteCmsTest extends TestCase
         $this->assertStringContainsString("TicaSite::get('branding')", $header);
         $this->assertStringContainsString('Purifier::clean', $content);
         $this->assertStringContainsString("Purifier::clean(\$request[\$language->code . '_content'], 'youtube')", $customPages);
+    }
+
+    public function test_retired_theme_switches_and_content_reset_are_unavailable(): void
+    {
+        $routes = app('router')->getRoutes();
+        foreach (['admin.change_theme', 'organizer.change_theme', 'admin.basic_settings.theme_and_home', 'admin.basic_settings.update_theme_and_home'] as $name) {
+            $this->assertNull($routes->getByName($name));
+        }
+
+        $save = view('backend.tica.partials.website-save')->render();
+        $this->assertStringContainsString('Save changes', $save);
+        $this->assertStringNotContainsString('name="reset"', $save);
+
+        $this->actingAs(new Admin(), 'admin');
+        $request = Request::create('/admin/website/home', 'POST', ['reset' => '1']);
+        try {
+            app(TicaWebsiteController::class)->update($request, 'home');
+            $this->fail('The retired reset request was accepted.');
+        } catch (HttpException $exception) {
+            $this->assertSame(410, $exception->getStatusCode());
+        }
     }
 
     public function test_removed_push_vendor_is_absent_from_runtime_and_admin_registry(): void

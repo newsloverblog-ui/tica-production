@@ -63,11 +63,7 @@ class TicaWebsiteController extends Controller
   {
     abort_unless(array_key_exists($tab, $this->tabs()), 403);
 
-    if ($request->boolean('reset')) {
-      TicaSite::reset($tab);
-
-      return redirect()->route('admin.tica.website', ['tab' => $tab])->with('success', __('Back to the original TICA design content.'));
-    }
+    abort_if($request->boolean('reset'), 410);
 
     $value = match ($tab) {
       'branding' => $this->branding($request),

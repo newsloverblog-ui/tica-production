@@ -39,10 +39,8 @@ class ServerlessFilesystemSafetyTest extends TestCase
             app_path('Services/TicaUi/EventCatalog.php'),
             resource_path('views/frontend/event/event.blade.php'),
             resource_path('views/frontend/event/event-details.blade.php'),
-            resource_path('views/frontend/home/tica-front.blade.php'),
-            resource_path('views/frontend/home/index-v1.blade.php'),
+            resource_path('views/tica-ui/pages/home.blade.php'),
             resource_path('views/frontend/partials/event-layer-card.blade.php'),
-            resource_path('views/frontend/partials/tica-front-event-card.blade.php'),
         ];
 
         foreach ($paths as $path) {

@@ -405,6 +405,29 @@ document.addEventListener('tica:consent',start);setTimeout(start,0)})();
 document.addEventListener('tica:consent',function(){setTimeout(show,1200)});setTimeout(show,2200)})();
 function eventProgramme(e){var p=e.programme||{},people=p.people||[],agenda=p.agenda||[];if(!people.length&&!agenda.length)return '';var artists=p.type==='artist',initials=function(name){return String(name||'Guest').trim().split(/\s+/).slice(0,2).map(function(x){return x.charAt(0)}).join('').toUpperCase()||'G'},peopleHtml=people.length?'<section class="evc ev-programme"><div class="ev-section-head"><div><span class="ev-kicker">'+(artists?'On stage':'Meet the people')+'</span><h2>'+(artists?'Line-up':'Featured speakers')+'</h2></div><span class="ev-count">'+people.length+' '+(artists?(people.length===1?'artist':'artists'):(people.length===1?'speaker':'speakers'))+'</span></div><div class="ev-people">'+people.map(function(person){var visual=person.image?'<img loading="lazy" decoding="async" src="'+esc(person.image)+'" alt="Portrait of '+esc(person.name)+'">':'<span aria-hidden="true">'+esc(initials(person.name))+'</span>';return '<article class="ev-person"><div class="ev-person-photo">'+visual+'</div><div class="ev-person-copy"><h3>'+esc(person.name)+'</h3>'+(person.role?'<p class="ev-person-role">'+esc(person.role)+'</p>':'')+(person.topic?'<p class="ev-person-topic">'+esc(person.topic)+'</p>':'')+(person.bio?'<p class="ev-person-bio">'+esc(person.bio)+'</p>':'')+'</div></article>'}).join('')+'</div></section>':'';
   var agendaHtml=agenda.length?'<section class="evc ev-agenda"><div class="ev-section-head"><div><span class="ev-kicker">Plan your day</span><h2>Agenda</h2></div></div><ol class="ev-agenda-list">'+agenda.map(function(item,i){var meta=[item.location,item.person].filter(Boolean).map(esc).join(' · '),time=item.time?esc(item.time+(item.endTime?' – '+item.endTime:'')):'Time to be confirmed';return '<li><div class="ev-agenda-rail"><span>'+(i+1)+'</span></div><article><div class="ev-agenda-top"><div><time>'+time+'</time>'+(item.date?'<small>'+esc(item.date)+'</small>':'')+'</div><h3>'+esc(item.title)+'</h3></div>'+(meta?'<p class="ev-agenda-meta">'+meta+'</p>':'')+(item.description?'<p>'+esc(item.description)+'</p>':'')+'</article></li>'}).join('')+'</ol></section>':'';return peopleHtml+agendaHtml}
+function ticketCountdown(e){
+  if(!e.countdown)return '';
+  return '<div class="tp-cd">'+cdFull(e)+(e.time.indexOf('confirmed')>-1?'<small>Counting to the date. The start time is still to be confirmed.</small>':'')+'</div>';
+}
+function ticketCurrency(e){
+  return '<p class="ticket-choices-currency">Prices in '+esc((e.cur||{}).code||(TICA_DATA.currency||{}).code||'NGN')+'.</p>';
+}
+function ticketChoice(e,i,q,showStock){
+  var t=e.tiers[i],inf=tierInfo(e,i),price=tierPrice(e,i),sold=t[2]===0;
+  var desc=inf.description||(inf.seatingMode==='reserved'?'Choose your seat from the live seating map.':TD[t[0]]);
+  var meta=[desc,inf.admits>1?'Admits '+inf.admits+' people':'',inf.earlyBird?'Early bird, was '+naira(t[1]):''].filter(Boolean);
+  var low=!inf.unlimited&&t[2]>0&&t[2]<=Math.max(10,t[3]*.15);
+  var stock=sold?'Sold out':showStock&&!inf.unlimited&&!e.hideStock?(low?'Only ':'')+t[2].toLocaleString('en-NG')+' left':'';
+  var name=esc(t[0]);
+  return '<div class="ticket-choice'+(q?' is-selected':'')+(sold?' is-sold':'')+'" role="group" aria-label="'+name+' tickets">'+
+    '<div class="ticket-choice-head"><strong>'+name+'</strong><b>'+naira(price)+'</b></div>'+
+    (meta.length?'<p class="ticket-choice-description">'+meta.map(esc).join(' · ')+'</p>':'')+
+    (stock?'<span class="tleft'+(low?' low':'')+(sold?' out':'')+'">'+stock+'</span>':'')+
+    (sold?'':'<div class="ticket-choice-quantity"><span>Quantity</span><div class="stepper">'+
+      '<button type="button" data-d="-1" data-i="'+i+'" aria-label="Remove one '+name+' ticket">−</button>'+
+      '<output'+(showStock?' id="tq'+i+'"':'')+' aria-label="'+name+' quantity">'+q+'</output>'+
+      '<button type="button" class="plus" data-d="1" data-i="'+i+'" aria-label="Add one '+name+' ticket">+</button></div></div>')+'</div>';
+}
 function renderEvent(e){
   window.TICA_CUR=e.cur||null;
   var pend=PENDING&&PENDING.slug===e.slug?PENDING:null;
@@ -417,13 +440,13 @@ function renderEvent(e){
   closed?'<div class="tp"><h2>Tickets</h2><p class="tp-sold">'+closedMsg+'</p><a class="btn btn-line tp-go" href="/discover">Find another event</a></div>':
   e.sold&&!e.waitlist?'<div class="tp"><h2>Tickets</h2><p class="tp-sold">This event is sold out.</p><a class="btn btn-line tp-go" href="/discover">Find another event</a></div>':
   e.sold?'<div class="tp"><h2>Tickets</h2><p class="tp-sold">This event is sold out.</p><form class="wl" id="wl" novalidate><label for="wl-e">Join the waitlist and we\'ll email you if tickets come back.</label><div><input id="wl-e" type="email" autocomplete="off" placeholder="Your email" value="'+esc(window.TICA_USER&&TICA_USER.email||'')+'"><button class="btn btn-hot" type="submit">Join</button></div><p class="hint" id="wl-m" role="status"></p></form><a class="btn btn-line tp-go" href="/discover">Find another event</a></div>':
-  '<div class="tp" id="tp">'+(e.countdown?'<div class="tp-cd">'+cdFull(e)+(e.time.indexOf('confirmed')>-1?'<small>Counting to the date. The start time is still to be confirmed.</small>':'')+'</div>':'')+'<div class="tp-stock">'+stockBlock(e)+'</div>'+
+  '<section class="tp ticket-purchase" id="tp" aria-labelledby="tp-title">'+
+  '<header class="ticket-choices-heading"><h2 id="tp-title">Choose your tickets</h2>'+ticketCurrency(e)+'</header>'+ticketCountdown(e)+
   (e.dates&&e.dates.length>1?'<div class="inp tp-when"><label for="tp-date">Choose a date</label><select id="tp-date">'+e.dates.map(function(d){return '<option value="'+esc(d.value)+'"'+(d.value===when?' selected':'')+'>'+esc(d.label)+'</option>'}).join('')+'</select></div>':'')+
-  '<h2>Choose your tickets</h2>'+e.tiers.map(function(t,i){var inf=tierInfo(e,i),p=tierPrice(e,i),low=!inf.unlimited&&t[2]>0&&t[2]<=Math.max(10,t[3]*.15),desc=inf.description||(inf.seatingMode==='reserved'?'Choose your seat from the live seating map.':TD[t[0]]);
-    return '<div class="tp-row"><div><span>'+esc(t[0])+'</span>'+(inf.admits>1?'<small class="tadmit">Admits '+inf.admits+' people</small>':'')+(desc?'<em class="tdesc">'+esc(desc)+'</em>':'')+'<b>'+naira(p)+(inf.earlyBird?'<small class="tfee">Early bird, was '+naira(t[1])+'</small>':'')+'</b>'+((inf.unlimited||e.hideStock)&&t[2]>0?'':'<small class="tleft'+(low?' low':'')+(t[2]===0?' out':'')+'">'+(t[2]===0?'Sold out':(low?'Only ':'')+t[2].toLocaleString('en-NG')+' left')+'</small>')+'</div>'+(t[2]===0?'':'<div class="stepper"><button type="button" data-d="-1" data-i="'+i+'" aria-label="Remove one '+esc(t[0])+' ticket">−</button><output id="tq'+i+'">'+qty[i]+'</output><button type="button" class="plus" data-d="1" data-i="'+i+'" aria-label="Add one '+esc(t[0])+' ticket">+</button></div>')+'</div>'}).join('')+
-  '<div class="tp-lines" id="tp-lines"></div>'+
-  (e.tiers.some(function(t){return t[1]>0})?'<form class="tp-code" id="tp-code"><label for="code">Discount code</label><div><input id="code" type="text" placeholder="Enter code" autocomplete="off" value="'+esc(disc?disc.code:'')+'"><button class="btn btn-line" type="submit">Apply</button></div><p class="hint" id="code-msg" role="status">'+(disc?esc(disc.code)+' applied.':'Enter a discount code if you have one.')+'</p></form>':'')+
-  '<button class="btn btn-hot tp-go" type="button" id="tp-go" disabled>Continue</button></div>';
+  '<div class="ticket-choices">'+e.tiers.map(function(t,i){return ticketChoice(e,i,qty[i],true)}).join('')+'</div>'+
+  (e.tiers.some(function(t){return t[1]>0})?'<form class="tp-code" id="tp-code"><label for="code">Discount code</label><div><input id="code" type="text" placeholder="Enter code" autocomplete="off" value="'+esc(disc?disc.code:'')+'"><button class="btn btn-line" type="submit">Apply</button></div><p class="hint" id="code-msg" role="status">'+(disc?esc(disc.code)+' applied.':'')+'</p></form>':'')+
+  '<div class="tp-lines" id="tp-lines" aria-live="polite"></div>'+
+  '<button class="btn btn-hot tp-go" type="button" id="tp-go" disabled>Continue to checkout <span aria-hidden="true">→</span></button></section>';
   var venueQuery=(e.venue.indexOf('confirmed')>-1?'':e.venue+', ')+(e.venue.indexOf(e.city)>-1?'':e.city+', ')+(e.country||'Nigeria');
   $('event-view').innerHTML='<div class="evb"><div class="evb-bg" aria-hidden="true"><div class="flyer">'+e.art+'</div></div><div class="evb-flyer'+(e.sold?' soldout':'')+'"><div class="flyer" role="img" aria-label="Flyer for '+esc(e.name)+'">'+e.art+'</div></div></div>'+
   '<div class="wrap evpage"><a class="evback" href="/discover" aria-label="Back to Discover events"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>'+
@@ -449,10 +472,14 @@ function renderEvent(e){
   function cnt(){return qty.reduce(function(s,q){return s+q},0)}
   function upd(){
     var t=sum(),n=cnt(),off=discountOf(disc,t),lines='',pc=qty.reduce(function(s,q,i){return s+(tierPrice(e,i)>0?q:0)},0),f=e.absorb?0:window.TICA_BOOKING_FEE(t-off,pc);
-    qty.forEach(function(q,i){var o=$('tq'+i);if(o)o.textContent=q;if(q)lines+='<div class="sumline"><span>'+esc(e.tiers[i][0])+' x '+q+'</span><span>'+naira(q*tierPrice(e,i))+'</span></div>'});
+    qty.forEach(function(q,i){
+      var o=$('tq'+i);
+      if(o){o.textContent=q;o.closest('.ticket-choice').classList.toggle('is-selected',q>0)}
+      if(q)lines+='<div class="sumline"><span>'+q+' × '+esc(e.tiers[i][0])+'</span><span>'+naira(q*tierPrice(e,i))+'</span></div>';
+    });
     if(off)lines+='<div class="sumline"><span>'+esc(discountLabel(disc))+'</span><span>-'+naira(off)+'</span></div>';
     if(f)lines+='<div class="sumline"><span>Booking fee</span><span>'+naira(f)+'</span></div>';
-    $('tp-lines').innerHTML=n?lines+'<div class="sumline sumtotal"><span>Amount due</span><span>'+naira(t-off+f)+'</span></div>':'';
+    $('tp-lines').innerHTML=n?lines+'<div class="sumline sumtotal"><span>Total to pay</span><span>'+naira(t-off+f)+'</span></div>':'';
     $('tp-go').disabled=!n;
     $('bb-total').textContent=n?naira(t-off+f):(e.tiers.length>1?'From ':'')+e.price;
     $('bb-go').textContent=n?'Continue':'Choose tickets';
@@ -533,8 +560,9 @@ function renderCheckout(e){
     (S.stage==='details'?'<p class="hint">'+(RF&&anyQs()?'Complete every ticket form to continue to the registration form.':'Complete every ticket form to continue to payment.')+'</p>':'')+(S.stage==='form'?'<p class="hint">Fill the form for every person to continue to payment.</p>':'')+'</aside>';
   }
   function chooseHtml(){
-    return '<h1 class="display">'+esc(e.name)+'</h1><p class="sub2">'+dstr(e)+', '+esc(meta(e))+'</p><h2>Choose your tickets</h2>'+
-    e.tiers.map(function(t,i){if(t[2]===0)return '';return '<div class="tkt"><div><b>'+esc(t[0])+'</b><span>'+naira(tierPrice(e,i))+(tierInfo(i).admits>1?' · admits '+tierInfo(i).admits:'')+(tierInfo(i).seatingMode==='reserved'?' · Choose seats':'')+'</span></div><div class="stepper"><button type="button" data-d="-1" data-i="'+i+'" aria-label="Remove one '+esc(t[0])+' ticket">−</button><output>'+S.qty[i]+'</output><button type="button" data-d="1" data-i="'+i+'" aria-label="Add one '+esc(t[0])+' ticket">+</button></div></div>'}).join('')+seatHtml();
+    return '<h1 class="display">'+esc(e.name)+'</h1><p class="sub2">'+dstr(e)+', '+esc(meta(e))+'</p>'+
+    '<div class="ticket-choices-heading"><h2>Choose your tickets</h2>'+ticketCurrency(e)+'</div>'+ticketCountdown(e)+
+    '<div class="ticket-choices">'+e.tiers.map(function(t,i){return t[2]===0?'':ticketChoice(e,i,S.qty[i],false)}).join('')+'</div>'+seatHtml();
   }
   function seatHtml(){var needed=reservedCount();if(!needed)return '';if(S.seatLoading)return '<section class="buyer-seats"><h3>Choose your seats</h3><p class="hint">Loading the live seating map…</p></section>';if(S.seatError)return '<section class="buyer-seats"><h3>Choose your seats</h3><p class="payerr">'+esc(S.seatError)+'</p><button class="btn btn-line" type="button" id="seat-retry">Try again</button></section>';if(!S.seatData)return '<section class="buyer-seats"><h3>Choose your seats</h3><p class="hint">Loading the live seating map…</p></section>';
     var wanted=reservedTicketIds(),groups={};S.seatData.forEach(function(s){if(!wanted[String(s.ticket_id)])return;var key=s.section||'Seating';(groups[key]||(groups[key]=[])).push(s)});var selected={};S.seats.forEach(function(id){selected[id]=1});
@@ -668,7 +696,7 @@ function renderCheckout(e){
     var n={choose:0,details:1,form:2}[S.stage];
     view.innerHTML=stepsBar(n,!!(RF&&anyQs()))+'<div class="chgrid st-'+S.stage+'"><div class="panel">'+(S.stage==='choose'?chooseHtml():S.stage==='form'?formHtml():detailsWrap())+'</div>'+summary()+'</div>';
     bind();
-    if(S.stage==='choose')loadSeats();
+    if(S.stage==='choose'){cdTick();loadSeats()}
     if(focusSel){var f=view.querySelector(focusSel);if(f)f.focus()}
   }
   /* Tica: hand the order to the server, then go to the chosen gateway or the confirmation page. */
@@ -2063,7 +2091,15 @@ function ticketCategoryRows(){
 }
 function drawTicketing(){
   var info=D.ticketing||{summary:{},categories:[]},s=info.summary||{},cats=info.categories||[];
-  $('tk-stats').innerHTML=[['Tickets sold',s.sold||0,'Issued and valid'],['Available',s.available||0,'Across limited categories'],['Numbered',s.numbered||0,'Permanent ticket numbers'],['Reserved seats',s.seated||0,'Assigned seat records'],['Ticket revenue',N(s.revenue||0),'Completed and free orders']].map(function(x){return '<article class="t-card t-stat"><span class="t-stat__label">'+x[0]+'</span><b class="t-stat__value">'+esc(String(x[1]))+'</b><span class="t-stat__note">'+x[2]+'</span></article>'}).join('');
+  $('tk-stats').innerHTML=[
+    ['Tickets sold',s.sold],
+    ['Available',s.available],
+    ['Numbered tickets',s.numbered],
+    ['Reserved seats',s.seated],
+    ['Ticket revenue',N(s.revenue||0)]
+  ].map(function(metric){
+    return '<div><dt>'+metric[0]+'</dt><dd>'+esc(String(metric[1]||0))+'</dd></div>';
+  }).join('');
   var eventNames={};cats.forEach(function(t){eventNames[t.eventId]=t.event});
   var eventOptions=Object.keys(eventNames).map(function(id){return '<option value="'+id+'">'+esc(eventNames[id])+'</option>'}).join('');
   if($('tk-cat-event').options.length<2)$('tk-cat-event').insertAdjacentHTML('beforeend',eventOptions);

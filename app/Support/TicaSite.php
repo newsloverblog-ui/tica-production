@@ -173,14 +173,6 @@ final class TicaSite
     self::$cache = null;
   }
 
-  public static function reset(string $area): void
-  {
-    $stored = json_decode((string) Basic::query()->value('tica_site'), true) ?: [];
-    unset($stored[$area]);
-    Basic::query()->update(['tica_site' => json_encode($stored, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)]);
-    self::$cache = null;
-  }
-
   /** Images an admin uploads are kept here and served from /assets/tica-ui/site. */
   public static function imageUrl(string $path): string
   {

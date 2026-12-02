@@ -38,10 +38,6 @@ use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
 {
-  public const REPORT_PERMISSIONS = [
-    'Event Bookings', 'Lifetime Earning', 'Total Profit', 'Transaction', 'Organizer Mangement', 'Customer Management',
-  ];
-
   public function login()
   {
     return view('backend.login');
@@ -165,16 +161,6 @@ class AdminController extends Controller
     return view('backend.admin.dashboard', [
       'overview' => (new \App\Services\TicaUi\AdminOverview((int) $language->id))->build(),
     ]);
-  }
-
-  public function changeTheme(Request $request)
-  {
-    DB::table('basic_settings')->updateOrInsert(
-      ['uniqid' => 12345],
-      ['admin_theme_version' => $request->admin_theme_version]
-    );
-
-    return redirect()->back();
   }
 
   public function editProfile()
