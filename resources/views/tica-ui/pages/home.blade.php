@@ -64,9 +64,13 @@
     <div class="spot" role="group" aria-roledescription="carousel" aria-label="Featured events">
       <div class="spot-flyer" id="spot-flyer" aria-hidden="true"></div>
       <div class="spot-body">
-        <div class="spot-copy"><span class="spot-kicker">Featured event</span>
-        <h2 id="spot-name"></h2>
-        <p id="spot-meta"></p></div><div class="spot-live"><div id="spot-cd"></div><div class="stk" id="spot-stock"></div></div>
+        <div class="spot-copy">
+          <span class="spot-kicker">Featured event</span>
+          <h2 id="spot-name"></h2>
+          <p id="spot-date"></p>
+          <p id="spot-meta"></p>
+        </div>
+        <div class="spot-live"><div id="spot-cd"></div><div class="stk" id="spot-stock"></div></div>
         <div class="spot-buy">
           <b id="spot-price"></b>
           <a class="btn btn-hot" id="spot-link" href="/discover">Get tickets</a>
@@ -83,7 +87,7 @@
 
   <!-- Browse by category -->
 @endverbatim
-  <div class="wrap h-sec"{!! $tsOff('categories') !!}>
+  <div class="wrap h-sec home-categories"{!! $tsOff('categories') !!}>
 @verbatim
 
     <h2 class="display">Browse by category</h2>

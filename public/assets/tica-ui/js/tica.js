@@ -119,9 +119,16 @@ function row(e){
 });
 
 var CICON={shows:'<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',campus:'<path d="M3 9l9-4 9 4-9 4-9-4z"/><path d="M7 11v5c3 2 7 2 10 0v-5"/>',faith:'<path d="M12 21c-4-3-6-6-6-9 0-3 3-6 6-9 3 3 6 6 6 9 0 3-2 6-6 9z"/>',conf:'<rect x="3" y="4" width="18" height="12" rx="1"/><path d="M12 16v5M8 21h8"/>',party:'<path d="M5 3h14l-7 9-7-9z"/><path d="M12 12v8M8 21h8"/>',arts:'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1"/><circle cx="14" cy="8" r="1"/><circle cx="16" cy="13" r="1"/>',sport:'<circle cx="14" cy="5" r="2"/><path d="M5 20l4-6 3 2 2-5-4-2-3 3M14 11l3 3h3"/>'};
-$('home-cats').innerHTML=Object.keys(CATS).map(function(k){return [k,EV.filter(function(e){return e.cat===k}).length]}).sort(function(a,b){return b[1]-a[1]}).slice(0,7).map(function(x){return x[0]}).map(function(k){
-  var n=EV.filter(function(e){return e.cat===k}).length;
-  return '<a class="catc" href="'+esc(discoverUrl({category:k}))+'"><i><svg viewBox="0 0 24 24" aria-hidden="true">'+(CATSVG[k]||CICON[iconKey(k)])+'</svg></i><b>'+esc(CATS[k])+'</b><small>'+n+(n===1?' event':' events')+'</small></a>';
+var categoryIcons={
+  career:'<path d="M6 18 18 6M8 6h10v10"/>',
+  wedding:'<path d="M20 12 12 20 4 12a5 5 0 0 1 8-6 5 5 0 0 1 8 6Z"/>',
+  business:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M2 13h20"/>',
+  rave:CICON.shows
+};
+$('home-cats').innerHTML=Object.keys(CATS).map(function(k){return [k,EV.filter(function(e){return e.cat===k}).length]}).sort(function(a,b){return b[1]-a[1]}).slice(0,6).map(function(entry){
+  var k=entry[0],label=CATS[k],iconKeyName=label.toLowerCase().replace(/^(wedding|rave)s$/,'$1');
+  var icon=Object.hasOwn(categoryIcons,iconKeyName)?categoryIcons[iconKeyName]:CICON[iconKey(k)];
+  return '<a class="catc" href="'+esc(discoverUrl({category:k}))+'"><i><svg viewBox="0 0 24 24" aria-hidden="true">'+(CATSVG[k]||icon)+'</svg></i><b>'+esc(label)+'</b></a>';
 }).join('');
 /* Homepage rotation runs only while the relevant content is visible and idle. */
 var homePage=document.querySelector('.page[data-page="home"]');
@@ -191,13 +198,15 @@ var spotList=EV.filter(function(e){return e.featured&&!e.sold}).concat(EV.filter
 if(!spotList.length)spotList=EV.slice(0,3);
 function spot(){
   var e=spotList[spotI];
-  ['spot-flyer','spot-name','spot-meta'].forEach(function(i){var n=$(i);n.classList.remove('swap');void n.offsetWidth;n.classList.add('swap')});
+  ['spot-flyer','spot-name','spot-date','spot-meta'].forEach(function(i){var n=$(i);n.classList.remove('swap');void n.offsetWidth;n.classList.add('swap')});
   $('spot-flyer').innerHTML=e.art;$('spot-name').textContent=e.name;
-  $('spot-meta').textContent=dstr(e)+', '+e.time+', '+e.venue+(sameCity(e)?'':', '+e.city);
+  $('spot-date').textContent=[dstr(e),e.time].filter(Boolean).join(' · ');
+  $('spot-meta').textContent=[e.venue,sameCity(e)?'':e.city].filter(Boolean).join(', ');
   $('spot-price').textContent=(e.tiers.length>1?'From ':'')+e.price;
   $('spot-link').href='/event/'+e.slug;
   $('spot-link').textContent=e.sold?'View event':'Get tickets';
-  $('spot-cd').innerHTML=cdFull(e);$('spot-stock').dataset.stock=e.slug;$('spot-stock').innerHTML=stockHtml(e);cdTick();
+  $('spot-cd').innerHTML=e.countdown?cdFull(e):'';
+  var stock=$('spot-stock');stock.dataset.stock=e.slug;stock.hidden=!!(e.hideStock||e.unlimited);stock.innerHTML=stockHtml(e);cdTick();
   $('spot-count').textContent=(spotI+1)+' of '+spotList.length;
 }
 function moveSpot(direction,announce){

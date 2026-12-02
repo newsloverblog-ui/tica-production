@@ -107,7 +107,7 @@ class TicaWebsiteCmsTest extends TestCase
         $this->assertStringContainsString('enterkeyhint="search"', $searchMarkup);
         $this->assertStringNotContainsString('Pause animations', $home);
         $this->assertStringNotContainsString('d-format', $discover . $script);
-        $this->assertStringContainsString('--featured-square: clamp(280px, 30vw, 340px)', $styles);
+        $this->assertStringContainsString('--featured-square: clamp(200px, 25vw, 256px)', $styles);
         $this->assertStringContainsString('aspect-ratio: 1 / 1 !important', $styles);
     }
 
