@@ -26,8 +26,9 @@ const ADMIN = [
   '/admin/payment-gateways/online-gateways',
   '/admin/basic-settings/mail-templates',
   '/admin/advertise/tica-promotions', '/admin/support/tickets',
+  '/admin/basic-settings/logo', '/admin/basic-settings/favicon', '/admin/basic-settings/currency',
 ];
-const PUBLIC = ['/', '/discover', '/login', '/pricing'];
+const PUBLIC = ['/', '/discover', '/login', '/signup', '/forgot', '/pricing', '/about', '/how', '/contact', '/blog', '/organizers', '/policies/privacy'];
 
 const plan: Record<Role, string[]> = {
   guest: [...PUBLIC, '/dashboard', '/organizer/finance', '/admin/dashboard'],
@@ -37,7 +38,7 @@ const plan: Record<Role, string[]> = {
   finance: ORGANISER,
   gate: ['/checkin', '/scanner/workspace', '/dashboard', '/dashboard/payouts'],
   admin: ADMIN,
-  customer: ['/account', '/account#orders', '/account#saved', '/account#profile', '/account#help', '/tickets'],
+  customer: ['/account', '/account#orders', '/account#saved', '/account#profile', '/account#help', '/tickets', '/customer/my-data'],
 };
 
 for (const [role, paths] of Object.entries(plan) as [Role, string[]][]) {
@@ -62,7 +63,7 @@ for (const [role, paths] of Object.entries(plan) as [Role, string[]][]) {
           await expect(page.locator('.h-org')).toHaveCSS('font-weight', '400');
           await expect(page.getByRole('button', { name: 'Search events', exact: true })).toHaveCSS('font-weight', '600');
           await expect(page.locator('.spot-body h2')).toHaveCSS('font-family', /Montserrat/);
-          await expect(page.locator('.spot-kicker')).toHaveCSS('font-size', '13px');
+          await expect(page.locator('.spot-kicker')).toHaveCSS('font-size', '12px');
           await expect(page.locator('.ft-nav h2').first()).toHaveCSS('font-family', /Montserrat/);
           await expect(page.locator('#h-q')).toHaveCSS('font-family', /Montserrat/);
           await expect(page.locator('#h-q')).toHaveCSS('font-size', '16px');
@@ -106,15 +107,23 @@ for (const [role, paths] of Object.entries(plan) as [Role, string[]][]) {
           await expect(page.locator('.cd-actions .cd-btn').first()).toHaveCSS('font-family', /Montserrat/);
           await expect(page.locator('.cd-card h2').first()).toHaveCSS('font-family', /Montserrat/);
           await expect(page.locator('.cd-card h2').first()).toHaveCSS('font-weight', '600');
-          await expect(page.locator('.cd-period h2')).toHaveCSS('font-weight', '700');
           await expect(page.locator('.cd-kpi-value').first()).toHaveCSS('font-family', /Montserrat/);
           await expect(page.locator('.cd-kpi-value').first()).toHaveCSS('font-variant-numeric', 'tabular-nums');
-          await expect(page.locator('.cd-kpi-value').first()).toHaveCSS('font-weight', '600');
+          await expect(page.locator('.cd-kpi-value').first()).toHaveCSS('font-weight', '700');
+          await expect(page.locator('.cd-btn.primary')).toHaveCSS('background-color', 'rgb(47, 91, 216)');
         }
         if (role === 'admin' && path === '/admin/transcation') {
           const filter = page.locator('.transaction-filters input').first();
           await expect(filter).toHaveCSS('font-family', /Montserrat/);
           await expect(filter).toHaveCSS('font-size', '16px');
+        }
+        if (role === 'admin' && /^\/admin\/basic-settings\/(logo|favicon)$/.test(path)) {
+          await expect(page).toHaveURL(/\/admin\/website\?tab=branding$/);
+          await expect(page.getByRole('heading', { name: 'Brand identity' })).toBeVisible();
+        }
+        if (role === 'admin' && path === '/admin/basic-settings/currency') {
+          await expect(page).toHaveURL(/\/admin\/platform-settings#ta-cur-h$/);
+          await expect(page.getByRole('heading', { name: 'Currencies', exact: true })).toBeVisible();
         }
         if (role === 'owner' && path === '/dashboard') {
           await expect(page.locator('#db-hi')).toHaveCSS('font-family', /Montserrat/);
@@ -126,7 +135,7 @@ for (const [role, paths] of Object.entries(plan) as [Role, string[]][]) {
         if (role === 'owner' && path === '/organizer/finance') {
           await expect(page.locator('#fin-balance-h')).toHaveCSS('font-family', /Montserrat/);
           await expect(page.locator('#fin-balance-h')).toHaveCSS('font-variant-numeric', 'tabular-nums');
-          await expect(page.locator('#fin-balance-h')).toHaveCSS('font-weight', '600');
+          await expect(page.locator('#fin-balance-h')).toHaveCSS('font-weight', '700');
         }
         if (role === 'guest' && path === '/discover') {
           if (test.info().project.name === 'desktop') {
@@ -262,10 +271,26 @@ for (const [role, paths] of Object.entries(plan) as [Role, string[]][]) {
           await expect(page).toHaveURL(/\/account#tickets$/);
           await expect(page.locator('.acd-p[data-p="tickets"]')).toBeVisible();
         }
+        if (role === 'customer' && path === '/account') {
+          await expect(page.locator('#ac-hi')).toHaveCSS('font-family', /Montserrat/);
+          await expect(page.getByRole('button', { name: /^Upcoming/ })).toHaveCSS('background-color', 'rgb(47, 91, 216)');
+          const findOrder = page.getByRole('link', { name: 'Find an order' });
+          await findOrder.click();
+          await expect(page.locator('.acd-p[data-p="orders"]')).toBeVisible();
+          await page.goto(path);
+        }
         await page.waitForTimeout(400);
         expect(problems, problems.join('\n')).toEqual([]);
         if (test.info().project.name === 'mobile') await noSidewaysScroll(page);
         await shot(page, `${role}${path.replace(/[^a-z0-9]+/gi, '-')}`);
+        if (test.info().project.name === 'desktop' && [
+          'guest:/', 'guest:/discover', 'customer:/account',
+          'owner:/dashboard', 'owner:/dashboard/tickets', 'owner:/dashboard/promote',
+          'admin:/admin/dashboard', 'admin:/admin/advertise/tica-promotions',
+        ].includes(`${role}:${path}`)) {
+          await page.setViewportSize({ width: 768, height: 900 });
+          await noSidewaysScroll(page);
+        }
       });
     }
   });
@@ -368,9 +393,14 @@ test('checkout fits an intact naira total at 320px', async ({ page }) => {
 
   const checkout = page.locator('#checkout-view');
   await expect(checkout.locator('h1')).toHaveCSS('font-family', /Montserrat/);
+  const continueButton = checkout.getByRole('button', { name: 'Continue', exact: true });
+  await expect(continueButton).toBeDisabled();
+  await checkout.getByRole('button', { name: /^Add one .* ticket$/ }).first().click();
+  await expect(continueButton).toBeEnabled();
+  await expect(continueButton).toHaveCSS('background-color', 'rgb(47, 91, 216)');
   const total = checkout.locator('.sumtotal > :last-child');
   await expect(total).toHaveCSS('font-family', /Montserrat/);
-  await expect(total).toHaveCSS('font-weight', '600');
+  await expect(total).toHaveCSS('font-weight', '750');
   await expect(total).toHaveCSS('font-variant-numeric', 'tabular-nums');
   const lines = await total.evaluate(async amount => {
     amount.textContent = '₦1,234,567,890,123.45';
@@ -383,4 +413,43 @@ test('checkout fits an intact naira total at 320px', async ({ page }) => {
   });
   expect(lines).toEqual([1, 1]);
   await noSidewaysScroll(page);
+});
+
+test('public event URLs use category and name and keep legacy links working', async ({ page }) => {
+  await page.goto('/');
+  const event = await page.evaluate(() => {
+    type Event = { slug: string; publicPath: string; name: string };
+    return (window as Window & { TICA_EVENTS?: Event[] }).TICA_EVENTS?.[0];
+  });
+  expect(event, 'QA must provide a public event').toBeTruthy();
+  const { slug, publicPath, name } = event!;
+  expect(publicPath).toMatch(/^\/event\/[a-z0-9-]+\/[a-z0-9-]*[a-z-][a-z0-9-]*$/);
+
+  const legacy = await page.request.get('/event/' + slug + '?ref=DEMO', { maxRedirects: 0 });
+  expect(legacy.status()).toBe(301);
+  expect(new URL(legacy.headers().location).pathname).toBe(publicPath);
+  expect(new URL(legacy.headers().location).search).toBe('?ref=DEMO');
+
+  const canonical = await page.goto(publicPath);
+  expect(canonical?.status()).toBe(200);
+  await expect(page.locator('[data-page="event"]').getByRole('heading', { name, exact: true })).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new URL(publicPath, page.url()).href);
+});
+
+test('public organizer profiles keep event cards and contact details inside the viewport', async ({ page }) => {
+  await page.goto('/organizers');
+  const profile = page.locator('a[href*="/organizer/details/"]').first();
+  const href = await profile.getAttribute('href');
+  expect(href, 'QA must provide a public organizer profile').toBeTruthy();
+  await page.goto(href!);
+  await page.locator('.tica-organizer-profile').waitFor();
+  await expect(page.locator('.widget-author-details')).toBeVisible();
+  await expect(page.locator('footer.ft')).toHaveCSS('background-color', 'rgb(11, 36, 71)');
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await noSidewaysScroll(page);
+    const contact = await page.locator('.widget-author-details').boundingBox();
+    expect(contact?.x ?? -1).toBeGreaterThanOrEqual(0);
+    expect((contact?.x ?? width) + (contact?.width ?? 1)).toBeLessThanOrEqual(width);
+  }
 });

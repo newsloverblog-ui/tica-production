@@ -25,17 +25,15 @@ class BookingTicketDeliveryService
 
     public function assertDeliverable(Booking $booking): void
     {
-        if (!in_array((string) $booking->paymentStatus, ['completed', 'free', '1'], true)) {
-            throw new DomainException('Tickets can only be resent for a completed or free booking.');
+        $this->assertDownloadable($booking);
+        if (!filter_var($booking->email, FILTER_VALIDATE_EMAIL)) {
+            throw new DomainException('The booking does not have a valid delivery email address.');
         }
-        if ($booking->refund_status === 'refunded') {
-            throw new DomainException('This booking has been fully refunded and its tickets are no longer active.');
-        }
+    }
 
-        $lifecycle = Event::query()->whereKey($booking->event_id)->value('lifecycle_status') ?: 'scheduled';
-        if (in_array($lifecycle, ['cancelled', 'cancellation_pending'], true)) {
-            throw new DomainException('Tickets cannot be resent while this event is cancelled or under cancellation review.');
-        }
+    public function assertDownloadable(Booking $booking): void
+    {
+        $this->assertViewable($booking);
         $ticketUnits = $booking->ticketUnits();
         $activeBookingRecipientTicket = (clone $ticketUnits)
             ->where('status', 'issued')
@@ -49,8 +47,20 @@ class BookingTicketDeliveryService
         if ((clone $ticketUnits)->exists() && !$activeBookingRecipientTicket) {
             throw new DomainException('This booking has no active tickets available for delivery.');
         }
-        if (!filter_var($booking->email, FILTER_VALIDATE_EMAIL)) {
-            throw new DomainException('The booking does not have a valid delivery email address.');
+    }
+
+    public function assertViewable(Booking $booking): void
+    {
+        if (!in_array(strtolower((string) $booking->paymentStatus), ['completed', 'paid', 'free', '1'], true)) {
+            throw new DomainException('Your tickets will be available once payment is confirmed.');
+        }
+        if ($booking->refund_status === 'refunded') {
+            throw new DomainException('This booking has been fully refunded and its tickets are no longer active.');
+        }
+
+        $lifecycle = Event::query()->whereKey($booking->event_id)->value('lifecycle_status');
+        if (in_array($lifecycle, ['cancelled', 'cancellation_pending'], true)) {
+            throw new DomainException('Tickets are unavailable while this event is cancelled or under cancellation review.');
         }
     }
 

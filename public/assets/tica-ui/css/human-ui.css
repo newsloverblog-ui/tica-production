@@ -5,11 +5,11 @@
   --tica-surface: #ffffff;
   --tica-ink: #14213a;
   --tica-copy: #46546a;
-  --tica-muted: #758197;
+  --tica-muted: var(--tica-text-muted);
   --tica-line: #dfe4eb;
-  --tica-blue: #2f5bd3;
-  --tica-blue-hover: #264db8;
-  --tica-blue-soft: #eef2fc;
+  --tica-blue: var(--tica-primary);
+  --tica-blue-hover: var(--tica-primary-hover);
+  --tica-blue-soft: var(--tica-primary-soft);
   --tica-orange: #d98232;
   --tica-orange-soft: #fff5ea;
   --tica-danger: #b42318;
@@ -580,3 +580,7 @@ body.tica-front-ui :where(.container, .container-fluid) {
   .org-metric { border-right: 0; border-bottom: 1px solid var(--tica-line); }
   .org-metric:last-child { border-bottom: 0; }
 }
+
+.tica-customer-impersonation{display:flex;align-items:center;justify-content:center;gap:18px;min-height:44px;padding:8px 20px;border-bottom:1px solid #d8e1f3;background:#eef3fd;color:#173a78;font-size:14px;font-weight:600}
+.tica-customer-impersonation form{margin:0}.tica-customer-impersonation button{min-height:32px;padding:0 13px;border:1px solid var(--tica-primary, #2c55d3);border-radius:7px;background:#fff;color:#244ab7;font:inherit;cursor:pointer}.tica-customer-impersonation button:hover{background:#f8faff}
+@media(max-width:560px){.tica-customer-impersonation{align-items:flex-start;flex-direction:column;gap:7px;padding:10px 14px}.tica-customer-impersonation button{width:100%}}

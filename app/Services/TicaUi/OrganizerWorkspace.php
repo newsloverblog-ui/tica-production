@@ -274,6 +274,7 @@ class OrganizerWorkspace
     return [
       'id' => $event['id'],
       'slug' => $event['slug'],
+      'publicPath' => $event['publicPath'],
       'name' => $event['name'],
       'art' => $event['art'],
       'ts' => $event['ts'],

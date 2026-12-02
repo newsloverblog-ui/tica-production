@@ -7,14 +7,14 @@
   --color-surface: #ffffff;
   --color-background: #f6f8fc;
   --color-tint: #f6f8fc;
-  --color-primary: #2f5bd3;
-  --color-primary-soft: #eef2ff;
-  --color-blue: #2f5bd3;
+  --color-primary: var(--tica-primary);
+  --color-primary-soft: var(--tica-primary-soft);
+  --color-blue: var(--tica-primary);
   --color-navy: #12213a;
   --color-orange: #f5a524;
   --color-accent: #f5a524;
   --color-peach: #fff7e8;
-  --color-soft: #667085;
+  --color-soft: var(--tica-text-muted);
   --color-on-dark: #eef2ff;
   --color-line: #e3e8f1;
   --color-success: #15704a;
@@ -37,7 +37,7 @@ img { display:block; max-width:100%; }
 .dashboard-page .section,[data-tica-react="account-settings"] .section,[data-tica-react="support"] .section { padding-block:clamp(32px,4vw,56px); }
 .section { padding-block:clamp(64px,8vw,112px); }
 .display { font-weight:650; letter-spacing:-.028em; line-height:1.08; text-wrap:balance; }
-.focus-ring:focus-visible { outline:3px solid #2f5bd3; outline-offset:3px; }
+.focus-ring:focus-visible { outline:2px solid var(--tica-primary); outline-offset:3px; }
 .noise { background-image:none; }
 [data-tica-react] a.bg-white,[data-tica-react] a.bg-orange { color:#0b2447!important; }
 [data-tica-react] [class*="uppercase"][class*="tracking"] { display:none; }
@@ -46,12 +46,12 @@ img { display:block; max-width:100%; }
 [data-tica-react] .rounded-2xl,[data-tica-react] .rounded-\[20px\],[data-tica-react] .rounded-\[22px\],[data-tica-react] .rounded-\[24px\],[data-tica-react] .rounded-\[28px\] { border-radius:.75rem; }
 [data-tica-react] [class*="bg-[radial-gradient"] { background-image:none!important; }
 [data-tica-react] [class*="hover:-translate"]:hover { transform:none; }
-.tica-prose { color:#526079; font-size:1.0625rem; line-height:1.85; }
+.tica-prose { color:var(--tica-text-muted); font-size:1.0625rem; line-height:1.75; }
 .tica-prose h2,.tica-prose h3,.tica-prose h4 { color:#0b2447; font-weight:650; letter-spacing:-.02em; line-height:1.15; margin:2rem 0 .75rem; }
 .tica-prose h2 { font-size:clamp(1.75rem,3vw,2.5rem); }
 .tica-prose h3 { font-size:1.5rem; }
 .tica-prose p,.tica-prose ul,.tica-prose ol,.tica-prose blockquote { margin:1rem 0; }
-.tica-prose a { color:#0f4c9e; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+.tica-prose a { color:var(--tica-primary); font-weight:600; text-decoration:underline; text-underline-offset:3px; }
 .tica-prose img { border-radius:1.25rem; margin:2rem auto; }
 .tica-prose ul,.tica-prose ol { padding-left:1.5rem; }
 .tica-prose ul { list-style:disc; }.tica-prose ol { list-style:decimal; }

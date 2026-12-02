@@ -8,14 +8,14 @@
   <style>
     .payment-recovery-shell {
       min-height: 68vh;
-      padding: 72px 0 96px;
-      background: #f7f8fb;
+      padding: clamp(36px, 7vw, 72px) 0;
+      background: var(--tint);
     }
     .payment-recovery-card {
       max-width: 720px;
       margin: 0 auto;
-      padding: clamp(28px, 5vw, 52px);
-      border: 1px solid #e4e7ee;
+      padding: clamp(18px, 5vw, 40px);
+      border: 1px solid var(--line);
       border-radius: 16px;
       background: #fff;
     }
@@ -26,53 +26,52 @@
       margin-bottom: 24px;
       place-items: center;
       border-radius: 12px;
-      color: #081426;
-      background: #fe9b59;
+      background: var(--tica-primary-soft);
+      color: var(--tica-primary);
       font-size: 22px;
     }
     .payment-recovery-card h1 {
       margin: 0 0 12px;
-      color: #081426;
-      font-size: clamp(30px, 5vw, 44px);
-      line-height: 1.08;
+      color: var(--ink);
+      font: var(--tica-text-dashboard-title);
     }
     .payment-recovery-card .lead-copy {
       max-width: 590px;
       margin-bottom: 28px;
-      color: #586174;
-      font-size: 17px;
-      line-height: 1.65;
+      color: var(--tica-text-muted);
+      font: var(--tica-text-body);
     }
     .payment-recovery-summary {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 1px;
       overflow: hidden;
-      margin-bottom: 24px;
-      border: 1px solid #e4e7ee;
+      margin: 0 0 24px;
+      border: 1px solid var(--line);
       border-radius: 12px;
-      background: #e4e7ee;
+      background: var(--line);
     }
     .payment-recovery-summary > div {
       min-width: 0;
       padding: 16px 18px;
       background: #fff;
     }
-    .payment-recovery-summary span {
-      display: block;
+    .payment-recovery-summary dt {
       margin-bottom: 4px;
-      color: #7a8292;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: .08em;
-      text-transform: uppercase;
+      color: var(--tica-text-muted);
+      font: var(--tica-text-label);
     }
-    .payment-recovery-summary strong {
-      display: block;
+    .payment-recovery-summary dd {
+      margin: 0;
       overflow-wrap: anywhere;
-      color: #081426;
-      font-size: 16px;
+      color: var(--ink);
+      font: var(--tica-text-body-sm);
     }
+    .payment-recovery-summary dd.is-amount {
+      font: var(--tica-text-order-total);
+      font-variant-numeric: tabular-nums;
+    }
+    .payment-recovery-summary dd.is-status { font-weight: 600; }
     .payment-recovery-alert {
       margin-bottom: 22px;
       padding: 14px 16px;
@@ -89,25 +88,25 @@
       align-items: center;
       justify-content: center;
       padding: 12px 21px;
-      border: 1px solid #081426;
+      border: 1px solid var(--tica-primary);
       border-radius: 10px;
       color: #fff;
-      background: #081426;
-      font-weight: 700;
+      background: var(--tica-primary);
+      font: var(--tica-text-button);
       transition: background-color .18s ease, border-color .18s ease;
     }
-    .payment-recovery-actions .action:hover,
-    .payment-recovery-actions .action:focus {
+    .payment-recovery-actions .action:hover {
       color: #fff;
-      background: #142847;
-      border-color: #142847;
+      background: var(--tica-primary-hover);
+      border-color: var(--tica-primary-hover);
     }
-    .payment-recovery-actions .action.secondary { color: #081426; background: #fff; }
+    .payment-recovery-actions .action:focus-visible { outline: 2px solid var(--tica-primary); outline-offset: 3px; }
+    .payment-recovery-actions .action.secondary { color: var(--tica-primary); background: #fff; }
+    .payment-recovery-actions .action.secondary:hover { background: var(--tica-primary-soft); }
     .payment-recovery-note {
       margin: 22px 0 0;
-      color: #727b8c;
-      font-size: 13px;
-      line-height: 1.55;
+      color: var(--tica-text-muted);
+      font: var(--tica-text-caption);
     }
     @media (max-width: 575px) {
       .payment-recovery-shell { padding: 42px 0 72px; }
@@ -149,24 +148,24 @@
           <div class="payment-recovery-alert" role="status">{{ session('success') }}</div>
         @endif
 
-        <div class="payment-recovery-summary" aria-label="{{ __('Payment attempt details') }}">
+        <dl class="payment-recovery-summary" aria-label="{{ __('Payment attempt details') }}">
           <div>
-            <span>{{ __('Amount') }}</span>
-            <strong>{{ strtoupper($intent->currency) }} {{ number_format((float) $intent->amount, 2) }}</strong>
+            <dt>{{ __('Amount') }}</dt>
+            <dd class="is-amount">{{ strtoupper($intent->currency) }} {{ number_format((float) $intent->amount, 2) }}</dd>
           </div>
           <div>
-            <span>{{ __('Status') }}</span>
-            <strong>{{ $statusLabels[$intent->status] ?? __(ucfirst(str_replace('_', ' ', $intent->status))) }}</strong>
+            <dt>{{ __('Status') }}</dt>
+            <dd class="is-status">{{ $statusLabels[$intent->status] ?? __(ucfirst(str_replace('_', ' ', $intent->status))) }}</dd>
           </div>
           <div>
-            <span>{{ __('Email') }}</span>
-            <strong>{{ $intent->email }}</strong>
+            <dt>{{ __('Email') }}</dt>
+            <dd>{{ $intent->email }}</dd>
           </div>
           <div>
-            <span>{{ __('Reference') }}</span>
-            <strong>{{ $intent->reference }}</strong>
+            <dt>{{ __('Reference') }}</dt>
+            <dd>{{ $intent->reference }}</dd>
           </div>
-        </div>
+        </dl>
 
         <div class="payment-recovery-actions">
           @unless ($intent->status === 'expired')

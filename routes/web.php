@@ -207,6 +207,7 @@ Route::prefix('/customer')->middleware('auth:customer', 'Deactive:customer', 'ch
   Route::get('/wishlist', 'FrontEnd\CustomerController@wishlist')->name('customer.wishlist');
   Route::get('/my-bookings', 'FrontEnd\Event\CustomerBookingController@my_booking')->name('customer.booking.my_booking');
   Route::get('/booking/details/{id}', 'FrontEnd\Event\CustomerBookingController@details')->name('customer.booking_details');
+  Route::get('/booking/{id}/manage', 'FrontEnd\Event\CustomerBookingController@manage')->name('customer.booking.manage');
   Route::get('/booking/{id}/invoice', 'FrontEnd\Event\CustomerBookingController@invoice')->name('customer.booking_invoice');
   Route::get('/booking/{id}/tickets.pdf', 'FrontEnd\Event\CustomerBookingController@currentTickets')
     ->middleware('throttle:6,1')->name('customer.booking.current-tickets');
@@ -388,6 +389,9 @@ Route::middleware('change.lang')->group(function () {
     ->whereNumber('event')
     ->name('event.share-card');
   Route::get('event/{slug}/{id}', 'FrontEnd\TicaUiController@event')->whereNumber('id')->name('event.details');
+  Route::get('event/{category}/{eventSlug}', 'FrontEnd\TicaUiController@publicEvent')
+    ->where(['category' => '[a-z0-9-]+', 'eventSlug' => '[a-z0-9-]+'])
+    ->name('tica.event');
   Route::get('checkout/{slug}/{id}', 'FrontEnd\TicaUiController@checkout')->whereNumber('id')->name('tica.checkout');
   Route::post('event/{event}/waitlist', 'FrontEnd\EventWaitlistController@store')
     ->middleware('throttle:10,1')

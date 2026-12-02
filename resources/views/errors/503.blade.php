@@ -17,25 +17,26 @@
 
     {{-- 503 css --}}
     <link rel="stylesheet" href="{{ asset('assets/admin/css/503.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/tica-ui/css/typography.css') }}?v={{ tica_asset_version('assets/tica-ui/css/typography.css') }}">
   </head>
 
   <body>
-    <div class="container">
+    <main class="container">
       <div class="content">
         <div class="row mt-4">
           <div class="col-lg-4 offset-lg-4">
             <div class="maintanance-img-wrapper">
-              <img src="{{ asset('assets/admin/img/' . $info->maintenance_img) }}" alt="image">
+              <img src="{{ asset('assets/admin/img/' . $info->maintenance_img) }}" alt="">
             </div>
           </div>
         </div>
 
         <div class="row mt-3">
           <div class="col-lg-8 offset-lg-2">
-            <h3 class="maintanance-txt">{!! nl2br($info->maintenance_msg) !!}</h3>
+            <h1 class="maintanance-txt">{!! nl2br($info->maintenance_msg) !!}</h1>
           </div>
         </div>
       </div>
-    </div>
+    </main>
   </body>
 </html>

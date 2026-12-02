@@ -9,6 +9,14 @@
   <link rel="stylesheet" href="{{ asset('assets/front/css/fontawesome.5.9.0.min.css') }}">
   <link rel="stylesheet" href="{{ asset('assets/front/css/bootstrap.4.5.3.min.css') }}">
   @yield('custom-style')
+  <style>
+    :root {
+      --registration-brand: {{ $embedSetting->accent_color }};
+      --registration-brand-hover: {{ $embedSetting->accent_color }};
+      --registration-on-brand: {{ $embedSetting->accentTextColor() }};
+      --registration-soft: {{ $embedSetting->background_color }};
+    }
+  </style>
   <link rel="stylesheet" href="{{ asset('assets/tica-ui/css/typography.css') }}?v={{ tica_asset_version('assets/tica-ui/css/typography.css') }}">
 </head>
 <body class="tica-embed-ui @yield('body-class')">

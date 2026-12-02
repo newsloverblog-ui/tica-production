@@ -11,6 +11,7 @@ use App\Models\SeatingRow;
 use App\Models\SeatingSection;
 use App\Services\EventTicketPurchaseLimitService;
 use App\Services\SeatReservationService;
+use App\Services\TicketDocumentService;
 use App\Services\TicketIssuanceService;
 use App\Services\TicketNumberAllocator;
 use Illuminate\Database\QueryException;
@@ -79,6 +80,30 @@ class AdvancedTicketingModuleTest extends TestCase
         $this->assertDatabaseCount('ticket_number_allocations', 0);
     }
 
+    public function test_combo_documents_show_total_admissions_and_one_qr_per_guest(): void
+    {
+        $combo = $this->ticket('Couple pass', 'PAIR', 10);
+        $combo->update(['admits' => 2, 'design_settings' => ['show_logo' => false]]);
+        $booking = $this->booking([
+            ['ticket_id' => $combo->id, 'name' => 'Couple pass', 'qty' => 1],
+        ], 2);
+
+        $units = app(TicketDocumentService::class)->generateQrCodes($booking);
+        $this->assertCount(2, $units);
+        $this->assertCount(2, $units->pluck('qr_data_uri')->unique());
+        foreach ($units as $ticket) {
+            $html = view('frontend.event.partials.admission-ticket', [
+                'booking' => $booking, 'ticket' => $ticket,
+                'event' => ['title' => 'Live show', 'date' => null, 'venue' => null, 'artwork' => '/flyer.jpg'],
+            ])->render();
+            $this->assertStringContainsString('Admit one', $html);
+            $this->assertStringContainsString('admits 2 total', $html);
+            $this->assertStringContainsString('/flyer.jpg', $html);
+            $this->assertStringNotContainsString('<dt>Seat</dt>', $html);
+            $this->assertStringNotContainsString('<dt>Row</dt>', $html);
+        }
+    }
+
     public function test_database_scope_prevents_duplicate_visible_numbers_without_reusing_history(): void
     {
         $regular = $this->ticket('Regular', 'REG', 5);
@@ -107,6 +132,7 @@ class AdvancedTicketingModuleTest extends TestCase
     {
         $ticket = $this->ticket('Reserved VIP', 'VIP', 2, 'reserved');
         [$section, $row, $seat] = $this->seat($ticket);
+        $section->update(['name' => 'Main floor']);
         $ownerHash = hash('sha256', 'owner@example.com');
         $service = new SeatReservationService();
 
@@ -138,13 +164,28 @@ class AdvancedTicketingModuleTest extends TestCase
         $this->assertSame($seat->id, $unit->fresh()->seat_id);
         $this->assertSame('01', $unit->fresh()->seat_label);
         $this->assertSame('A', $unit->fresh()->row_label);
-        $this->assertSame('VIP', $unit->fresh()->section_label);
+        $this->assertSame('Main floor', $unit->fresh()->section_label);
         $this->assertDatabaseHas('seat_reservations', [
             'token' => 'second-token', 'seat_id' => $seat->id,
             'booking_id' => $booking->id, 'booking_ticket_id' => $unit->id, 'status' => 'consumed',
         ]);
         $this->assertSame($section->id, $seat->section_id);
         $this->assertSame($row->id, $seat->row_id);
+
+        $section->update(['name' => 'Balcony & Terrace']);
+        $this->assertSame('Main floor', $unit->fresh()->assignedSectionName());
+
+        // Older tickets may link to a seat without a stored section snapshot.
+        $unit->update(['section_label' => null]);
+        $ticketOnDocument = app(TicketDocumentService::class)->generateQrCodes($booking)->first();
+        $this->assertSame('Balcony & Terrace', $ticketOnDocument->assignedSectionName());
+        $html = view('frontend.event.partials.admission-ticket', [
+            'booking' => $booking,
+            'ticket' => $ticketOnDocument,
+            'event' => ['title' => 'Reserved event', 'date' => null, 'venue' => null, 'artwork' => null],
+        ])->render();
+        $this->assertStringContainsString('<dt>Section</dt>', $html);
+        $this->assertStringContainsString('<dd>Balcony &amp; Terrace</dd>', $html);
     }
 
     public function test_failed_payment_releases_the_selected_seat_for_another_checkout(): void
@@ -382,6 +423,7 @@ class AdvancedTicketingModuleTest extends TestCase
             $table->string('number_prefix')->nullable(); $table->unsignedBigInteger('number_start')->default(1);
             $table->unsignedTinyInteger('number_padding')->default(3); $table->string('number_format')->default('{PREFIX}-{NUMBER}');
             $table->string('seating_mode')->default('general_admission'); $table->json('design_settings')->nullable();
+            $table->unsignedTinyInteger('admits')->default(1); $table->string('event_type')->default('venue');
             $table->text('variations')->nullable(); $table->timestamps(); $table->softDeletes();
         });
         Schema::create('bookings', function (Blueprint $table): void {

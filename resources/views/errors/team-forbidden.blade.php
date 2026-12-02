@@ -5,16 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>{{ __('Not part of your role') }} | TICA</title>
+    <link rel="stylesheet" href="{{ asset('assets/tica-ui/css/typography.css') }}?v={{ tica_asset_version('assets/tica-ui/css/typography.css') }}">
     <style>
-      body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F5F7FC;color:#0F172A;font:400 16px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;padding:24px;box-sizing:border-box}
-      .box{max-width:460px;width:100%;background:#fff;border:1px solid #E2E8F1;border-radius:16px;padding:32px;text-align:center}
+      body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F5F7FC;color:#0F172A;font:var(--tica-text-body);padding:24px;box-sizing:border-box}
+      .box{box-sizing:border-box;max-width:460px;width:100%;background:#fff;border:1px solid #D7E0ED;border-radius:16px;padding:clamp(20px,5vw,32px);text-align:center}
       .ic{width:56px;height:56px;margin:0 auto 16px;border-radius:14px;background:#FEF3E8;color:#B4682E;display:grid;place-items:center}
       .ic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-      h1{margin:0 0 8px;font-size:22px;font-weight:800}
-      p{margin:0 0 24px;color:#475569}
-      a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:12px;background:#2E4FD8;color:#fff;font-weight:700;text-decoration:none}
-      a:hover{background:#1E3AB0}
-      a:focus-visible{outline:3px solid rgba(46,79,216,.35);outline-offset:2px}
+      h1{margin:0 0 8px;font:var(--tica-text-interface-section)}
+      p{margin:0 0 24px;color:var(--tica-text-muted)}
+      a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:12px;background:var(--tica-primary);color:#fff;font:var(--tica-text-button);text-decoration:none}
+      a:hover{background:var(--tica-primary-hover)}
+      a:focus-visible{outline:2px solid var(--tica-primary);outline-offset:3px}
     </style>
   </head>
   <body>

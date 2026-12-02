@@ -338,20 +338,33 @@ class CustomerManagementController extends Controller
   {
     $user = Customer::findOrFail($id);
     $adminId = (int) Auth::guard('admin')->id();
-    abort_if($request->session()->get('secret_login'), 409, 'Finish the current impersonation session first.');
     abort_unless($adminId > 0, 403);
+    $customer = Auth::guard('customer');
+    $account = route('tica.account', absolute: false);
+    if ($request->session()->get('secret_login')) {
+      $startedByAdmin = (int) $request->session()->get('impersonator_admin_id') === $adminId;
+      $targetId = $request->session()->get('impersonation_customer_id');
+      if ($startedByAdmin && (int) $customer->id() === (int) $user->id
+        && ((int) $targetId === (int) $user->id || ($targetId === null && !Auth::guard('organizer')->check()))) {
+        return new \Illuminate\Http\RedirectResponse($account, 303);
+      }
+      if ($customer->check() || Auth::guard('organizer')->check()) {
+        return back()->with('error', 'Finish the current impersonation session before opening another account.');
+      }
+    }
     AuditLogger::record('customer.impersonation_started', $user, [], [], [
       'admin_id' => $adminId,
       'target_email' => $user->email,
     ]);
-    Auth::guard('customer')->logout();
-    $request->session()->regenerate();
+    $customer->logoutCurrentDevice();
+    $customer->login($user);
+    $request->session()->regenerateToken();
     $request->session()->put([
       'secret_login' => 1,
       'impersonator_admin_id' => $adminId,
+      'impersonation_customer_id' => (int) $user->id,
       'impersonation_started_at' => now()->toIso8601String(),
     ]);
-    Auth::guard('customer')->login($user);
-    return redirect()->route('tica.account');
+    return new \Illuminate\Http\RedirectResponse($account, 303);
   }
 }

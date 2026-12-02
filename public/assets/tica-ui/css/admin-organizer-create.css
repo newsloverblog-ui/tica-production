@@ -1,6 +1,6 @@
 .tica-organizer-create {
   --org-navy: var(--c-ink, #12213a);
-  --org-blue: var(--c-blue, #2f5bd3);
+  --org-blue: var(--c-blue, var(--tica-primary));
   --org-blue-dark: var(--c-blue-2, #244ab7);
   --org-blue-soft: var(--c-blue-soft, #eef2ff);
   --org-orange: var(--c-orange, #e39a55);

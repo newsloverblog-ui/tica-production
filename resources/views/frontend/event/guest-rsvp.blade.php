@@ -3,12 +3,6 @@
 
 @section('pageHeading'){{ __('Event RSVP') }}@endsection
 
-@section('hero-section')
-  <section class="page-banner overlay pt-120 pb-80 lazy" data-bg="{{ asset('assets/admin/img/' . $basicInfo->breadcrumb) }}">
-    <div class="container"><div class="banner-inner"><h1 class="page-title">{{ __('You’re invited') }}</h1></div></div>
-  </section>
-@endsection
-
 @section('content')
   @php
     $eventTitle = $invitation->event?->information?->title ?: __('Your event');
@@ -18,8 +12,8 @@
     <div class="container" style="max-width:760px">
       <div class="card border-0 shadow-sm" style="border-radius:20px">
         <div class="card-body p-4 p-md-5">
-          <p class="text-uppercase font-weight-bold mb-2" style="color:#c95719;letter-spacing:.1em">{{ __('Private RSVP') }}</p>
-          <h2 class="mb-3">{{ $eventTitle }}</h2>
+          <p class="transaction-kicker">{{ __('Private RSVP') }}</p>
+          <h1 class="mb-3">{{ $eventTitle }}</h1>
           <p class="lead">{{ $invitation->name }}, {{ __('you have been invited for a party of') }} {{ $invitation->party_size }}.</p>
           <div class="alert alert-light border">
             <strong>{{ __('Respond by') }}:</strong> {{ $invitation->expires_at->translatedFormat('D, M j, Y g:i a') }}<br>

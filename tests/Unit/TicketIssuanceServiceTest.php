@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 use App\Models\Event\Booking;
 use App\Models\Event\BookingTicket;
+use App\Services\TicketDocumentService;
 use App\Services\TicketIssuanceService;
 use App\Services\TicketUnitIntegrityService;
 use Illuminate\Database\Schema\Blueprint;
@@ -56,6 +57,18 @@ class TicketIssuanceServiceTest extends TestCase
 
         $this->assertSame(['checked_in', 'checked_in'], $units->pluck('status')->all());
         $this->assertNotNull($units->first()->checked_in_at);
+    }
+
+    public function test_document_can_render_an_admission_on_first_issue(): void
+    {
+        $booking = $this->booking(null, 1);
+        $booking->forceFill(['ticket_id' => null])->save();
+
+        $units = app(TicketDocumentService::class)->generateQrCodes($booking, true);
+
+        $this->assertCount(1, $units);
+        $this->assertStringStartsWith('data:image/svg+xml;base64,', $units->first()->qr_data_uri);
+        $this->assertDatabaseCount('booking_tickets', 1);
     }
 
     public function test_quantity_mismatch_does_not_partially_issue_units(): void

@@ -1,6 +1,6 @@
 .tica-directory-page {
   --dir-ink: var(--c-ink, #12213a);
-  --dir-blue: var(--c-blue, #2f5bd3);
+  --dir-blue: var(--c-blue, var(--tica-primary));
   --dir-blue-soft: var(--c-blue-soft, #eef2ff);
   --dir-orange: var(--c-orange, #e39a55);
   --dir-line: var(--c-line, #e3e8f1);
@@ -580,7 +580,7 @@ body.tica-admin .directory-btn--primary:hover { background: #244ab7; color: #fff
 .tica-directory-page--customers {
   --dir-ink: #14213a;
   --dir-line: #e0e6ef;
-  --dir-blue: #2f5bd3;
+  --dir-blue: var(--tica-primary);
   max-width: 1380px;
 }
 
@@ -614,8 +614,8 @@ body.tica-admin .directory-btn--primary:hover { background: #244ab7; color: #fff
 .tica-directory-page--customers .directory-btn--primary,
 .tica-directory-page--customers .directory-btn--primary:hover,
 .tica-directory-page--customers .directory-btn--primary:focus {
-  border-color: #2f5bd3 !important;
-  background: #2f5bd3 !important;
+  border-color: var(--tica-primary) !important;
+  background: var(--tica-primary) !important;
   color: #fff !important;
   -webkit-text-fill-color: #fff !important;
 }
@@ -655,7 +655,7 @@ body.tica-admin .directory-btn--primary:hover { background: #244ab7; color: #fff
 .customer-message-modal .modal-body label{margin:6px 0 0;color:#46546b;font-size:13px;font-weight:600}
 .customer-message-modal .modal-body input,.customer-message-modal .modal-body textarea{width:100%;border:1px solid #d3dbe7;border-radius:7px;background:#fff;color:#14213a;font:inherit}
 .customer-message-modal .modal-body input{height:42px;padding:0 12px}.customer-message-modal .modal-body textarea{min-height:150px;padding:11px 12px;resize:vertical}
-.customer-message-modal .modal-body input:focus,.customer-message-modal .modal-body textarea:focus{border-color:#2f5bd3;outline:3px solid rgba(47,91,211,.11)}
+.customer-message-modal .modal-body input:focus,.customer-message-modal .modal-body textarea:focus{border-color:var(--tica-primary);outline:3px solid rgba(47,91,211,.11)}
 .customer-message-modal .modal-footer{padding:14px 22px;border-top:1px solid #e5eaf1}
 
 .customer-directory-shortcuts {

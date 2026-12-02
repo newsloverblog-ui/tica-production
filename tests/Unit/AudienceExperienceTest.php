@@ -40,7 +40,7 @@ class AudienceExperienceTest extends TestCase
         $css = file_get_contents(public_path('assets/tica-ui/css/tica.css'));
         $this->assertStringContainsString('@media (max-width:1240px)', $css);
         $this->assertStringContainsString('.card .get', $css);
-        $this->assertStringContainsString('background:#2E4FD8', $css);
+        $this->assertStringContainsString('background:var(--tica-primary)', $css);
     }
 
     public function test_legacy_event_editor_cannot_be_forced_back_on(): void

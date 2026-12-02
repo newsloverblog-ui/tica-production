@@ -235,7 +235,7 @@
                   @endif
                   @php
                     $seatParts = collect([
-                      $show('section') ? $ticketUnit->section_label : null,
+                      $show('section') ? $ticketUnit->assignedSectionName() : null,
                       $show('row') && $ticketUnit->row_label ? __('Row').' '.$ticketUnit->row_label : null,
                       $show('seat') && $ticketUnit->seat_label ? __('Seat').' '.$ticketUnit->seat_label : null,
                     ])->filter();

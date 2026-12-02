@@ -2,7 +2,7 @@
   --page:#FFFFFF;      /* 60 with --tint */
   --tint:#F3F6FB;
   --indigo:#0B2447;    /* 30 */
-  --indigo-2:#2E4FD8;
+  --indigo-2:var(--tica-primary);
   --accent-50:#FEF7EE;
   --accent-100:#FCEBD7;
   --accent-300:#F2C594;
@@ -64,7 +64,7 @@ h2.display{font-size:clamp(29px,3.5vw,46px)}
 .nav-links{display:flex;align-items:center;gap:28px;font-size:15px;font-weight:500}
 .nav-links a{text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
 .nav-links a:hover{color:var(--indigo-2)}
-.nav-links a[aria-current=page]{color:#2E4FD8;font-weight:700}
+.nav-links a[aria-current=page]{color:var(--tica-primary);font-weight:700}
 .nav-actions{display:flex;align-items:center;gap:8px}
 .login{padding:0 14px;font-weight:600;font-size:15px;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
 .nav-actions .btn{min-height:44px;font-size:15px;padding:0 20px;white-space:nowrap;box-shadow:none}
@@ -116,7 +116,7 @@ h2.display{font-size:clamp(29px,3.5vw,46px)}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 32px;margin-bottom:32px}
 .head.small{margin:40px 0 16px}
 .head.small h2{font-size:22px}
-.seeall{font-weight:700;color:#2E4FD8;display:inline-flex;align-items:center;min-height:44px}
+.seeall{font-weight:700;color:var(--tica-primary);display:inline-flex;align-items:center;min-height:44px}
 .count{color:var(--soft)}
 .pagehead{padding-block:clamp(40px,5vw,72px)}
 .pagehead .btn{margin-top:20px}
@@ -244,7 +244,7 @@ h2.display{font-size:clamp(29px,3.5vw,46px)}
 .row h3{font-size:18px;line-height:1.25;margin-bottom:8px}
 .line{display:flex;gap:8px;align-items:flex-start;font-size:15px;line-height:1.35;color:var(--soft);margin-bottom:4px}
 .line svg,.fact svg{flex:none;width:18px;height:18px;margin-top:1px;fill:none;stroke:currentColor;stroke-width:1.8}
-.rowprice{font-weight:800;color:#2E4FD8;margin-top:8px}
+.rowprice{font-weight:800;color:var(--tica-primary);margin-top:8px}
 .row .flyer{align-self:start;border-radius:8px}
 .fine{margin-top:32px;color:var(--soft);font-size:15px;max-width:72ch}
 .empty{padding:24px 0}
@@ -290,7 +290,7 @@ h2.display{font-size:clamp(29px,3.5vw,46px)}
 
 /* checkout */
 .steps{display:flex;gap:8px 24px;flex-wrap:wrap;font-weight:600;color:var(--soft);margin-bottom:24px;font-size:15px}
-.steps .on{color:#2E4FD8;font-weight:800}
+.steps .on{color:var(--tica-primary);font-weight:800}
 .chgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px 32px;align-items:start}
 @media (max-width:880px){.chgrid{grid-template-columns:1fr}}
 .panel,.summary{background:#fff;border-radius:18px;padding:clamp(20px,3vw,32px);box-shadow:var(--shadow)}
@@ -707,9 +707,9 @@ footer{background:var(--ink)}
 .sumevent span{font-weight:400;font-size:14px;color:var(--soft)}
 #checkout-view .summary .btn:disabled{
   opacity:1;
-  color:var(--ink)!important;
-  background:var(--accent-50)!important;
-  border-color:var(--accent-300);
+  color:var(--tica-text-muted)!important;
+  background:var(--tica-primary-soft)!important;
+  border-color:var(--tica-primary-line)!important;
   box-shadow:none;
   cursor:not-allowed
 }
@@ -1209,7 +1209,7 @@ footer.ft{background:var(--ink);color:#fff;padding:clamp(64px,8vw,112px) 0 0;ove
 /* Shared public actions and navigation. Purchase actions use one brand treatment,
    while the full navigation collapses before links can wrap into scattered rows. */
 .card .get,.page[data-page=discover] .card .get,.page[data-page=event] .card .get{
-  border-color:#2E4FD8;background:#2E4FD8;color:#fff
+  border-color:var(--tica-primary);background:var(--tica-primary);color:#fff
 }
 .card .get:hover,.page[data-page=discover] .card .get:hover,.page[data-page=event] .card .get:hover{
   border-color:#2541B8;background:#2541B8;color:#fff
@@ -1231,7 +1231,7 @@ footer.ft{background:var(--ink);color:#fff;padding:clamp(64px,8vw,112px) 0 0;ove
 .ft-newsletter input{min-width:0;min-height:50px;padding:0 15px;border:1px solid rgba(255,255,255,.28);border-radius:9px;background:rgba(255,255,255,.08);color:#fff;font:500 15px/1 var(--body)}
 .ft-newsletter input::placeholder{color:#AFC0D8}
 .ft-newsletter input:focus{border-color:#fff;outline:2px solid #F2A06B;outline-offset:2px}
-.ft-newsletter button{min-height:50px;padding:0 20px;border:1px solid #2E4FD8;border-radius:9px;background:#2E4FD8;color:#fff;font:650 14px/1 var(--body);cursor:pointer}
+.ft-newsletter button{min-height:50px;padding:0 20px;border:1px solid var(--tica-primary);border-radius:9px;background:var(--tica-primary);color:#fff;font:650 14px/1 var(--body);cursor:pointer}
 .ft-newsletter button:hover{border-color:#4262DE;background:#4262DE}
 .ft-newsletter button:disabled{cursor:wait;opacity:.68}
 .ft-newsletter>p{margin-top:9px;color:#AFC0D8;font-size:12px;line-height:1.5}
@@ -3286,7 +3286,7 @@ a.tab[aria-current=page]{background:var(--indigo);border-color:var(--indigo);col
    Organiser dashboard, calm theme: matches the admin. One soft blue,
    thin borders, lighter weights, outline icons and a gentle gradient.
    ===================================================================== */
-.page[data-page=dashboard]{--c-blue:#1F5FCC;--c-blue-2:#174DA8;--c-blue-soft:#EEF3FD;--c-blue-line:#D5E0F7;--c-line:#E6EAF0;--c-line-2:#EEF1F5;--c-ink:#111827;--c-text:#374151;--c-mute:#6B7280;--c-faint:#9AA3B2;--c-green:#12805C;--c-green-soft:#EAF7F1;--c-amber:#B45309;--c-amber-soft:#FEF6E7;--c-red:#C2410C;--c-red-soft:#FDF0EC}
+.page[data-page=dashboard]{--c-blue:var(--tica-primary);--c-blue-2:var(--tica-primary-hover);--c-blue-soft:var(--tica-primary-soft);--c-blue-line:var(--tica-primary-line);--c-line:#E6EAF0;--c-line-2:#EEF1F5;--c-ink:#111827;--c-text:#374151;--c-mute:var(--tica-text-muted);--c-faint:#9AA3B2;--c-green:#12805C;--c-green-soft:#EAF7F1;--c-amber:#B45309;--c-amber-soft:#FEF6E7;--c-red:#C2410C;--c-red-soft:#FDF0EC}
 .page[data-page=dashboard] .db{background:radial-gradient(1200px 380px at 70% -120px,#E7EEFC 0%,rgba(231,238,252,0) 70%),linear-gradient(180deg,#F3F6FC 0%,#F5F7FA 340px)}
 .page[data-page=dashboard] .db.od{
   padding:0;
@@ -3307,7 +3307,7 @@ a.tab[aria-current=page]{background:var(--indigo);border-color:var(--indigo);col
 .page[data-page=dashboard] .db-side button.on{background:var(--c-blue-soft);color:var(--c-blue);font-weight:600}
 .page[data-page=dashboard] .db-side button.on svg{color:var(--c-blue)}
 .page[data-page=dashboard] .db-side button.on::before{content:"";position:absolute;left:-14px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--c-blue)}
-.page[data-page=dashboard] .od-tools-h{color:var(--c-faint);font-weight:600;letter-spacing:.08em}
+.page[data-page=dashboard] .od-tools-h{color:var(--c-mute);font-weight:600;letter-spacing:.08em}
 .page[data-page=dashboard] .od-side a.od-tool{color:var(--c-mute);font-size:13.5px}
 .page[data-page=dashboard] .od-dot{background:#F59E0B}
 /* buttons: blue is the action colour inside the dashboard */
@@ -3324,7 +3324,7 @@ a.tab[aria-current=page]{background:var(--indigo);border-color:var(--indigo);col
 .page[data-page=dashboard] .od-setup p{color:var(--c-mute)}
 .page[data-page=dashboard] .od-setup ol{color:var(--c-text);font-weight:500}
 .page[data-page=dashboard] .od-setup li::before{border-color:#B9C6DD;background:#fff}
-.page[data-page=dashboard] .od-setup li.done{color:var(--c-faint)}
+.page[data-page=dashboard] .od-setup li.done{color:var(--c-mute)}
 .page[data-page=dashboard] .od-setup li.done::before{border-color:#12B76A}
 /* cards */
 .page[data-page=dashboard] .db-card,.page[data-page=dashboard] .db-kpis>div,.page[data-page=dashboard] .od-tile{background:#fff;border:1px solid var(--c-line);border-radius:14px;box-shadow:0 1px 2px rgba(17,24,39,.03)}
@@ -3339,11 +3339,11 @@ a.tab[aria-current=page]{background:var(--indigo);border-color:var(--indigo);col
 .page[data-page=dashboard] .db-kpis span{color:var(--c-mute);font-size:13.5px}
 .page[data-page=dashboard] .db-kpis b{font-weight:600;color:var(--c-ink);font-size:clamp(20px,1.9vw,24px)}
 /* ticket sales bars: blue, with today in a deeper blue */
-.page[data-page=dashboard] .db-chart .b i{background:linear-gradient(180deg,#7FA6E8,#1F5FCC);border-radius:6px 6px 2px 2px}
+.page[data-page=dashboard] .db-chart .b i{background:linear-gradient(180deg,#7FA6E8,var(--tica-primary));border-radius:6px 6px 2px 2px}
 .page[data-page=dashboard] .db-chart .b:last-child i{background:linear-gradient(180deg,#3E79DE,#174DA8)}
-.page[data-page=dashboard] .db-chart .b span,.page[data-page=dashboard] .db-chart em{color:var(--c-faint)}
+.page[data-page=dashboard] .db-chart .b span,.page[data-page=dashboard] .db-chart em{color:var(--c-mute)}
 .page[data-page=dashboard] .bar,.page[data-page=dashboard] .od-bar{background:#EEF1F5}
-.page[data-page=dashboard] .bar>i,.page[data-page=dashboard] .od-bar>i{background:linear-gradient(90deg,#1F5FCC,#6E93DA)}
+.page[data-page=dashboard] .bar>i,.page[data-page=dashboard] .od-bar>i{background:linear-gradient(90deg,var(--tica-primary),#6E93DA)}
 /* "Your account" tiles: one icon style */
 .page[data-page=dashboard] .od-sum-h h2{font-weight:600}
 .page[data-page=dashboard] .od-tile b{font-weight:600}
@@ -3385,7 +3385,7 @@ button.od-tile:hover,a.od-tile:hover{border-color:var(--c-blue-line)!important;b
    Buyer dashboard (/account), calm theme: the same soft blue, thin
    borders, outline icons and gentle gradient as the organiser and admin.
    ===================================================================== */
-.page[data-page=account]{--c-blue:#1F5FCC;--c-blue-2:#174DA8;--c-blue-soft:#EEF3FD;--c-blue-line:#D5E0F7;--c-line:#E6EAF0;--c-line-2:#EEF1F5;--c-ink:#111827;--c-text:#374151;--c-mute:#6B7280;--c-faint:#9AA3B2;--c-green:#12805C;--c-green-soft:#EAF7F1;--c-amber:#B45309;--c-amber-soft:#FEF6E7}
+.page[data-page=account]{--c-blue:var(--tica-primary);--c-blue-2:var(--tica-primary-hover);--c-blue-soft:var(--tica-primary-soft);--c-blue-line:var(--tica-primary-line);--c-line:#E6EAF0;--c-line-2:#EEF1F5;--c-ink:#111827;--c-text:#374151;--c-mute:var(--tica-text-muted);--c-faint:#9AA3B2;--c-green:#12805C;--c-green-soft:#EAF7F1;--c-amber:#B45309;--c-amber-soft:#FEF6E7}
 .acd{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:calc(100vh - 92px);background:radial-gradient(1200px 380px at 70% -120px,#E7EEFC 0%,rgba(231,238,252,0) 70%),linear-gradient(180deg,#F3F6FC 0%,#F5F7FA 340px)}
 .acd-side{position:sticky;top:var(--hdr,64px);align-self:start;height:calc(100vh - var(--hdr,64px));overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:24px 14px;background:rgba(255,255,255,.92);border-right:1px solid var(--c-line)}
 .acd-me{display:flex;align-items:center;gap:10px;padding:2px 8px 16px;margin-bottom:6px;border-bottom:1px solid var(--c-line-2)}
@@ -3406,7 +3406,7 @@ button.od-tile:hover,a.od-tile:hover{border-color:var(--c-blue-line)!important;b
 .acd-p{display:grid;min-width:0;gap:18px}
 .acd-p[hidden]{display:none}
 .acd-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px}
-.acd-crumb{margin:0 0 6px;font-size:13px;color:var(--c-faint)}
+.acd-crumb{margin:0 0 6px;font-size:13px;color:var(--c-mute)}
 .acd-head h1{margin:0 0 4px;font-size:clamp(24px,2.4vw,30px);font-weight:600;color:var(--c-ink);letter-spacing:-.01em}
 .acd-head p{margin:0;color:var(--c-mute)}
 .acd-head h1:focus{outline:none}
@@ -3491,7 +3491,7 @@ button.od-tile:hover,a.od-tile:hover{border-color:var(--c-blue-line)!important;b
 .acd-form input:focus{outline:none;border-color:var(--c-blue);box-shadow:0 0 0 3px rgba(31,95,204,.12)}
 .acd-form .btn{justify-self:start}
 .acd-photo-field{display:flex;align-items:center;gap:16px;padding:2px 0 16px;border-bottom:1px solid var(--c-line-2)}
-.acd-photo-preview{position:relative;flex:none;width:76px;height:76px;display:grid;place-items:center;overflow:hidden;border:1px solid #d7e0f7;border-radius:14px;background:#eef2ff;color:#2f5bd3;font:700 18px/1 var(--body);font-style:normal}
+.acd-photo-preview{position:relative;flex:none;width:76px;height:76px;display:grid;place-items:center;overflow:hidden;border:1px solid #d7e0f7;border-radius:14px;background:#eef2ff;color:var(--tica-primary);font:700 18px/1 var(--body);font-style:normal}
 .acd-photo-preview img,.acd-av img{width:100%;height:100%;object-fit:cover}
 .acd-photo-preview.has-photo,.acd-av.has-photo{background:#fff!important;color:transparent!important}
 .acd-photo-control{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 12px;min-width:0}
@@ -3637,9 +3637,9 @@ button.od-tile:hover,a.od-tile:hover{border-color:var(--c-blue-line)!important;b
 /* Buyer dashboard refinement: smaller cards, calmer density and a bounded
    reading canvas that still uses wide screens efficiently. */
 .page[data-page=account]{
-  --c-blue:#1f5fcc;
-  --c-blue-2:#174da8;
-  --c-blue-soft:#eef3fd;
+  --c-blue:var(--tica-primary);
+  --c-blue-2:var(--tica-primary-hover);
+  --c-blue-soft:var(--tica-primary-soft);
   --c-blue-line:#d7e2f7;
   --c-orange:#E39A55;
   --c-orange-soft:#fff3e9;
@@ -3918,14 +3918,14 @@ button.od-tile:hover,a.od-tile:hover{border-color:var(--c-blue-line)!important;b
 .ce-shell.has-side .ce-side .od-side{height:calc(100vh - var(--hdr,64px))}
 .ce-side .od-side .od-new.on{box-shadow:0 0 0 3px rgba(31,95,204,.18)}
 /* the dashboard's calm menu styles, applied wherever the menu sits */
-.ce-side{--c-blue:#1F5FCC;--c-blue-2:#174DA8;--c-blue-soft:#EEF3FD;--c-blue-line:#D5E0F7;--c-line:#E6EAF0;--c-line-2:#EEF1F5;--c-ink:#111827;--c-mute:#6B7280;--c-faint:#9AA3B2}
+.ce-side{--c-blue:var(--tica-primary);--c-blue-2:var(--tica-primary-hover);--c-blue-soft:var(--tica-primary-soft);--c-blue-line:var(--tica-primary-line);--c-line:#E6EAF0;--c-line-2:#EEF1F5;--c-ink:#111827;--c-mute:var(--tica-text-muted);--c-faint:#9AA3B2}
 .ce-side .db-side{background:rgba(255,255,255,.92);border-right:1px solid var(--c-line)}
 .ce-side .od-orgc{border-bottom-color:var(--c-line-2)}
 .ce-side .od-av{background:linear-gradient(135deg,#2D6BD8,#174DA8);font-weight:700;border-radius:11px}
 .ce-side .db-side button,.ce-side .db-side a.db-lnk{min-height:40px;border-radius:10px;color:#4B5563;font-weight:500;font-size:14.5px}
 .ce-side .od-side nav svg{color:#8A94A6;width:18px;height:18px}
 .ce-side .db-side button:hover,.ce-side .db-side a.db-lnk:hover{background:#F6F8FB;color:var(--c-ink)}
-.ce-side .od-tools-h{color:var(--c-faint);font-weight:600;letter-spacing:.08em}
+.ce-side .od-tools-h{color:var(--c-mute);font-weight:600;letter-spacing:.08em}
 .ce-side .od-side a.od-tool{color:var(--c-mute);font-size:13.5px}
 .ce-side .btn-hot{background:var(--c-blue);border-color:var(--c-blue);color:#fff;border-radius:10px;box-shadow:none}
 @media (max-width:860px){.ce-shell.has-side{grid-template-columns:minmax(0,1fr)}.ce-shell.has-side .ce-side{position:sticky;top:var(--hdr,64px);z-index:5;min-width:0}.ce-shell.has-side .ce-side .od-side{height:auto;position:static}}
@@ -3951,15 +3951,15 @@ body.appmode .btn,body.appmode button,body.appmode input,body.appmode select,bod
 body.appmode .nav-links a,body.appmode .nav-actions{font-family:var(--ui)}
 /* create event: same calm controls as the dashboard it now sits in */
 .page[data-page=create] .btn{border-radius:10px;font-weight:600;box-shadow:none}
-.page[data-page=create] .btn-hot{background:#1F5FCC;border-color:#1F5FCC;color:#fff}
+.page[data-page=create] .btn-hot{background:var(--tica-primary);border-color:var(--tica-primary);color:#fff}
 .page[data-page=create] .btn-hot:hover{background:#174DA8;border-color:#174DA8;transform:none}
 .page[data-page=create] .btn-line{background:#fff;border:1px solid #E6EAF0;color:#111827}
-.page[data-page=create] .btn-line:hover{border-color:#D5E0F7;color:#1F5FCC;background:#F8FAFE}
+.page[data-page=create] .btn-line:hover{border-color:#D5E0F7;color:var(--tica-primary);background:#F8FAFE}
 .page[data-page=create] .panel.ce{background:#fff;border:1px solid #E6EAF0;border-radius:16px;box-shadow:0 1px 2px rgba(17,24,39,.03)}
 .page[data-page=create] .inp input,.page[data-page=create] .inp select,.page[data-page=create] .inp textarea{border-color:#D9DFE8;border-radius:10px}
-.page[data-page=create] .inp input:focus,.page[data-page=create] .inp select:focus,.page[data-page=create] .inp textarea:focus{border-color:#1F5FCC;box-shadow:0 0 0 3px rgba(31,95,204,.12)}
-.page[data-page=create] .ce-steps a[aria-current=step]{background:#1F5FCC;border-color:#1F5FCC;color:#fff}
-.page[data-page=create] .ce-steps a.done{color:#1F5FCC;border-color:#D5E0F7}
+.page[data-page=create] .inp input:focus,.page[data-page=create] .inp select:focus,.page[data-page=create] .inp textarea:focus{border-color:var(--tica-primary);box-shadow:0 0 0 3px rgba(31,95,204,.12)}
+.page[data-page=create] .ce-steps a[aria-current=step]{background:var(--tica-primary);border-color:var(--tica-primary);color:#fff}
+.page[data-page=create] .ce-steps a.done{color:var(--tica-primary);border-color:#D5E0F7}
 /* create event preview: an empty flyer reads as a clear upload area */
 .page[data-page=create] .f.pblank{position:absolute;inset:10px;display:flex;flex-direction:column;gap:10px;border:1.5px dashed #C9D3E2;border-radius:12px;background:#F8FAFD;color:#6B7280}
 .page[data-page=create] .f.pblank::before{content:"";width:44px;height:44px;border-radius:12px;background:#EEF3FD url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F5FCC' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Ccircle cx='9' cy='10' r='1.6'/%3E%3Cpath d='M21 16l-5-5-8 8'/%3E%3C/svg%3E") center/22px no-repeat}
@@ -3980,7 +3980,7 @@ body{--body:var(--ui);--display:var(--tica-font-brand);font-family:var(--ui);-we
 .od-more[open]>summary{color:var(--c-ink,#111827)}
 .od-more-l{display:grid;gap:1px;margin:2px 0 6px;padding-left:2px;border-left:0}
 .od-side .od-more-l a.od-tool{min-height:36px;padding-left:43px;font-size:13.5px}
-.od-more>summary:focus-visible{outline:2px solid #1F5FCC;outline-offset:2px}
+.od-more>summary:focus-visible{outline:2px solid var(--tica-primary);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.od-more .more-chev{transition:none}}
 @media (max-width:860px){
   .od-more{flex:none}
@@ -4007,7 +4007,7 @@ body{--body:var(--ui);--display:var(--tica-font-brand);font-family:var(--ui);-we
 .page[data-page=create] .ce-admin-choice span,.page[data-page=create] .ce-admin-choice b,.page[data-page=create] .ce-admin-choice small{display:block}
 .page[data-page=create] .ce-admin-choice b{color:#24324a;font-size:13.5px;line-height:1.3}
 .page[data-page=create] .ce-admin-choice small{margin-top:3px;color:var(--t-muted);font-size:11.5px;line-height:1.4}
-.page[data-page=create] .ce-admin-check{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:#1f5fcc}
+.page[data-page=create] .ce-admin-check{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:var(--tica-primary)}
 .page[data-page=create] .ce-owner-picker{padding:12px 2px 0}
 .page[data-page=create] .ce-owner-picker[hidden]{display:none}
 .page[data-page=create] #c-owner{background-color:#fff}
@@ -4037,7 +4037,7 @@ body.admin-builder footer{display:none}
 .od-setup .btn-hot[data-panel=payouts]{white-space:nowrap}
 
 /* Calm action palette: orange remains an accent, never the dominant CTA. */
-:root{--action:#1F5FCC;--action-hover:#174DA8;--action-soft:#EEF3FD;--action-line:#D5E0F7}
+:root{--action:var(--tica-primary);--action-hover:var(--tica-primary-hover);--action-soft:var(--tica-primary-soft);--action-line:var(--tica-primary-line)}
 .btn-hot,.filter-submit{
   background:var(--action)!important;
   border-color:var(--action)!important;
@@ -4309,7 +4309,7 @@ body.admin-builder footer{display:none}
 .page[data-page=dashboard],.page[data-page=account],.page[data-page=checkin],.page[data-page=create]{
   --dash-bg:#f6f8fc;
   --dash-surface:#fff;
-  --dash-primary:#2f5bd3;
+  --dash-primary:var(--tica-primary);
   --dash-primary-hover:#244ab7;
   --dash-primary-soft:#eef2ff;
   --dash-primary-line:#cad5fa;
@@ -4351,13 +4351,13 @@ body.appmode .topbar{border-bottom:1px solid #e3e8f1;background:rgba(255,255,255
 .workspace-icon,.workspace-avatar{position:relative;display:grid;width:40px;height:40px;place-items:center;border:1px solid #e3e8f1;border-radius:11px;background:#fff;color:#44516a}
 button.workspace-icon{padding:0;cursor:pointer}
 .workspace-icon svg,.workspace-site svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.workspace-icon:hover,.workspace-avatar:hover{border-color:#cad5fa;background:#eef2ff;color:#2f5bd3}
+.workspace-icon:hover,.workspace-avatar:hover{border-color:#cad5fa;background:#eef2ff;color:var(--tica-primary)}
 .workspace-menu{display:none}
 .workspace-bell i{position:absolute;right:8px;top:7px;width:7px;height:7px;border:2px solid #fff;border-radius:50%;background:var(--accent-500);box-sizing:content-box}
 .workspace-site{display:inline-flex;min-height:40px;align-items:center;gap:7px;padding:0 12px;border-radius:10px;color:#44516a;font-size:13px;font-weight:750}
-.workspace-site:hover{background:#eef2ff;color:#2f5bd3}
+.workspace-site:hover{background:#eef2ff;color:var(--tica-primary)}
 .workspace-site svg{width:16px;height:16px}
-.workspace-avatar{border:0;background:#2f5bd3;color:#fff;font-size:13px;font-weight:850}
+.workspace-avatar{border:0;background:var(--tica-primary);color:#fff;font-size:13px;font-weight:850}
 
 /* Shared app shell and rail. */
 .page[data-page=dashboard] .db,.ce-shell.has-side,.page[data-page=account] .acd{
@@ -4372,7 +4372,7 @@ button.workspace-icon{padding:0;cursor:pointer}
 }
 .od-brand{display:flex;min-height:42px;align-items:center;gap:10px;margin:0 0 16px;padding:0 6px;color:var(--dash-text);font-size:13px;font-weight:800}
 .od-brand img{width:60px;height:auto}.od-brand span{padding-left:10px;border-left:1px solid var(--dash-border)}
-.od-nav-label{display:block;margin:20px 12px 7px;color:#98a2b3;font-size:10px;font-weight:850;letter-spacing:.12em;text-transform:uppercase}
+.od-nav-label{display:block;margin:20px 12px 7px;color:var(--tica-text-muted);font-size:10px;font-weight:850;letter-spacing:.12em;text-transform:uppercase}
 .page[data-page=dashboard] .od-orgc,.ce-side .od-orgc{margin-top:auto;padding-top:18px;border-top:1px solid var(--dash-border)!important;border-bottom:0!important}
 .page[data-page=dashboard] .od-side nav svg,.ce-side .od-side nav svg{color:#8490a2!important}
 .page[data-page=dashboard] .db-side button,.page[data-page=dashboard] .db-side a.db-lnk,.page[data-page=dashboard] .od-more>summary.db-lnk,.ce-side .db-side button,.ce-side .db-side a.db-lnk,.ce-side .od-more>summary.db-lnk{color:#4e5d72!important}
@@ -4470,7 +4470,7 @@ body.dashmode .workspace-menu,body.isuser.appmode .workspace-menu{display:grid}
 .od-side .od-orgc.od-orgc-top:hover{background:transparent;box-shadow:none!important}
 .od-side .od-orgc.od-orgc-top .db-org{font-size:14.5px;font-weight:700;color:var(--dash-text)}
 .od-side .od-new{width:calc(100% - 8px);min-height:42px;margin:0 4px 2px;border-radius:10px;font-size:14px}
-.od-side .od-nav-label,.acd-nav-label{display:block;margin:19px 12px 7px;color:#98a2b3;font-size:10px;font-weight:850;letter-spacing:.11em;text-transform:uppercase}
+.od-side .od-nav-label,.acd-nav-label{display:block;margin:19px 12px 7px;color:var(--tica-text-muted);font-size:10px;font-weight:850;letter-spacing:.11em;text-transform:uppercase}
 .od-side .od-side-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--dash-border)}
 .od-side .od-logout{margin-top:0}
 
@@ -4633,7 +4633,7 @@ body.dashmode .workspace-menu,body.isuser.appmode .workspace-menu{display:grid}
 .od-role-card h3{margin:0 0 8px;font-size:14px;font-weight:600}
 .od-can,.od-cannot{list-style:none;margin:0;padding:0;font-size:13px;line-height:1.5}
 .od-can li,.od-cannot li{position:relative;padding-left:20px;margin:4px 0}
-.od-can li::before{content:"";position:absolute;left:2px;top:6px;width:9px;height:5px;border-left:2px solid #2E4FD8;border-bottom:2px solid #2E4FD8;transform:rotate(-45deg)}
+.od-can li::before{content:"";position:absolute;left:2px;top:6px;width:9px;height:5px;border-left:2px solid var(--tica-primary);border-bottom:2px solid var(--tica-primary);transform:rotate(-45deg)}
 .od-cannot{margin-top:8px;color:var(--soft,#6B7280)}
 .od-cannot li::before{content:"";position:absolute;left:3px;top:9px;width:9px;height:2px;background:#C2C7D3}
 .od-rolesel{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line,#E6E8EF);border-radius:8px;padding:4px 8px;background:#fff;color:inherit}
@@ -4647,7 +4647,7 @@ body.dashmode .workspace-menu,body.isuser.appmode .workspace-menu{display:grid}
 .od-upl{display:inline-flex;align-items:center;gap:8px;cursor:pointer;min-height:38px;padding:0 14px}
 .od-upl svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .od-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-.od-file:focus-visible+.od-photo-name,.od-photo-act:focus-within .od-upl{outline:2px solid #2E4FD8;outline-offset:2px}
+.od-file:focus-visible+.od-photo-name,.od-photo-act:focus-within .od-upl{outline:2px solid var(--tica-primary);outline-offset:2px}
 .od-photo-name{font-size:13px;color:var(--soft)}
 .od-err{display:block;margin-top:5px;font-size:12.5px;font-weight:500;color:#B42318}
 .od-form [aria-invalid=true]{border-color:#E5484D!important;box-shadow:0 0 0 3px rgba(229,72,77,.12)}
@@ -4913,13 +4913,13 @@ body.isorg.appmode .workspace-context{gap:0}
    white too, so an off switch (white knob on white) was invisible. Switches
    keep their own colours everywhere. */
 .ck-sw,.page[data-page] .ck-sw,.page[data-page] :is(input).ck-sw{background:#B8C2D1!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(17,24,39,.08)!important}
-.ck-sw:checked,.page[data-page] .ck-sw:checked,.page[data-page] :is(input).ck-sw:checked{background:#2E4FD8!important;box-shadow:none!important}
+.ck-sw:checked,.page[data-page] .ck-sw:checked,.page[data-page] :is(input).ck-sw:checked{background:var(--tica-primary)!important;box-shadow:none!important}
 .ck-sw::after{background:#fff!important;box-shadow:0 1px 3px rgba(16,24,40,.3)!important}
-.ck-sw:focus-visible{outline:2px solid #2E4FD8!important;outline-offset:2px}
+.ck-sw:focus-visible{outline:2px solid var(--tica-primary)!important;outline-offset:2px}
 .ck-sw:disabled{opacity:.5;cursor:not-allowed}
 
 /* Brand buttons only (TICA Brand Identity Style Guideline).
-   Nollydic Blue #2E4FD8 for actions; Orange #F2A06B with navy text for
+   TICA blue for actions; Orange #F2A06B with navy text for
    buying and registering. Nothing else on the page changes. */
 html body .btn-hot,
 html body .filter-submit,
@@ -4930,20 +4930,20 @@ html body .page[data-page=dashboard] .btn-hot,
 html body .ce-side .btn-hot,
 html body .page[data-page=account] .btn-hot,
 html body .page[data-page=checkin] .btn-hot{
-  background:#2E4FD8!important;border-color:#2E4FD8!important;color:#fff!important;box-shadow:none!important}
+  background:var(--tica-primary)!important;border-color:var(--tica-primary)!important;color:#fff!important;box-shadow:none!important}
 html body .btn-hot:hover,
 html body .filter-submit:hover,
 html body .acd-primary:hover,
 html body .acd-find:hover{
-  background:#2541B8!important;border-color:#2541B8!important;color:#fff!important}
+  background:var(--tica-primary-hover)!important;border-color:var(--tica-primary-hover)!important;color:#fff!important}
 
 html body #spot-link,html body #pay-now,html body .tp:not(.ticket-purchase) .btn-hot.tp-go{
   background:#F2A06B!important;border-color:#F2A06B!important;color:#0B2447!important}
 html body #spot-link:hover,html body #pay-now:hover,html body .tp:not(.ticket-purchase) .btn-hot.tp-go:hover{
   background:#EA9058!important;border-color:#EA9058!important;color:#0B2447!important}
 html body :is(#tp-go, #bb-go, #to-details) {
-  background: var(--tica-brand-primary, #2f5bd8) !important;
-  border-color: var(--tica-brand-primary, #2f5bd8) !important;
+  background: var(--tica-brand-primary, var(--tica-primary)) !important;
+  border-color: var(--tica-brand-primary, var(--tica-primary)) !important;
   color: #fff !important;
 }
 html body :is(#tp-go, #bb-go, #to-details):hover:enabled {
@@ -4952,12 +4952,12 @@ html body :is(#tp-go, #bb-go, #to-details):hover:enabled {
 }
 
 /* Selected toggle buttons use the same blue. */
-html body .tab[aria-pressed=true],html body .x-seg button[aria-pressed=true]{background:#2E4FD8!important;border-color:#2E4FD8!important;color:#fff!important}
+html body .tab[aria-pressed=true],html body .x-seg button[aria-pressed=true]{background:var(--tica-primary)!important;border-color:var(--tica-primary)!important;color:#fff!important}
 
 /* 60-30-10 colour pass (footer untouched).
-   60 white/light grey · 30 navy #0B2447 · 10 royal blue #2E4FD8.
+   60 white/light grey · 30 navy #0B2447 · 10 TICA blue.
    Text: navy #0B2447 for headings, #526079 for body. */
-:root{--indigo-2:#2E4FD8}
+:root{--indigo-2:var(--tica-primary)}
 footer,footer.ft{--indigo-2:#0F4C9E}
 /* Large blue surfaces belong to the navy 30%, not the 10% accent. */
 .org,.h-frame,.who>div:nth-child(2),.x-big,.whoc,.bn.pic,.ph,.joincard img,.city:first-child:hover{background-color:#0B2447}
@@ -5165,7 +5165,7 @@ footer,footer.ft{--indigo-2:#0F4C9E}
 .acd-ticket-tabs { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; gap: 8px; overflow: visible; }
 .acd-ticket-tabs button { background: #fff; padding-inline: 16px; }
 .page[data-page=account] .acd-ticket-tabs button[aria-pressed=true] {
-  background: var(--tica-brand-primary, #2f5bd8);
+  background: var(--tica-brand-primary, var(--tica-primary));
   color: #fff;
   box-shadow: none;
 }
@@ -5185,7 +5185,7 @@ footer,footer.ft{--indigo-2:#0F4C9E}
 .acd-ticket-content { min-width: 0; overflow-wrap: anywhere; }
 .acd-ticket-category {
   margin: 0 0 8px;
-  color: var(--tica-brand-primary, #2f5bd8);
+  color: var(--tica-brand-primary, var(--tica-primary));
   font-size: 11px;
   font-weight: 750;
   letter-spacing: .07em;
@@ -5198,16 +5198,16 @@ footer,footer.ft{--indigo-2:#0F4C9E}
 .acd-ticket-meta > div { flex: 1 1 120px; min-width: 0; }
 .acd-ticket-meta dt, .acd-ticket-price-label { color: var(--c-mute); font-size: 10px; font-weight: 750; text-transform: uppercase; }
 .acd-ticket-meta dd { margin: 2px 0 0; color: var(--c-ink); font-size: 13px; font-weight: 550; }
-.acd-ticket-extra { margin-top: 8px; font-size: 12px; color: var(--tica-brand-primary, #2f5bd8); }
+.acd-ticket-extra { margin-top: 8px; font-size: 12px; color: var(--tica-brand-primary, var(--tica-primary)); }
 .acd-ticket-extra :is(a, button) { padding: 0; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .acd-ticket-extra button { min-height: 28px; }
 .acd-ticket-actions { display: grid; min-width: 0; gap: 9px; padding: 16px; border-radius: 12px; background: #edf2ff; }
 .acd-ticket-price { display: block; margin-top: 3px; color: var(--c-ink); font-size: 24px; font-weight: 750; line-height: 1.15; overflow-wrap: anywhere; }
 .acd-ticket-price.is-free { color: var(--t-green); }
 .acd-ticket-actions .btn { width: 100%; min-height: 42px; gap: 6px; padding: 7px 10px; white-space: normal; text-align: center; border-radius: 8px; }
-html body .page[data-page=account] .acd-ticket-view { background: var(--tica-brand-primary, #2f5bd8); color: #fff; border-color: transparent; }
+html body .page[data-page=account] .acd-ticket-view { background: var(--tica-brand-primary, var(--tica-primary)); color: #fff; border-color: transparent; }
 html body .page[data-page=account] .acd-ticket-view:hover { background: var(--t-blue-hover); color: #fff; }
-.page[data-page=account] .acd-ticket-actions .acd-ticket-details { background: #fff; color: var(--tica-brand-primary, #2f5bd8); border-color: transparent; }
+.page[data-page=account] .acd-ticket-actions .acd-ticket-details { background: #fff; color: var(--tica-brand-primary, var(--tica-primary)); border-color: transparent; }
 .page[data-page=account] .acd-ticket-actions .acd-ticket-details:hover { background: var(--t-bg); }
 .acd-ticket-state { margin: 0; color: var(--c-mute); font-size: 11px; line-height: 1.4; }
 .acd-ticket-help {
@@ -5223,14 +5223,14 @@ html body .page[data-page=account] .acd-ticket-view:hover { background: var(--t-
 }
 .acd-ticket-help h2 { --tica-text-h2: var(--tica-text-interface-heading); margin: 0; }
 .acd-ticket-help p { margin: 5px 0 0; color: var(--c-mute); font-size: 13px; }
-.acd-ticket-help p a { color: var(--tica-brand-primary, #2f5bd8); text-decoration: underline; }
+.acd-ticket-help p a { color: var(--tica-brand-primary, var(--tica-primary)); text-decoration: underline; }
 .acd-ticket-help .btn { min-height: 42px; gap: 6px; background: var(--t-bg); color: var(--c-ink); border-color: transparent; }
 .acd-ticket-help .btn:hover { background: var(--t-blue-50); }
 .acd-p[data-p=overview] .acd-head-acts:not(:has(> :not([hidden]))) { display: none; }
 .acd-p[data-p=overview] .acd-recs[hidden] { display: none; }
 .acd-ticket-toolbar button:focus-visible,
 .acd-ticket-card :is(a, button):focus-visible,
-.acd-ticket-help a:focus-visible { outline: 2px solid var(--tica-brand-primary, #2f5bd8); outline-offset: 2px; }
+.acd-ticket-help a:focus-visible { outline: 2px solid var(--tica-brand-primary, var(--tica-primary)); outline-offset: 2px; }
 .page[data-page=account] .ac-empty h2 {
   font: var(--tica-text-interface-heading) !important;
 }
@@ -5288,7 +5288,7 @@ html body .page[data-page=account] .acd-ticket-view:hover { background: var(--t-
 .page[data-page=account] .acd-av {
   border-radius: 9px;
   background: #eef2ff !important;
-  color: #2f5bd3 !important;
+  color: var(--tica-primary) !important;
   box-shadow: inset 0 0 0 1px #d7e0f7 !important;
 }
 
@@ -5303,7 +5303,7 @@ body.isuser.appmode .workspace-badge { display: none !important; }
 
 .page[data-page=account] .acd-nav button.on {
   background: #eef2ff !important;
-  color: #2f5bd3 !important;
+  color: var(--tica-primary) !important;
   box-shadow: none !important;
 }
 
@@ -5366,7 +5366,7 @@ body.isuser.appmode .workspace-badge { display: none !important; }
   border-radius: 8px;
   background: #eef2ff !important;
   background-image: none !important;
-  color: #2f5bd3 !important;
+  color: var(--tica-primary) !important;
 }
 
 .page[data-page=account] .acd-stat b { font-size: 20px; font-weight: 600; }
@@ -5421,7 +5421,7 @@ body.isuser.appmode .workspace-badge { display: none !important; }
   border-radius: 7px;
   background: #eef2ff !important;
   background-image: none !important;
-  color: #2f5bd3 !important;
+  color: var(--tica-primary) !important;
 }
 
 .page[data-page=account] .acd-recs .card {
@@ -6066,13 +6066,10 @@ body.isuser.appmode .workspace-badge { display: none !important; }
   .page[data-page="home"] .spot-body { padding-inline: 12px !important; }
 }
 /* Administrator customer preview. Kept explicit so impersonation is never mistaken for a normal session. */
-.tica-customer-impersonation{display:flex;align-items:center;justify-content:center;gap:18px;min-height:44px;padding:8px 20px;border-bottom:1px solid #d8e1f3;background:#eef3fd;color:#173a78;font-size:14px;font-weight:600}
-.tica-customer-impersonation form{margin:0}.tica-customer-impersonation button{min-height:32px;padding:0 13px;border:1px solid #2f5bd3;border-radius:7px;background:#fff;color:#244ab7;font:inherit;cursor:pointer}.tica-customer-impersonation button:hover{background:#f8faff}
-@media(max-width:560px){.tica-customer-impersonation{align-items:flex-start;flex-direction:column;gap:7px;padding:10px 14px}.tica-customer-impersonation button{width:100%}}
 
 /* One email, one account type: the "log in as …" switch under an auth message. */
-.au-switch{display:inline-flex;align-items:center;min-height:36px;margin-top:6px;padding:0 12px;border:1px solid #C9D3E3;border-radius:8px;background:#fff;color:#2E4FD8;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
-.au-switch:hover{border-color:#2E4FD8}
+.au-switch{display:inline-flex;align-items:center;min-height:36px;margin-top:6px;padding:0 12px;border:1px solid #C9D3E3;border-radius:8px;background:#fff;color:var(--tica-primary);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.au-switch:hover{border-color:var(--tica-primary)}
 .au-switch:focus-visible{outline:3px solid rgba(46,79,216,.35);outline-offset:2px}
 .au-err .au-switch{display:flex;width:max-content}
 
@@ -6680,26 +6677,26 @@ body.isuser.appmode .workspace-badge { display: none !important; }
 
 /* Checkout: the event's registration form, asked once per ticket. */
 .rf-intro{margin:-6px 0 18px;color:var(--soft);font-size:15px;line-height:1.55;white-space:pre-line}
-.rf-kicker{margin:0 0 6px;font-size:14px;font-weight:600;color:#2E4FD8}
+.rf-kicker{margin:0 0 6px;font-size:14px;font-weight:600;color:var(--tica-primary)}
 .qf[hidden],.qterms[hidden]{display:none}
 .qreq{color:#B42318}
 .qlabel{display:block;font-weight:500;font-size:14px;margin-bottom:6px}
 .qgroup{border:0;padding:0;margin:0 0 14px;min-width:0}
 .qgroup legend{padding:0;margin-bottom:6px;font-weight:500;font-size:14px}
 .qcheck{display:flex!important;align-items:flex-start;gap:10px;min-height:32px;margin:0 0 6px!important;font-weight:500!important;font-size:15px!important;line-height:1.4;cursor:pointer}
-.qcheck input{width:20px!important;min-height:0!important;height:20px;margin:1px 0 0;flex:none;accent-color:#2E4FD8}
+.qcheck input{width:20px!important;min-height:0!important;height:20px;margin:1px 0 0;flex:none;accent-color:var(--tica-primary)}
 .qterms{margin:0 0 14px;padding:12px 14px;border-radius:10px;background:var(--tint)}
 .qterms b{display:block;font-size:14px}
 .qterms p{margin:4px 0 0;font-size:14px;color:var(--soft);line-height:1.5;white-space:pre-line}
 .qconsent{margin:4px 0 16px;padding:14px;border:1px solid var(--line);border-radius:10px}
 .qconsent.bad{border-color:#B42318}
 .qconsent details{margin-top:6px;font-size:14px;color:var(--soft)}
-.qconsent summary{cursor:pointer;color:#2E4FD8;font-weight:600}
+.qconsent summary{cursor:pointer;color:var(--tica-primary);font-weight:600}
 .qconsent details p{white-space:pre-line;line-height:1.55}
 .qf.bad select,.qf.bad textarea{border-color:#B42318;border-width:1.5px}
 
 /* Group tickets: "Admits N people" on the event page, and keeping passes at checkout. */
-.pv-keep{display:block;margin:2px 0 14px;padding:0;border:0;background:none;color:#2E4FD8;font:600 14px/1.4 var(--tica-font-ui);text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.pv-keep{display:block;margin:2px 0 14px;padding:0;border:0;background:none;color:var(--tica-primary);font:600 14px/1.4 var(--tica-font-ui);text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .pv-keep:hover{color:#2541B8}
 .ce-group .ce-option-fields small{display:block;margin-top:4px;font-size:13px;color:var(--soft,#526079)}
 
@@ -6881,7 +6878,7 @@ body.isuser.appmode .workspace-badge { display: none !important; }
 .page[data-page=home] .spot-copy .spot-kicker {
   padding: 0 !important;
   background: transparent;
-  color: var(--tica-brand-primary, #2f5bd8);
+  color: var(--tica-brand-primary, var(--tica-primary));
   font: 750 12px/1.35 var(--tica-font-ui) !important;
   letter-spacing: .06em;
   text-transform: uppercase;
@@ -6910,8 +6907,8 @@ body.isuser.appmode .workspace-badge { display: none !important; }
   font: 750 clamp(20px, 2.2vw, 26px)/1.15 var(--tica-font-ui) !important;
 }
 html body .page[data-page=home] #spot-link {
-  background: var(--tica-brand-primary, #2f5bd8) !important;
-  border-color: var(--tica-brand-primary, #2f5bd8) !important;
+  background: var(--tica-brand-primary, var(--tica-primary)) !important;
+  border-color: var(--tica-brand-primary, var(--tica-primary)) !important;
   color: #fff !important;
   font-weight: 700 !important;
   border-radius: 8px !important;
@@ -6954,7 +6951,7 @@ html body .page[data-page=home] #spot-link:hover {
   height: 32px !important;
   border-radius: 8px !important;
   background: #f2f5fa;
-  color: var(--tica-brand-primary, #2f5bd8);
+  color: var(--tica-brand-primary, var(--tica-primary));
 }
 .page[data-page=home] .home-categories .catc svg { width: 22px; height: 22px; stroke-width: 1.9; }
 .page[data-page=home] .home-categories .catc b {

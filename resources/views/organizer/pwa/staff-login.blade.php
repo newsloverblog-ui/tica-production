@@ -6,17 +6,21 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{{ __('Gate staff login') }} · Tica</title>
   <link href="{{ asset('assets/pwa_scanner/bootstrap.min.css') }}" rel="stylesheet">
+  <link rel="stylesheet" href="{{ asset('assets/tica-ui/css/typography.css') }}?v={{ tica_asset_version('assets/tica-ui/css/typography.css') }}">
   <style>
-    body { min-height: 100vh; background: #071124; display: grid; place-items: center; padding: 1.5rem; }
-    .gate-login { width: 100%; max-width: 460px; border: 0; border-radius: 18px; box-shadow: 0 24px 70px rgba(0,0,0,.32); }
-    .gate-mark { color: #fe9b59; font-size: .78rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
-    .btn-gate { background: #fe9b59; border-color: #fe9b59; color: #101728; font-weight: 700; }
+    body { min-height: 100vh; background: #071124; color: #0b2447; display: grid; place-items: center; padding: 1.5rem; font: var(--tica-text-body); }
+    .gate-login { width: 100%; max-width: 460px; border: 1px solid #d7e0ed; border-radius: 16px; }
+    .gate-login h1 { font: var(--tica-text-interface-section); }
+    .gate-login .text-muted { color: var(--tica-text-muted) !important; }
+    .gate-login :is(input, .btn-gate) { min-height: 44px; }
+    .gate-login :is(input, .btn-gate):focus-visible { outline: 2px solid var(--tica-primary); outline-offset: 2px; }
+    .btn-gate { background: var(--tica-primary); border-color: var(--tica-primary); color: #fff; font: var(--tica-text-button); }
+    .btn-gate:hover { background: var(--tica-primary-hover); border-color: var(--tica-primary-hover); color: #fff; }
   </style>
 </head>
 <body>
   <main class="card gate-login">
     <div class="card-body p-4 p-sm-5">
-      <p class="gate-mark mb-2">Tica gate operations</p>
       <h1 class="h3 mb-2">{{ __('Gate staff login') }}</h1>
       <p class="text-muted mb-4">{{ __('Use the dedicated credentials provided by your event organizer.') }}</p>
       @if(session('alert')) <div class="alert alert-danger">{{ session('alert') }}</div> @endif

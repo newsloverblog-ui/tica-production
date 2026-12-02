@@ -2,7 +2,7 @@
 
 @section('style')
   <style>
-    .tpa{--b:#2E4FD8;--b50:#EEF2FD;--ink:#0F172A;--soft:#526079;--line:#E2E8F1;--or:#B4682E;--or50:#FEF3E8;--ok:#0B6B3A;--ok50:#E8F7EE;--bad:#9B1C1C;--bad50:#FEF2F2;color:var(--ink)}
+    .tpa{--b:var(--tica-primary);--b50:#EEF2FD;--ink:#0F172A;--soft:#526079;--line:#E2E8F1;--or:#B4682E;--or50:#FEF3E8;--ok:#0B6B3A;--ok50:#E8F7EE;--bad:#9B1C1C;--bad50:#FEF2F2;color:var(--ink)}
     .tpa-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin:8px 0 20px}
     .tpa-head h1{margin:0 0 4px;font-size:26px;font-weight:800;letter-spacing:-.01em}
     .tpa-head p{margin:0;color:var(--soft);font-size:15px}

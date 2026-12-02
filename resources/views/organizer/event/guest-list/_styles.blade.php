@@ -1,7 +1,7 @@
 <style>
   /* Guest list & RSVPs. TICA tokens: white cards on light grey, navy headings,
      calm grey-blue text, TICA blue for actions and data only. */
-  .gl{--gl-ink:#0B2447;--gl-text:#526079;--gl-muted:var(--t-muted,#667085);--gl-line:var(--t-line,#E3E7ED);--gl-soft:var(--t-subtle,#F1F3F6);--gl-blue:var(--t-blue,#2E4FD8);--gl-blue-50:var(--t-blue-50,#EEF2FF);--gl-ease:cubic-bezier(.2,.7,.2,1);
+  .gl{--gl-ink:#0B2447;--gl-text:#526079;--gl-muted:var(--t-muted,#667085);--gl-line:var(--t-line,#E3E7ED);--gl-soft:var(--t-subtle,#F1F3F6);--gl-blue:var(--t-blue,var(--tica-primary));--gl-blue-50:var(--t-blue-50,#EEF2FF);--gl-ease:cubic-bezier(.2,.7,.2,1);
     display:grid;gap:16px;max-width:1280px;color:var(--gl-text);container-type:inline-size;container-name:gl}
   .gl.is-loading{opacity:.6;transition:opacity .2s}
   .gl>*{animation:glRise .38s var(--gl-ease) both}
@@ -113,19 +113,19 @@
   .gl-dlg .gl-field--short .t-input{max-width:140px}
   .gl-dlg .gl-err{color:var(--t-red,#B42318)!important;font-size:12.5px}
   .gl-dlg .gl-check{display:flex;gap:10px;align-items:flex-start;margin:0;color:#526079;font-size:14px;line-height:20px;font-weight:400;cursor:pointer}
-  .gl-dlg .gl-check input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:var(--t-blue,#2E4FD8)}
+  .gl-dlg .gl-check input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:var(--t-blue,var(--tica-primary))}
   .gl-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .gl-template{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--t-line,#E3E7ED);border-radius:12px;color:#526079!important;text-decoration:none!important;transition:border-color .18s,background-color .18s}
-  .gl-template:hover{border-color:var(--t-blue,#2E4FD8);background:var(--t-blue-50,#EEF2FF)}
-  .gl-template svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--t-blue,#2E4FD8);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .gl-template:hover{border-color:var(--t-blue,var(--tica-primary));background:var(--t-blue-50,#EEF2FF)}
+  .gl-template svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--t-blue,var(--tica-primary));stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .gl-template b{display:block;color:#0B2447;font-size:14px;font-weight:600}
   .gl-template small{color:var(--t-muted,#667085);font-size:12.5px}
   .gl-drop{position:relative;display:grid;justify-items:center;gap:8px;margin:0;padding:24px 16px;border:1.5px dashed var(--t-line-strong,#CBD2DC);border-radius:12px;color:#526079;font-size:14px;font-weight:400;text-align:center;cursor:pointer;transition:border-color .18s,background-color .18s}
   .gl-drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-  .gl-drop svg{width:22px;height:22px;fill:none;stroke:var(--t-blue,#2E4FD8);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-  .gl-drop:hover,.gl-drop.is-over{border-color:var(--t-blue,#2E4FD8);background:var(--t-blue-50,#EEF2FF)}
-  .gl-drop.has-file{border-style:solid;border-color:var(--t-blue,#2E4FD8);color:#0B2447;font-weight:500}
-  .gl-drop:focus-within{outline:2px solid var(--t-blue,#2E4FD8);outline-offset:2px}
+  .gl-drop svg{width:22px;height:22px;fill:none;stroke:var(--t-blue,var(--tica-primary));stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .gl-drop:hover,.gl-drop.is-over{border-color:var(--t-blue,var(--tica-primary));background:var(--t-blue-50,#EEF2FF)}
+  .gl-drop.has-file{border-style:solid;border-color:var(--t-blue,var(--tica-primary));color:#0B2447;font-weight:500}
+  .gl-drop:focus-within{outline:2px solid var(--t-blue,var(--tica-primary));outline-offset:2px}
 
   /* Responsive, by the page's own width */
   @container gl (max-width:900px){

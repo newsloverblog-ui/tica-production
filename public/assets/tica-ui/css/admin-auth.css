@@ -1,5 +1,5 @@
 /* TICA admin sign-in, forgot and reset password pages */
-:root{--blue:#2E4FD8;--blue-dark:#1E3AB0;--ink:#0F172A;--soft:#475569;--line:#D6DCE8;--tint:#EEF2FD}
+:root{--blue:var(--tica-primary);--blue-dark:var(--tica-primary-hover);--ink:#0F172A;--soft:#475569;--line:#D6DCE8;--tint:#EEF2FD}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
 body.taa{display:flex;flex-wrap:wrap;min-height:100vh;background:#fff;color:var(--ink);font:var(--tica-text-body);-webkit-font-smoothing:antialiased}

@@ -20,18 +20,18 @@
           <span class="registration-kicker">{{ __('Sponsor allocation') }}</span>
           <h1>{{ $eventTitle }}</h1>
           <p>{{ __('Invite the people who will use the places reserved for :sponsor. Each person completes their own private registration.', ['sponsor' => $allocation->sponsor_name]) }}</p>
-          <dl>
+          <dl class="registration-allocation-metrics">
             <div><dt>{{ __('Reserved') }}</dt><dd>{{ $allocation->capacity }}</dd></div>
             <div><dt>{{ __('Assigned') }}</dt><dd>{{ $assigned }}</dd></div>
             <div><dt>{{ __('Available') }}</dt><dd>{{ $remaining }}</dd></div>
-            <div><dt>{{ __('Portal expires') }}</dt><dd>{{ $allocation->expires_at->timezone(config('app.timezone'))->translatedFormat('d M Y, g:i A') }}</dd></div>
+            <div class="registration-allocation-expiry"><dt>{{ __('Portal expires') }}</dt><dd>{{ $allocation->expires_at->timezone(config('app.timezone'))->translatedFormat('d M Y, g:i A') }}</dd></div>
           </dl>
           <div class="registration-process-note"><i class="fas fa-shield-alt" aria-hidden="true"></i><span>{{ __('Only invite people you are authorized to contact. Do not share this management link publicly.') }}</span></div>
         </aside>
 
         <section class="registration-card" aria-labelledby="allocation-heading">
           <div class="registration-card-heading"><span>{{ __('Attendee allocation') }}</span><h2 id="allocation-heading">{{ __('Invite attendees') }}</h2><p>{{ __('A private, expiring registration link is sent to each attendee.') }}</p></div>
-          @if (session('success'))<div class="registration-alert" role="status"><strong>{{ session('success') }}</strong></div>@endif
+          @if (session('success'))<div class="registration-alert is-success" role="status"><strong>{{ session('success') }}</strong></div>@endif
           @if ($errors->any())<div class="registration-alert" role="alert"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 
           @if ($remaining > 0)
@@ -48,19 +48,28 @@
               </fieldset>
             </form>
           @else
-            <div class="registration-alert" role="status"><strong>{{ __('Every reserved place is currently assigned.') }}</strong></div>
+            <div class="registration-alert is-info" role="status"><strong>{{ __('Every reserved place is currently assigned.') }}</strong></div>
           @endif
 
           <div class="registration-section">
             <h3>{{ __('Allocation activity') }}</h3>
-            @forelse ($allocation->claims as $claim)
-              <div class="registration-process-note">
-                <i class="{{ $claim->status === 'completed' ? 'fas fa-check-circle' : 'far fa-envelope' }}" aria-hidden="true"></i>
-                <span><strong>{{ $claim->name }}</strong><br>{{ $claim->email }} · {{ ucfirst($claim->status) }}@if($claim->delivery_status !== 'sent' && $claim->status === 'pending') · {{ ucfirst($claim->delivery_status) }}@endif</span>
-              </div>
-            @empty
-              <p>{{ __('No attendee places have been assigned yet.') }}</p>
-            @endforelse
+            @if ($allocation->claims->isEmpty())
+              <p class="registration-activity-empty">{{ __('No attendee places have been assigned yet.') }}</p>
+            @else
+              <ul class="registration-activity">
+                @foreach ($allocation->claims as $claim)
+                  <li>
+                    <div><strong>{{ $claim->name }}</strong><span>{{ $claim->email }}</span></div>
+                    <div class="registration-activity-state">
+                      <span class="registration-activity-status {{ $claim->status === 'completed' ? 'is-complete' : '' }}">{{ __(ucfirst($claim->status)) }}</span>
+                      @if ($claim->delivery_status !== 'sent' && $claim->status === 'pending')
+                        <span>{{ __('Delivery') }} · {{ __(ucfirst($claim->delivery_status)) }}</span>
+                      @endif
+                    </div>
+                  </li>
+                @endforeach
+              </ul>
+            @endif
           </div>
         </section>
       </div>

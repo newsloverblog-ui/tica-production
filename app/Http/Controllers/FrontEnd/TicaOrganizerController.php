@@ -8,6 +8,7 @@ use App\Models\Event;
 use App\Models\Event\Booking;
 use App\Models\Event\BookingTicket;
 use App\Services\TicaUi\EventBuilderPrefill;
+use App\Services\TicaUi\EventCatalog;
 use App\Models\Event\EventCategory;
 use App\Models\Event\EventContent;
 use App\Models\Event\EventDates;
@@ -203,13 +204,11 @@ class TicaOrganizerController extends Controller
       ]);
     }
 
-    $slug = EventContent::query()->where('event_id', $event->id)->value('slug');
-
     return response()->json([
       'event_id' => $event->id,
       'name' => $validated['name'],
       'status' => $draft ? 'draft' : 'live',
-      'url' => route('event.details', [$slug, $event->id]),
+      'url' => (new EventCatalog($this->getLanguage()))->publicUrl((int) $event->id),
       'registration_url' => ($validated['entry'] === 'corporate' || $libraryForm) ? route('organizer.event.registrations.index', ['event_id' => $event->id]) : null,
       'redirect_url' => $actor === 'admin'
         ? route('admin.event_management.event', ['language' => $this->getLanguage()->code])
@@ -349,13 +348,11 @@ class TicaOrganizerController extends Controller
       }
     }
 
-    $slug = EventContent::query()->where('event_id', $event->id)->value('slug');
-
     return response()->json([
       'event_id' => $event->id,
       'name' => $request->input('name'),
       'status' => $draft ? 'draft' : 'live',
-      'url' => route('event.details', [$slug, $event->id]),
+      'url' => (new EventCatalog($this->getLanguage()))->publicUrl((int) $event->id),
       'redirect_url' => $actor === 'admin'
         ? route('admin.event_management.event', ['language' => $this->getLanguage()->code])
         : url('/dashboard/events'),

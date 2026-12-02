@@ -70,24 +70,35 @@ class TicaUiPayload
       return null;
     }
 
-    $bookings = Booking::query()
+    $heldTicket = fn ($query) => $query->where(fn ($owner) => $owner
+      ->whereNull('holder_customer_id')->orWhere('holder_customer_id', $customer->id));
+    $customerOrders = Booking::query()
+      ->where('customer_id', $customer->id)
+      ->whereIn('paymentStatus', ['completed', 'free']);
+    $bookings = (clone $customerOrders)
       ->with(['organizer:id,email', 'event:event_id,title'])
       ->withCount([
         'ticketUnits',
-        'ticketUnits as ready_ticket_count' => fn ($query) => $query->where('status', 'issued'),
+        'ticketUnits as ready_ticket_count' => fn ($query) => $heldTicket($query)->where('status', 'issued'),
       ])
-      ->withExists(['ticketUnits as attended' => fn ($query) => $query->whereNotNull('checked_in_at')])
-      ->where('customer_id', $customer->id)
-      ->whereIn('paymentStatus', ['completed', 'free'])
+      ->withExists(['ticketUnits as attended' => fn ($query) => $heldTicket($query)->whereNotNull('checked_in_at')])
       ->latest('id')
       ->limit(100)
       ->get();
+    $received = BookingTicket::query()
+      ->where('holder_customer_id', $customer->id)
+      ->where('status', 'issued')
+      ->whereHas('booking', fn ($booking) => $booking
+        ->where(fn ($buyer) => $buyer->whereNull('customer_id')->orWhere('customer_id', '!=', $customer->id))
+        ->whereIn('paymentStatus', ['completed', 'free', '1']))
+      ->latest('id')->limit(100)->get();
     $organizerBooking = $bookings->first(fn (Booking $booking) => $booking->organizer
       && filter_var($booking->organizer->email, FILTER_VALIDATE_EMAIL));
     $saved = Wishlist::query()->where('customer_id', $customer->id)->pluck('event_id')->map(fn ($id) => (int) $id)->all();
     $known = $events->keyBy('id');
     $other = [];
-    foreach (array_unique(array_merge($bookings->pluck('event_id')->map(fn ($id) => (int) $id)->all(), $saved)) as $eventId) {
+    $eventIds = $bookings->pluck('event_id')->merge($received->pluck('event_id'))->merge($saved)->map(fn ($id) => (int) $id)->unique();
+    foreach ($eventIds as $eventId) {
       if (!$known->has($eventId) && ($event = $catalog->find($eventId))) {
         $other[$eventId] = $event;
       }
@@ -98,6 +109,20 @@ class TicaUiPayload
     return [
       'events' => array_values($other),
       'saved' => array_values(array_filter(array_map($slugOf, $saved))),
+      'receivedTickets' => $received->map(function (BookingTicket $ticket) use ($slugOf) {
+        $slug = $slugOf((int) $ticket->event_id);
+        if (!$slug) {
+          return null;
+        }
+
+        return [
+          'slug' => $slug,
+          'n' => 1,
+          'ready' => 1,
+          'received' => true,
+          'url' => route('customer.booking.ticket.qr', ['id' => $ticket->id]),
+        ];
+      })->filter()->values()->all(),
       'orders' => $bookings->map(function (Booking $booking) use ($slugOf, $urls) {
         $slug = $slugOf((int) $booking->event_id);
         if (!$slug) {
@@ -169,11 +194,15 @@ class TicaUiPayload
     $total = round((float) $booking->price + (float) $booking->tax, 2);
     $free = $booking->paymentStatus === 'free' || $total <= 0;
 
-    $tickets = BookingTicket::query()
+    $units = BookingTicket::query()
       ->with('ticket:id,design_settings')
       ->where('booking_id', $booking->id)
       ->orderBy('sequence')
-      ->get()
+      ->get();
+    $units->filter(fn (BookingTicket $ticket) => $ticket->seat_id && blank($ticket->section_label))
+      ->loadMissing('seat.section');
+
+    $tickets = $units
       ->map(fn (BookingTicket $ticket) => [
         'name' => $ticket->holder_name ?: $buyer,
         'email' => $ticket->holder_email ?: $booking->email,
@@ -182,7 +211,7 @@ class TicaUiPayload
         'ticketNumber' => $ticket->ticket_number,
         'seat' => $ticket->seat_label,
         'row' => $ticket->row_label,
-        'section' => $ticket->section_label,
+        'section' => $ticket->assignedSectionName(),
         'status' => $ticket->status,
         'design' => (array) ($ticket->ticket?->design_settings ?? []),
         'qr' => $ticket->status === 'issued' ? signedTicketUnitPayload($ticket->public_id, $ticket->event_id) : null,

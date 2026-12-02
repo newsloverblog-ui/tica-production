@@ -60,6 +60,16 @@ class BookingTicket extends Model
         return $this->belongsTo(\App\Models\EventSeat::class, 'seat_id');
     }
 
+    public function assignedSectionName(): ?string
+    {
+        // Issued tickets keep the section name captured when the seat was sold.
+        if (filled($this->section_label)) {
+            return $this->section_label;
+        }
+
+        return $this->seat?->section?->name;
+    }
+
     public function ticket()
     {
         return $this->belongsTo(Ticket::class, 'ticket_id');

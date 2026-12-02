@@ -54,7 +54,12 @@ class TicaUiController extends Controller
     }
     $path = $page === 'home' ? '' : $page . ($section ? '/' . $section : '');
 
-    return $this->render($request, $payload, $page, $path);
+    $response = $this->render($request, $payload, $page, $path);
+    if ($page === 'account') {
+      $response->header('Cache-Control', 'private, no-store');
+    }
+
+    return $response;
   }
 
   /** Admins create in the same ticketing and seating builder as organisers. */
@@ -127,9 +132,24 @@ class TicaUiController extends Controller
 
   public function event(Request $request, TicaUiPayload $payload, string $slug, int $id)
   {
-    $this->recordTrackingClick($request, $id);
+    $event = (new EventCatalog($this->getLanguage()))->find($id);
+    if (!$event) {
+      return $this->missing($request, $payload);
+    }
 
-    return $this->eventPage($request, $payload, 'event', $slug, $id);
+    return redirect()->to($event['url'] . ($request->getQueryString() ? '?' . $request->getQueryString() : ''), 301);
+  }
+
+  public function publicEvent(Request $request, TicaUiPayload $payload, string $category, string $eventSlug)
+  {
+    $event = (new EventCatalog($this->getLanguage()))->findByPublicPath($category, $eventSlug);
+    if (!$event) {
+      return $this->missing($request, $payload);
+    }
+
+    $this->recordTrackingClick($request, $event['id']);
+
+    return $this->render($request, $payload, 'event', ltrim($event['publicPath'], '/'), 200, $event);
   }
 
   public function checkout(Request $request, TicaUiPayload $payload, string $slug, int $id)

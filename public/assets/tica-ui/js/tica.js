@@ -42,7 +42,8 @@ window.TICA_BOOKING_FEE=function(net,paidCount){
 [].forEach.call(document.querySelectorAll('[data-fee-pct]'),function(n){n.textContent=String(window.TICA_FEE_PCT).replace(/\.0+$/,'')+'%'});
 window.TICA_MONEY=function(n){var c=window.TICA_CUR||TICA_DATA.currency||{},r=Math.round(n*100)/100,v=r.toLocaleString('en-NG',{minimumFractionDigits:r%1?2:0,maximumFractionDigits:2});return c.position==='right'?v+(c.symbol||''):(c.symbol||'₦')+v};
 function meta(e){return e.time[0].toUpperCase()+e.time.slice(1)+', '+e.venue}
-function bySlug(s){return EV.filter(function(e){return e.slug===s})[0]}
+function eventPath(e){return e.publicPath||'/event/'+e.slug}
+function bySlug(s){return EV.find(function(e){return e.slug===s||e.publicPath==='/event/'+s})}
 window.sameCity=function(e){return e.venue===e.city||!!e.city&&e.venue.toLowerCase().indexOf(String(e.city).toLowerCase())>-1};
 var saved={};
 (function(){var list=(TICA_DATA.account&&TICA_DATA.account.saved)||[];if(!TICA_DATA.user){try{list=JSON.parse(localStorage.getItem('tica_saved')||'[]')}catch(e){list=[]}}list.forEach(function(s){saved[s]=true})})();
@@ -96,7 +97,7 @@ function cdTick(){
     var ms=+n.dataset.hold-now;
     if(ms>0){var s=Math.ceil(ms/1000);n.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');return}
     var slug=n.dataset.slug;HOLD=null;PENDING=null;[].forEach.call(document.querySelectorAll('dialog[open]'),function(dl){dl.close()});
-    $('checkout-view').innerHTML='<div class="expired"><h1>Your ticket hold has ended</h1><p>We held your tickets for 10 minutes so others could still buy. Choose your tickets again to continue.</p><a class="btn btn-hot" href="/event/'+slug+'">Choose tickets again</a></div>';
+    $('checkout-view').innerHTML='<div class="expired"><h1>Your ticket hold has ended</h1><p>We held your tickets for 10 minutes so others could still buy. Choose your tickets again to continue.</p><a class="btn btn-hot" href="'+esc(eventPath(bySlug(slug)||{slug:slug}))+'">Choose tickets again</a></div>';
   });
   [].forEach.call(document.querySelectorAll('[data-cdm]'),function(n){
     var ms=+n.dataset.cdm-now,dd=Math.floor(ms/86400000),hh=Math.floor(ms/3600000);
@@ -105,12 +106,12 @@ function cdTick(){
 }
 setInterval(cdTick,1000);
 function card(e){
-  return '<article class="card'+(e.sold?' soldout':'')+'"><a class="cardlink" href="/event/'+e.slug+'" tabindex="-1" aria-hidden="true"><div class="flyer">'+e.art+'</div></a>'+
-  '<div class="cardbody">'+(e.tag?'<span class="tag">'+e.tag+'</span>':'')+'<p class="cdate">'+dstr(e)+', '+e.time+'</p><h3><a href="/event/'+e.slug+'">'+esc(e.name)+'</a></h3><p class="meta">'+esc(e.venue)+(sameCity(e)?'':', '+esc(e.city))+'</p><p class="by">'+esc(e.by)+' '+(e.v?window.TICA_TICK:'')+'</p>'+
-  stockBlock(e)+'<div class="buy"><div class="buy-meta">'+(e.sold?'<span class="off">Sold out</span>':'<div class="price">'+(e.tiers.length>1?'From ':'')+e.price+'</div>')+cdMini(e)+'</div>'+(e.sold?'':'<a class="get" href="/event/'+e.slug+'">Buy tickets</a>')+'<button class="save" type="button" data-save="'+e.slug+'" aria-pressed="'+(saved[e.slug]?'true':'false')+'" aria-label="Save '+esc(e.name)+'">'+window.TICA_HEART+'</button></div></div></article>';
+  return '<article class="card'+(e.sold?' soldout':'')+'"><a class="cardlink" href="'+esc(eventPath(e))+'" tabindex="-1" aria-hidden="true"><div class="flyer">'+e.art+'</div></a>'+
+  '<div class="cardbody">'+(e.tag?'<span class="tag">'+e.tag+'</span>':'')+'<p class="cdate">'+dstr(e)+', '+e.time+'</p><h3><a href="'+esc(eventPath(e))+'">'+esc(e.name)+'</a></h3><p class="meta">'+esc(e.venue)+(sameCity(e)?'':', '+esc(e.city))+'</p><p class="by">'+esc(e.by)+' '+(e.v?window.TICA_TICK:'')+'</p>'+
+  stockBlock(e)+'<div class="buy"><div class="buy-meta">'+(e.sold?'<span class="off">Sold out</span>':'<div class="price">'+(e.tiers.length>1?'From ':'')+e.price+'</div>')+cdMini(e)+'</div>'+(e.sold?'':'<a class="get" href="'+esc(eventPath(e))+'">Buy tickets</a>')+'<button class="save" type="button" data-save="'+e.slug+'" aria-pressed="'+(saved[e.slug]?'true':'false')+'" aria-label="Save '+esc(e.name)+'">'+window.TICA_HEART+'</button></div></div></article>';
 }
 function row(e){
-  return '<a class="row'+(e.sold?' soldout':'')+'" href="/event/'+e.slug+'" data-slug="'+e.slug+'"><div><h3>'+esc(e.name)+'</h3><div class="line">'+ICON.cal+'<span>'+dstr(e)+', '+e.time+'</span></div><div class="line">'+ICON.pin+'<span>'+esc(e.venue)+(sameCity(e)?'':', '+esc(e.city))+'</span></div><div class="rowprice">'+(e.sold?'Sold out':e.price)+' '+cdMini(e)+'</div>'+stockBlock(e)+'</div><div class="flyer" aria-hidden="true">'+e.art+'</div></a>';
+  return '<a class="row'+(e.sold?' soldout':'')+'" href="'+esc(eventPath(e))+'" data-slug="'+e.slug+'"><div><h3>'+esc(e.name)+'</h3><div class="line">'+ICON.cal+'<span>'+dstr(e)+', '+e.time+'</span></div><div class="line">'+ICON.pin+'<span>'+esc(e.venue)+(sameCity(e)?'':', '+esc(e.city))+'</span></div><div class="rowprice">'+(e.sold?'Sold out':e.price)+' '+cdMini(e)+'</div>'+stockBlock(e)+'</div><div class="flyer" aria-hidden="true">'+e.art+'</div></a>';
 }
 
 /* static fill */
@@ -203,7 +204,7 @@ function spot(){
   $('spot-date').textContent=[dstr(e),e.time].filter(Boolean).join(' · ');
   $('spot-meta').textContent=[e.venue,sameCity(e)?'':e.city].filter(Boolean).join(', ');
   $('spot-price').textContent=(e.tiers.length>1?'From ':'')+e.price;
-  $('spot-link').href='/event/'+e.slug;
+  $('spot-link').href=eventPath(e);
   $('spot-link').textContent=e.sold?'View event':'Get tickets';
   $('spot-cd').innerHTML=e.countdown?cdFull(e):'';
   var stock=$('spot-stock');stock.dataset.stock=e.slug;stock.hidden=!!(e.hideStock||e.unlimited);stock.innerHTML=stockHtml(e);cdTick();
@@ -275,7 +276,7 @@ if(homeCityPool.length>cityCards.length)rotateOnHome(cityTiles,3800,function(can
   var list=EV.filter(function(e){return !e.sold}),i=Math.floor(list.length/2),n=list.length,stage=$('cf-stage');
   if(!n){$('cf').hidden=true;return}
   stage.innerHTML=list.map(function(e,k){
-    return '<a class="cfs" href="/event/'+e.slug+'" data-k="'+k+'"><div class="flyer" aria-hidden="true">'+e.art+'</div><div class="cf-cap"><b>'+esc(e.name)+'</b><span>'+dstr(e)+', '+e.time+'</span><span class="cf-v">'+ICON.pin+esc(sameCity(e)?e.city:e.venue+', '+e.city)+'</span>'+cdMini(e)+'</div></a>';
+    return '<a class="cfs" href="'+esc(eventPath(e))+'" data-k="'+k+'"><div class="flyer" aria-hidden="true">'+e.art+'</div><div class="cf-cap"><b>'+esc(e.name)+'</b><span>'+dstr(e)+', '+e.time+'</span><span class="cf-v">'+ICON.pin+esc(sameCity(e)?e.city:e.venue+', '+e.city)+'</span>'+cdMini(e)+'</div></a>';
   }).join('');
   var slides=[].slice.call(stage.children);
   function draw(){
@@ -352,7 +353,7 @@ document.addEventListener('click',function(ev){
 /* event page */
 function flash(msg){var s=$('live-msg');s.textContent=msg;s.classList.add('show');clearTimeout(flash.t);flash.t=setTimeout(function(){s.classList.remove('show')},3200)}
 function shareEvent(e){openShare(e)}
-function shareUrl(e){return location.origin+'/event/'+e.slug}
+function shareUrl(e){return location.origin+eventPath(e)}
 function openShare(e){
   var url=shareUrl(e),txt=e.name+', '+dstr(e)+'. Get tickets on TICA',m=$('share');
   var enc=encodeURIComponent,U=enc(url),T=enc(txt);
@@ -760,7 +761,7 @@ function renderCheckout(e){
         window.TICA_USER=u;document.body.classList.add('isuser');S.login=null;if(S.people[0]&&!S.people[0].done){S.people[0].email=em;if(!S.people[0].name)S.people[0].name=nm}prefill();draw('.pform.open input')},
         function(x){sb2.disabled=false;er.textContent=x.status===422?'That code is wrong or has expired. Check it or ask for a new one.':x.message;$('al-code').focus()})});
 
-    var bc=$('back-choose');if(bc)bc.addEventListener('click',function(){PENDING={slug:e.slug,qty:S.qty.slice(),disc:S.disc,date:S.date,people:S.people.slice(),submission:S.submission};go('event/'+e.slug)});
+    var bc=$('back-choose');if(bc)bc.addEventListener('click',function(){PENDING={slug:e.slug,qty:S.qty.slice(),disc:S.disc,date:S.date,people:S.people.slice(),submission:S.submission};go(eventPath(e))});
     view.querySelectorAll('[data-edit]').forEach(function(b){b.addEventListener('click',function(){S.open=+b.dataset.edit;S.err={};draw('.pform.open input')})});
     /* A group ticket: keep the remaining passes with the buyer in one tap. */
     view.querySelectorAll('[data-keep]').forEach(function(b){b.addEventListener('click',function(){var i=+b.dataset.keep,meta=slotMeta(),f=b.closest('form'),me=meta[i],nm=(f.elements.name&&f.elements.name.value.trim())||'',em=(f.elements.email&&f.elements.email.value.trim())||'';
@@ -833,11 +834,11 @@ function addToCalendar(e){
   flash('Calendar file downloaded');
 }
 function tixHtml(e,t,i,o){
-  var num=String(i+1).padStart(2,'0'),openIt=i===0,sent=t.email!==o.buyer,d=t.design||{},show=function(k){return d['show_'+k]!==false&&d['show_'+k]!==0&&d['show_'+k]!=='0'},accent=/^#[0-9a-f]{6}$/i.test(d.accent||'')?d.accent:'#245fd3',seat=[show('section')?t.section:null,show('row')&&t.row?'Row '+t.row:null,show('seat')&&t.seat?'Seat '+t.seat:null].filter(Boolean).join(' · ');
+  var num=String(i+1).padStart(2,'0'),openIt=i===0,sent=t.email!==o.buyer,d=t.design||{},show=function(k){return d['show_'+k]!==false&&d['show_'+k]!==0&&d['show_'+k]!=='0'},accent=/^#[0-9a-f]{6}$/i.test(d.accent||'')?d.accent:'#245fd3',section=show('section')?t.section:null,seat=[show('row')&&t.row?'Row '+t.row:null,show('seat')&&t.seat?'Seat '+t.seat:null].filter(Boolean).join(' · ');
   return '<article class="tix" style="--ticket-accent:'+accent+'"><header><div class="tix-t"><b>'+num+' Ticket</b><span>'+(show('category')?esc(t.tier):'Admission')+(show('attendee')?', '+esc(t.name):'')+'</span></div>'+(show('status')?'<span class="status'+(sent||t.status&&t.status!=='issued'?' sent':'')+'">'+(t.status&&t.status!=='issued'?esc(TSTAT[t.status]||t.status):sent?'Sent to '+esc(t.email):'Active')+'</span>':'')+
   '<div class="tix-a"><button type="button" class="ic" data-toggle="pass'+i+'" aria-expanded="'+openIt+'" aria-controls="pass'+i+'" aria-label="'+(openIt?'Hide':'Show')+' QR code for ticket '+(i+1)+'">'+ICO.qr+'</button><button type="button" class="ic" data-print aria-label="Download ticket '+(i+1)+'">'+ICO.dl+'</button></div></header>'+
   '<div class="pass" id="pass'+i+'"'+(openIt?'':' hidden')+'>'+(e.mode==='online'?'<div class="tix-join"><b>Join on '+esc(e.platform)+'</b><p>'+(o.reveal===0?'Your link is ready below. ':'Your link opens here '+(o.reveal>=60?'1 hour':(o.reveal||15)+' minutes')+' before the start, on '+dstr(e)+' at '+esc(e.time)+'. ')+'It\'s also emailed to you.</p>'+(o.join?'<a class="btn btn-hot" href="'+esc(o.join)+'" target="_blank" rel="noopener">Join event</a>':'<a class="btn btn-hot" aria-disabled="true" role="link">Join event</a>')+(show('number')?'<small>'+esc(t.code)+'</small>':'')+'</div>':'<div class="pass-qr">'+qrHtml(t,i)+(show('number')?'<small>'+esc(t.code)+'</small>':'')+'</div>')+
-  '<div class="pass-info">'+(show('logo')&&e.image?'<img class="pass-info__logo" src="'+esc(e.image)+'" alt="">':'')+'<span class="samplebadge">Admit one</span><h3>'+esc(e.name)+'</h3><dl>'+(show('attendee')?'<div><dt>Name</dt><dd>'+esc(t.name)+'</dd></div>':'')+(show('category')?'<div><dt>Ticket</dt><dd>'+esc(t.tier)+'</dd></div>':'')+(show('date')?'<div><dt>Date</dt><dd>'+dstr(e)+'</dd></div><div><dt>Time</dt><dd>'+esc(e.time[0].toUpperCase()+e.time.slice(1))+'</dd></div>':'')+(show('venue')?'<div class="wide"><dt>Venue</dt><dd>'+esc(e.venue)+(sameCity(e)?'':', '+esc(e.city))+'</dd></div>':'')+(seat?'<div class="wide"><dt>Seat</dt><dd>'+esc(seat)+'</dd></div>':'')+'</dl></div></div></article>';
+  '<div class="pass-info">'+(show('logo')&&e.image?'<img class="pass-info__logo" src="'+esc(e.image)+'" alt="">':'')+'<span class="samplebadge">Admit one</span><h3>'+esc(e.name)+'</h3><dl>'+(show('attendee')?'<div><dt>Name</dt><dd>'+esc(t.name)+'</dd></div>':'')+(show('category')?'<div><dt>Ticket</dt><dd>'+esc(t.tier)+'</dd></div>':'')+(show('date')?'<div><dt>Date</dt><dd>'+dstr(e)+'</dd></div><div><dt>Time</dt><dd>'+esc(e.time[0].toUpperCase()+e.time.slice(1))+'</dd></div>':'')+(show('venue')?'<div class="wide"><dt>Venue</dt><dd>'+esc(e.venue)+(sameCity(e)?'':', '+esc(e.city))+'</dd></div>':'')+(section?'<div class="wide"><dt>Section</dt><dd>'+esc(section)+'</dd></div>':'')+(seat?'<div class="wide"><dt>Seat</dt><dd>'+esc(seat)+'</dd></div>':'')+'</dl></div></div></article>';
 }
 function renderTicket(e){
   window.TICA_CUR=e.cur||null;
@@ -920,7 +921,7 @@ function acAvatar(el,name,photo){
   image.src=photo;
 }
 function evAny(s){return bySlug(s)||(ACC.events||[]).filter(function(e){return e.slug===s})[0]}
-function acOrders(){return (ACC.orders||[]).map(function(o){return Object.assign({},o,{e:evAny(o.slug)})}).filter(function(o){return o.e})}
+function acEntries(entries){return (entries||[]).map(function(entry){return Object.assign({},entry,{e:evAny(entry.slug)})}).filter(function(entry){return entry.e})}
 function acMoney(o){var v=Math.round(o.total*100)/100;return (o.symbol||'')+v.toLocaleString('en-NG',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})}
 function acShow(p,focus,pushHistory){var acPanel=['overview','tickets','orders','saved','profile','help'].indexOf(p)>-1?p:'overview';
   [].forEach.call(document.querySelectorAll('.acd-p'),function(x){x.hidden=x.dataset.p!==acPanel});
@@ -948,18 +949,22 @@ function acTicketRow(o,past){
     '<h2>'+esc(e.name)+'</h2><p class="acd-ticket-date">'+esc(acTicketDate(e))+'</p>'+
     '<p class="acd-ticket-location">'+esc(e.mode==='online'?'Online':[e.city,!sameCity(e)?e.venue:''].filter(Boolean).join(' · '))+'</p>'+
     '<dl class="acd-ticket-meta"><div><dt>Ticket</dt><dd>'+(types||esc(o.n)+(o.n===1?' ticket':' tickets'))+'</dd></div>'+
-    '<div><dt>Order number</dt><dd>'+esc(o.ref?'#'+o.ref:'—')+'</dd></div></dl>'+
+    (o.received?'':'<div><dt>Order number</dt><dd>'+esc(o.ref?'#'+o.ref:'—')+'</dd></div>')+'</dl>'+
     (actions?'<div class="acd-ticket-extra">'+actions+'</div>':'')+'</div>'+
-    '<div class="acd-ticket-actions"><div><span class="acd-ticket-price-label">Order total</span>'+
+    '<div class="acd-ticket-actions">'+(o.received?
+    '<div><span class="acd-ticket-price-label">Ticket source</span><strong>Transferred to you</strong></div>'+
+    (ready?'<a class="btn acd-ticket-view" href="'+esc(o.url)+'">Download ticket QR</a>':''):
+    '<div><span class="acd-ticket-price-label">Order total</span>'+
     '<strong class="acd-ticket-price'+(free?' is-free':'')+'">'+(free?'Free':esc(acMoney(o)))+'</strong></div>'+
     '<a class="btn acd-ticket-view" href="'+esc(o.url)+'">View '+(o.n===1?'ticket':'tickets')+' <span aria-hidden="true">→</span></a>'+
-    '<a class="btn acd-ticket-details" href="'+esc(o.details||'/account#orders')+'">Order details</a>'+
-    (cancelled?'<p class="acd-ticket-state">Event cancelled</p>':cancelling?'<p class="acd-ticket-state">Cancellation pending</p>':o.status==='refunded'?'<p class="acd-ticket-state">Refund recorded</p>':!past&&ready?'<p class="acd-ticket-state">Open your ticket for the QR code</p>':'')+
+    '<a class="btn acd-ticket-details" href="'+esc(o.details||'/account#orders')+'">Order details</a>')+
+    (cancelled?'<p class="acd-ticket-state">Event cancelled</p>':cancelling?'<p class="acd-ticket-state">Cancellation pending</p>':o.status==='refunded'?'<p class="acd-ticket-state">Refund recorded</p>':!o.received&&!past&&ready?'<p class="acd-ticket-state">Open your ticket for the QR code</p>':'')+
     '</div></article></li>';
 }
 function renderAccount(){
   var u=window.TICA_USER||{},pf=ACC.profile||{},links=ACC.links||{},now=Date.now();
-  var all=acOrders(),up=all.filter(function(o){return eventTime(o.e)>=now}).sort(function(a,b){return eventTime(a.e)-eventTime(b.e)}),past=all.filter(function(o){return eventTime(o.e)<now}).sort(function(a,b){return eventTime(b.e)-eventTime(a.e)});
+  var all=acEntries(ACC.orders),tickets=all.concat(acEntries(ACC.receivedTickets));
+  var up=tickets.filter(function(o){return eventTime(o.e)>=now}).sort(function(a,b){return eventTime(a.e)-eventTime(b.e)}),past=tickets.filter(function(o){return eventTime(o.e)<now}).sort(function(a,b){return eventTime(b.e)-eventTime(a.e)});
   var savedList=Object.keys(saved).filter(function(k){return saved[k]}).map(evAny).filter(Boolean);
   $('acd-name').textContent=u.name||'Your account';
   acAvatar($('acd-av'),u.name,pf.photo||u.photo);acAvatar($('pf-photo-preview'),u.name,pf.photo||u.photo);
@@ -974,7 +979,7 @@ function renderAccount(){
   $('ac-ticket-count').textContent=plans.reduce(function(total,o){return total+acTicketReady(o)},0).toLocaleString('en-NG');
   $('ac-next-date').textContent=nextEvent?[nextEvent.day,nextEvent.mon].filter(Boolean).join(' '):'—';
   /* events you may like: same categories or city as your orders, not already booked */
-  var mine={},cats={},cities={};all.concat(savedList.map(function(e){return {e:e}})).forEach(function(o){mine[o.e.slug]=1;if(o.e.cat)cats[o.e.cat]=1;if(o.e.city)cities[o.e.city]=1});
+  var mine={},cats={},cities={};tickets.concat(savedList.map(function(e){return {e:e}})).forEach(function(o){mine[o.e.slug]=1;if(o.e.cat)cats[o.e.cat]=1;if(o.e.city)cities[o.e.city]=1});
   var recs=(window.TICA_EVENTS||[]).filter(function(e){return !e.sold&&!mine[e.slug]&&eventTime(e)>=now&&e.visibility!=='unlisted'}).map(function(e){return {e:e,s:(cats[e.cat]?2:0)+(cities[e.city]?1:0)+(e.featured?.5:0)}}).sort(function(a,b){return b.s-a.s||eventTime(a.e)-eventTime(b.e)}).slice(0,4).map(function(x){return x.e});
   $('acd-recs').closest('.acd-recs').hidden=!recs.length;
   $('acd-recs').innerHTML=recs.map(card).join('');
@@ -1321,7 +1326,7 @@ function route(){
   if(['event','checkout','ticket'].indexOf(p)!==-1){
     if(!e)p='missing';
     else if(p==='event')renderEvent(e);
-    else if(p==='checkout'){if(e.sold){go('event/'+e.slug);return}renderCheckout(e)}
+    else if(p==='checkout'){if(e.sold){go(eventPath(e));return}renderCheckout(e)}
     else renderTicket(e);
   }else if(window.TICA_DATA&&TICA_DATA.content&&cur===TICA_DATA.path&&document.querySelector('.page[data-page=content]')){p='content'}else if(!TITLES[p])p='missing';
   [].forEach.call(document.querySelectorAll('.page'),function(s){s.hidden=s.dataset.page!==p});
@@ -1356,6 +1361,8 @@ window.addEventListener('popstate',fromUrl);
 prev();filter();route();
 /* Tica: log out of an organiser or attendee account. */
 document.addEventListener('click',function(ev){var b=ev.target.closest('[data-logout]');if(!b)return;b.disabled=true;
+  var returnToAdmin=b.dataset.logout==='customer'&&document.querySelector('.tica-customer-impersonation form');
+  if(returnToAdmin){returnToAdmin.requestSubmit();return}
   var url=b.dataset.logout==='organizer'?'/organizer/logout':'/customer/logout';
   fetch(url,{method:'POST',credentials:'same-origin',headers:{'X-CSRF-TOKEN':TICA_DATA.csrf},redirect:'manual'}).finally(function(){location.href='/'})});
 /* Tica: show the server's one-off message (e.g. after verifying an email). */
@@ -1701,7 +1708,7 @@ function show(){
   if(!order.length||idx>=order.length){order=pool();idx=0}
   if(!order.length)return;
   var it=order[idx++];
-  $('nb-th').innerHTML=it.e.art;$('nb-k').textContent=it.k;$('nb-t').textContent=it.e.name;$('nb-s').textContent=it.s;$('nb-link').href='/event/'+it.e.slug;
+  $('nb-th').innerHTML=it.e.art;$('nb-k').textContent=it.k;$('nb-t').textContent=it.e.name;$('nb-s').textContent=it.s;$('nb-link').href=eventPath(it.e);
   nb.hidden=false;void nb.offsetWidth;nb.classList.add('on');shown++;
   clearTimeout(hideT);hideT=setTimeout(hide,6000);
 }
@@ -2084,7 +2091,7 @@ function drawEvents(){
     }else{
       if(CAN.events&&r.state==='up'&&r.status!=='Cancelling')menu.push('<button type="button" data-manage="'+r.id+'">Manage sales and settings</button>');
       if(CAN.events&&r.editUrl&&r.status!=='Cancelling'&&r.status!=='Cancelled')menu.push('<a href="'+esc(r.editUrl)+'">Edit details</a>');
-      menu.push('<a href="/event/'+esc(r.slug)+'" target="_blank" rel="noopener">View event page</a>');
+      menu.push('<a href="'+esc(eventPath(r))+'" target="_blank" rel="noopener">View event page</a>');
       if(CAN.orders)menu.push('<button type="button" data-ev-orders="'+r.id+'">See attendees</button>');
       if(CAN.events&&r.registrationUrl)menu.push('<a href="'+esc(r.registrationUrl)+'">Registrations</a>');
       if(r.state==='past'&&CAN.payouts)menu.push('<button type="button" data-panel="payouts">Get paid</button>');
@@ -2207,7 +2214,7 @@ function openEv(id){
   '<section><h3>Who can find it</h3>'+seg('ev-vis',r.visibility,[['public','Public'],['unlisted','Link only'],['private','Private']])+'<p class="od-fine" id="ev-visn">'+VISN[r.visibility]+'</p></section>'+
   '<section><h3>Event page</h3><ul class="od-sw">'+sw('ev-left',r.showRemaining,'Show tickets left','')+sw('ev-wait',r.waitlist,'Waitlist when sold out','')+sw('ev-tr',r.transfers,'Allow ticket transfers','Buyers can pass a ticket to a friend before the event.')+'</ul>'+
   '<div class="inp"><label for="ev-rf">Refunds</label><select id="ev-rf"><option value="standard">TICA standard: refunds only if cancelled or changed</option><option value="7">Refunds up to 7 days before the event</option><option value="48">Refunds up to 48 hours before the event</option></select></div></section>'+
-  '<div class="od-dlgb"><button class="btn btn-hot" type="submit">Save changes</button><a class="btn btn-line" href="'+esc(r.editUrl)+'">Full event editor</a><a class="btn btn-line" href="/event/'+r.slug+'">View page</a></div><p class="hint" id="ev-m" role="status"></p>'+
+  '<div class="od-dlgb"><button class="btn btn-hot" type="submit">Save changes</button><a class="btn btn-line" href="'+esc(r.editUrl)+'">Full event editor</a><a class="btn btn-line" href="'+esc(eventPath(r))+'">View page</a></div><p class="hint" id="ev-m" role="status"></p>'+
   (r.canCancel?'<section class="od-danger"><h3>Postpone or cancel</h3><p>Change the date or cancel the event and notify attendees.</p><div id="ev-postf" hidden><div class="od-row2"><div class="inp"><label for="ev-nd">New date</label><input id="ev-nd" type="date"></div><div class="inp"><label for="ev-ntm">Start time</label><input id="ev-ntm" type="time"></div></div></div><div class="od-dlgb"><button class="btn btn-line" type="button" id="ev-post">Change the date</button>'+eventActionButton('cancel',r.id,'Cancel event','btn od-red')+'</div><p class="hint" id="ev-dz" role="status"></p></section>':'')+
   '</form>';
   $('ev-rf').value=['standard','7','48'].indexOf(r.refund)>-1?r.refund:'standard';if($('ev-rv'))$('ev-rv').value=String(r.reveal);
@@ -2289,7 +2296,7 @@ document.addEventListener('click',function(ev){
   if(t.id==='ev-post'){var pf=$('ev-postf');if(pf.hidden){pf.hidden=false;t.textContent='Save new date';$('ev-dz').textContent='Tickets stay valid. Buyers are emailed the new date and can ask for a refund.';return}
     if(!$('ev-nd').value||!$('ev-ntm').value){$('ev-dz').textContent='Choose the new date and start time.';return}
     t.disabled=true;api('/tica-api/organizer/events/'+curEv+'/date',{date:$('ev-nd').value,time:$('ev-ntm').value}).then(function(){reload('New date saved. Buyers are being told.')},function(er){t.disabled=false;$('ev-dz').textContent=errText(er)});return}
-  var cp=t.closest('[data-copy]');if(cp){var l=D.links.filter(function(x){return x.id===+cp.dataset.copy})[0],ev2=l.eventId?evById(l.eventId):(D.next||D.events[0]),u=location.origin+(ev2?'/event/'+ev2.slug:'/discover')+'?ref='+l.code;try{navigator.clipboard.writeText(u).then(function(){toast('Link copied.')},function(){toast(u)})}catch(e){toast(u)}return}
+  var cp=t.closest('[data-copy]');if(cp){var l=D.links.filter(function(x){return x.id===+cp.dataset.copy})[0],ev2=l.eventId?evById(l.eventId):(D.next||D.events[0]),u=location.origin+(ev2?eventPath(ev2):'/discover')+'?ref='+l.code;try{navigator.clipboard.writeText(u).then(function(){toast('Link copied.')},function(){toast(u)})}catch(e){toast(u)}return}
   if(t.id==='od-wd-btn'||t.closest('#od-wd-btn')){if(CAN.withdraw)openWd();return}
   if(t.id==='wd-go'){sendWd();return}
   if(t.id==='bk-change'){OD.changing=true;drawPay();return}
@@ -2392,7 +2399,7 @@ function sendWd(){
 }
 
 /* promote: one page with tool cards, one campaigns list and side panels for every flow */
-function prUrl(){var id=+$('pr-ev').value,e=evById(id);return location.origin+(e?'/event/'+e.slug:'/discover')}
+function prUrl(){var id=+$('pr-ev').value,e=evById(id);return location.origin+(e?eventPath(e):'/discover')}
 function prEvent(){return +($('pr-ev')&&$('pr-ev').value)||0}
 function drawShare(){var sel=$('pr-ev');if(!sel)return;var evs=D.events.filter(function(r){return r.state==='up'||r.state==='live'});if(!evs.length)evs=D.events;var keep=sel.value;
   sel.innerHTML=evs.map(function(r){return '<option value="'+r.id+'">'+esc(r.name)+'</option>'}).join('')||'<option value="">No events yet</option>';if(keep)sel.value=keep;
@@ -2404,7 +2411,7 @@ var PR={code:null,link:null,payCampaign:null,filter:'all',menu:null,plan:null,fs
 var PV_ICO={code:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l9.5 9.5-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>',link:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>',feat:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg>',dots:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>'};
 var PV_STATUS={pending_payment:['Waiting for payment','amber'],pending_review:['In review','amber'],change_requested:['Changes requested','red'],approved:['Scheduled','blue'],scheduled:['Scheduled','blue'],active:['Live','green'],paused:['Paused','grey'],completed:['Ended','grey'],rejected:['Not approved','red'],cancelled:['Cancelled','grey'],cancellation_requested:['Cancelling','amber'],refunded:['Refunded','grey']};
 function prEvOpts(sel){return '<option value="">All events</option>'+D.events.map(function(r){return '<option value="'+r.id+'"'+(+sel===r.id?' selected':'')+'>'+esc(r.name)+'</option>'}).join('')}
-function prLinkUrl(l){var ev2=l.eventId?evById(l.eventId):(D.next||D.events[0]);return location.origin+(ev2?'/event/'+ev2.slug:'/discover')+'?ref='+l.code}
+function prLinkUrl(l){var ev2=l.eventId?evById(l.eventId):(D.next||D.events[0]);return location.origin+(ev2?eventPath(ev2):'/discover')+'?ref='+l.code}
 function prCodeLabel(c){return c.type==='fixed'?N(c.value)+' off':(+c.value).toLocaleString('en-NG')+'% off'}
 function prMoney(v,cur){return Nc(v,{code:cur,symbol:cur,position:'left'})}
 function prAct(kind,id,paused){return (kind==='link'?'<button type="button" role="menuitem" data-copy="'+id+'">Copy link</button><button type="button" role="menuitem" data-prqr="'+id+'">Show QR code</button>':'')+'<button type="button" role="menuitem" data-predit="'+kind+':'+id+'">Edit</button><button type="button" role="menuitem" data-prpause="'+kind+':'+id+'" data-active="'+(paused?'0':'1')+'">'+(paused?'Resume':'Pause')+'</button><button type="button" role="menuitem" class="is-danger" data-prdel="'+kind+':'+id+'">Delete</button>'}

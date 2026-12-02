@@ -2,16 +2,17 @@ body {
   margin: 0;
   padding: 0;
   width: 100%;
-  height: 100%;
-  color: #B0BEC5;
-  display: table;
-  font-weight: 400;
+  min-height: 100vh;
+  padding: 24px 0;
+  background: #f6f8fc;
+  color: #0b2447;
+  display: grid;
+  place-items: center;
+  font: var(--tica-text-body);
 }
 
 .container {
   text-align: center;
-  display: table-cell;
-  vertical-align: middle;
 }
 
 .content {
@@ -23,6 +24,7 @@ body {
   width: 100%;
 }
 
-h3.maintanance-txt {
-  line-height: 40px;
+.maintanance-txt {
+  font: var(--tica-text-interface-section);
+  overflow-wrap: anywhere;
 }

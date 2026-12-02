@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>{{ __('Become an organizer') }} · TICA</title>
   <style>
-    :root{font-family:var(--tica-font-ui);color:#0B2447;--navy:#0B2447;--blue:#2E4FD8;--blue-h:#2541B8;--soft:#EEF2FE;--line:#E3E8F0;--muted:#526079;--orange:#F2A06B;--bad:#A3352B;--bad-soft:#FDF0EE;--ok:#12613A;--ok-soft:#E9F7EF}
+    :root{font-family:var(--tica-font-ui);color:#0B2447;--navy:#0B2447;--blue:var(--tica-primary);--blue-h:#2541B8;--soft:#EEF2FE;--line:#E3E8F0;--muted:#526079;--orange:#F2A06B;--bad:#A3352B;--bad-soft:#FDF0EE;--ok:#12613A;--ok-soft:#E9F7EF}
     *{box-sizing:border-box}body{margin:0;min-height:100vh;background:#F4F6FA}
     .shell{width:min(1040px,calc(100% - 32px));margin:auto}
     .top{height:72px;display:flex;align-items:center;border-bottom:1px solid var(--line);background:#fff}
@@ -28,7 +28,7 @@
     .field label{font-size:14px;font-weight:600}
     .field small{color:var(--muted);font-size:13px;line-height:1.45}
     .field input{width:100%;min-height:48px;border:1px solid #CBD5E4;border-radius:10px;padding:0 14px;background:#fff;color:var(--navy);font:inherit;font-size:15px}
-    .field input:focus{outline:3px solid rgba(46,79,216,.18);border-color:var(--blue)}
+    .field input:focus{outline:3px solid var(--tica-primary-focus);border-color:var(--blue)}
     .field input[aria-invalid=true]{border-color:var(--bad)}
     .err{margin:0;color:var(--bad);font-size:13px}
     fieldset{margin:0;padding:18px;border:1px solid var(--line);border-radius:14px;display:grid;gap:12px}
@@ -45,7 +45,7 @@
     .btn:hover{background:var(--blue-h)}
     .link{color:var(--muted);font-weight:600;font-size:15px;text-decoration:none;padding:12px 8px}
     .link:hover{color:var(--navy)}
-    .btn:focus-visible,.link:focus-visible,.g:focus-visible,.back:focus-visible{outline:3px solid rgba(46,79,216,.3);outline-offset:2px}
+    .btn:focus-visible,.link:focus-visible,.g:focus-visible,.back:focus-visible{outline:3px solid var(--tica-primary-focus);outline-offset:2px}
     .side h2{margin:0 0 14px;font-size:16px}
     .side ul{margin:0;padding:0;list-style:none;display:grid;gap:14px}
     .side li{display:flex;gap:10px;font-size:14px;line-height:1.5;color:var(--muted)}

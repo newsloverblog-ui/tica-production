@@ -543,13 +543,11 @@ Route::prefix('/admin')->middleware(['auth:admin', 'Deactive:admin', 'adminLang'
 
 
   Route::prefix('/basic-settings')->middleware('permission:Basic Settings')->group(function () {
-    // basic settings favicon route
-    Route::get('/favicon', 'BackEnd\BasicSettings\BasicController@favicon')->name('admin.basic_settings.favicon');
+    Route::get('/favicon', fn () => redirect()->route('admin.tica.website', ['tab' => 'branding']))->name('admin.basic_settings.favicon');
 
     Route::post('/update-favicon', 'BackEnd\BasicSettings\BasicController@updateFavicon')->name('admin.basic_settings.update_favicon');
 
-    // basic settings logo route
-    Route::get('/logo', 'BackEnd\BasicSettings\BasicController@logo')->name('admin.basic_settings.logo');
+    Route::get('/logo', fn () => redirect()->route('admin.tica.website', ['tab' => 'branding']))->name('admin.basic_settings.logo');
 
     Route::post('/update-logo', 'BackEnd\BasicSettings\BasicController@updateLogo')->name('admin.basic_settings.update_logo');
 
@@ -562,11 +560,7 @@ Route::prefix('/admin')->middleware(['auth:admin', 'Deactive:admin', 'adminLang'
 
     Route::post('/update-general-settings', 'BackEnd\BasicSettings\BasicController@update_general_setting')->name('admin.basic_settings.general_settings.update');
 
-    // basic settings currency route
-    Route::get(
-      '/currency',
-      'BackEnd\BasicSettings\BasicController@currency'
-    )->name('admin.basic_settings.currency');
+    Route::get('/currency', fn () => redirect()->route('admin.tica.platform')->withFragment('ta-cur-h'))->name('admin.basic_settings.currency');
 
     Route::post('/update-currency', 'BackEnd\BasicSettings\BasicController@updateCurrency')->name('admin.basic_settings.update_currency');
 

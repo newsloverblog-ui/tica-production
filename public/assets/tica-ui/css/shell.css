@@ -19,7 +19,7 @@
 #tica-shell summary::-webkit-details-marker{display:none}
 #tica-shell summary::marker{content:""}
 #tica-shell svg{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#tica-shell :focus-visible{outline:2px solid #2E4FD8!important;outline-offset:2px}
+#tica-shell :focus-visible{outline:2px solid var(--tica-primary)!important;outline-offset:2px}
 
 /* ---- sidebar ---------------------------------------------------------- */
 #tica-shell .tsh-side{position:fixed;top:0;bottom:0;left:0;z-index:1040;width:var(--tsh-side);display:flex;flex-direction:column;gap:16px;padding:16px;background:#fff;border-right:1px solid #E3E7ED;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
@@ -38,10 +38,10 @@
 #tica-shell .tsh-org__status.is-ok{color:#0F7A3D}
 #tica-shell .tsh-org__status.is-warn{color:#B4580F}
 
-#tica-shell .tsh-avatar{position:relative;display:inline-grid!important;place-items:center;flex:none;width:var(--av)!important;height:var(--av)!important;border-radius:50%;overflow:hidden;background:#EEF2FD;color:#2E4FD8;font-weight:600;font-size:calc(var(--av) * .38);line-height:1}
+#tica-shell .tsh-avatar{position:relative;display:inline-grid!important;place-items:center;flex:none;width:var(--av)!important;height:var(--av)!important;border-radius:50%;overflow:hidden;background:#EEF2FD;color:var(--tica-primary);font-weight:600;font-size:calc(var(--av) * .38);line-height:1}
 #tica-shell .tsh-avatar img{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none;object-fit:cover}
 
-#tica-shell .tsh-create{display:flex;align-items:center;justify-content:center;gap:8px;height:40px;flex:none;border-radius:8px;background:#2E4FD8;color:#fff!important;font-size:14px;line-height:20px;font-weight:600;transition:background-color 150ms ease}
+#tica-shell .tsh-create{display:flex;align-items:center;justify-content:center;gap:8px;height:40px;flex:none;border-radius:8px;background:var(--tica-primary);color:#fff!important;font-size:14px;line-height:20px;font-weight:600;transition:background-color 150ms ease}
 #tica-shell .tsh-create:hover{background:#2440B8}
 #tica-shell .tsh-create svg{width:16px;height:16px;stroke-width:2.2}
 
@@ -52,8 +52,8 @@
 #tica-shell .tsh-link svg{width:18px;height:18px;color:#667085}
 #tica-shell .tsh-link__label{overflow:hidden;text-overflow:ellipsis}
 #tica-shell .tsh-link:hover{background:#F1F3F6;color:#111827!important}
-#tica-shell .tsh-link.is-active,#tica-shell .tsh-link[aria-current=page]{background:#EEF2FD;color:#2E4FD8!important}
-#tica-shell .tsh-link.is-active svg,#tica-shell .tsh-link[aria-current=page] svg{color:#2E4FD8}
+#tica-shell .tsh-link.is-active,#tica-shell .tsh-link[aria-current=page]{background:#EEF2FD;color:var(--tica-primary)!important}
+#tica-shell .tsh-link.is-active svg,#tica-shell .tsh-link[aria-current=page] svg{color:var(--tica-primary)}
 #tica-shell .tsh-dot{margin-left:auto;width:8px;height:8px;border-radius:50%;background:#B4580F;flex:none}
 #tica-shell .tsh-chev{width:16px!important;height:16px!important;margin-left:auto;transition:transform 150ms ease}
 #tica-shell .tsh-more[open] .tsh-chev{transform:rotate(180deg)}
@@ -62,7 +62,7 @@
 #tica-shell .tsh-subgroup:first-child{margin-top:5px}
 #tica-shell .tsh-sublink{display:flex;align-items:center;height:34px;padding:0 12px;border-radius:8px;color:#3F4A5A!important;font-size:14px;line-height:20px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background-color 150ms ease}
 #tica-shell .tsh-sublink:hover{background:#F1F3F6;color:#111827!important}
-#tica-shell .tsh-sublink.is-active{background:#EEF2FD;color:#2E4FD8!important;font-weight:500}
+#tica-shell .tsh-sublink.is-active{background:#EEF2FD;color:var(--tica-primary)!important;font-weight:500}
 #tica-shell .tsh-foot{flex:none;border-top:1px solid #E3E7ED;padding-top:12px}
 
 /* ---- top bar ------------------------------------------------------------ */
@@ -92,7 +92,7 @@
 #tica-shell .tsh-bell__list{width:min(360px,calc(100vw - 24px))}
 #tica-shell .tsh-bell__item{display:grid!important;gap:2px}
 #tica-shell .tsh-bell__item b{font-size:14px;line-height:20px;font-weight:500;color:#111827}
-#tica-shell .tsh-bell__item.is-new{box-shadow:inset 3px 0 0 #2E4FD8}
+#tica-shell .tsh-bell__item.is-new{box-shadow:inset 3px 0 0 var(--tica-primary)}
 #tica-shell .tsh-bell__item.is-new b{font-weight:600}
 #tica-shell .tsh-bell__item span{font-size:13px;line-height:18px;color:#3F4A5A;overflow-wrap:anywhere}
 #tica-shell .tsh-bell__item small{font-size:12px;line-height:16px;color:#667085}

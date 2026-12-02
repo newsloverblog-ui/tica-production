@@ -55,11 +55,12 @@ class EventBookingDocumentAccessTest extends TestCase
         $owned = $this->booking(['customer_id' => $customer->id, 'booking_id' => 'OWN-1']);
         $foreign = $this->booking(['customer_id' => $other->id, 'booking_id' => 'OTHER-1']);
         $documents = app(EventBookingDocumentStorage::class);
+        $invoices = app(EventBookingInvoiceService::class);
         $owned->forceFill(['invoice' => $documents->storeInvoice($owned, '%PDF-owned')])->save();
         $foreign->forceFill(['invoice' => $documents->storeInvoice($foreign, '%PDF-other')])->save();
         Auth::guard('customer')->login($customer);
 
-        $response = app(CustomerBookingController::class)->invoice($owned->id, $documents);
+        $response = app(CustomerBookingController::class)->invoice($owned->id, $documents, $invoices);
         $this->assertSame(200, $response->getStatusCode());
         $cacheControl = (string) $response->headers->get('Cache-Control');
         $this->assertStringContainsString('private', $cacheControl);
@@ -73,7 +74,32 @@ class EventBookingDocumentAccessTest extends TestCase
         ]);
 
         $this->expectException(ModelNotFoundException::class);
-        app(CustomerBookingController::class)->invoice($foreign->id, $documents);
+        app(CustomerBookingController::class)->invoice($foreign->id, $documents, $invoices);
+    }
+
+    public function test_customer_receipt_link_repairs_a_missing_paid_invoice(): void
+    {
+        $customer = Customer::create([
+            'email' => 'receipt-repair@example.com', 'password' => bcrypt('secret'),
+            'status' => 1, 'email_verified_at' => now(),
+        ]);
+        $booking = $this->booking(['customer_id' => $customer->id, 'paymentStatus' => 'completed']);
+        $documents = app(EventBookingDocumentStorage::class);
+        $invoices = \Mockery::mock(EventBookingInvoiceService::class);
+        $invoices->shouldReceive('ensureAvailable')->once()
+            ->withArgs(fn (Booking $owned, bool $recipientOnly) => $owned->is($booking) && $recipientOnly)
+            ->andReturnUsing(function (Booking $owned) use ($documents): string {
+                $path = $documents->storeInvoice($owned, '%PDF-customer-receipt');
+                $owned->forceFill(['invoice' => $path])->save();
+
+                return $path;
+            });
+        Auth::guard('customer')->login($customer);
+
+        $response = app(CustomerBookingController::class)->invoice($booking->id, $documents, $invoices);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame('%PDF-customer-receipt', Storage::disk('local')->get($booking->fresh()->invoice));
     }
 
     public function test_organizer_invoice_and_evidence_access_is_owner_scoped(): void
@@ -166,6 +192,7 @@ class EventBookingDocumentAccessTest extends TestCase
             $table->id(); $table->string('booking_id');
             $table->unsignedBigInteger('customer_id')->nullable();
             $table->unsignedBigInteger('organizer_id')->nullable();
+            $table->string('paymentStatus')->nullable();
             $table->string('invoice')->nullable(); $table->string('attachmentFile')->nullable();
             $table->timestamps();
         });

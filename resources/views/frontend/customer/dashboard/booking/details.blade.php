@@ -58,11 +58,11 @@
                   <div class="title">
                     <div class="row">
                       <div class="col-lg-8">
-                        <h4>{{ __('Booking details') }}</h4>
+                        <h4>{{ __('Manage booking') }}</h4>
                       </div>
                       <div class="col-lg-4">
-                        <a href="{{ route('customer.booking.my_booking') }}" class="btn float-lg-right float-left">
-                          {{ __('back') }}</a>
+                        <a href="{{ route('customer.booking_details', $booking->id) }}" class="btn float-lg-right float-left">
+                          {{ __('View tickets') }}</a>
                       </div>
                     </div>
                   </div>

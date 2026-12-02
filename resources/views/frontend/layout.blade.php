@@ -86,6 +86,7 @@
       @includeIf('frontend.partials.header.header-nav')
     @endif
     <!-- Header Part End -->
+    @include('frontend.customer.partials.impersonation')
 
     @yield('hero-section')
 

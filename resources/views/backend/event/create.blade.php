@@ -5,7 +5,7 @@
     .tica-builder-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin: 8px 0 22px; padding: 24px 26px; border: 1px solid #dfe7f0; border-radius: 20px; background: linear-gradient(125deg, #fff 0%, #f6f8fc 72%, #fff7ed 100%); box-shadow: 0 10px 30px rgba(11, 36, 71, .05); }
     .tica-builder-hero h1 { margin: 0 0 7px; color: #0b2447; font-size: clamp(27px, 3vw, 38px); font-weight: 800; letter-spacing: -.035em; }
     .tica-builder-hero p { max-width: 720px; margin: 0; color: #667085; font-size: 14.5px; line-height: 1.6; }
-    .tica-builder-type { display: inline-flex; flex: none; align-items: center; gap: 9px; min-height: 42px; padding: 0 14px; border: 1px solid #d5e0f7; border-radius: 10px; background: #fff; color: #1f5fcc; font-weight: 700; text-decoration: none !important; }
+    .tica-builder-type { display: inline-flex; flex: none; align-items: center; gap: 9px; min-height: 42px; padding: 0 14px; border: 1px solid #d5e0f7; border-radius: 10px; background: #fff; color: var(--tica-primary); font-weight: 700; text-decoration: none !important; }
     .tica-builder-type:hover { border-color: #9bb8e5; color: #174da8; }
     .tica-admin-builder-row > .col-md-12 > .card { overflow: visible; border: 1px solid #dfe7f0; border-radius: 20px; box-shadow: 0 12px 36px rgba(11, 36, 71, .06); }
     .tica-admin-builder-row > .col-md-12 > .card > .card-header { display: none; }
@@ -13,7 +13,7 @@
     .tica-admin-builder-row .col-lg-8.offset-lg-2 { max-width: 1060px; flex: 0 0 100%; margin: 0 auto; }
     .tica-builder-section-title { display: flex; align-items: center; gap: 11px; margin: 30px 0 18px; padding-top: 27px; border-top: 1px solid #e5eaf1; color: #0b2447; font-size: 18px; font-weight: 800; }
     .tica-builder-section-title.first { margin-top: 0; padding-top: 0; border-top: 0; }
-    .tica-builder-section-title span { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 9px; background: #eef3fd; color: #1f5fcc; font-size: 13px; }
+    .tica-builder-section-title span { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 9px; background: #eef3fd; color: var(--tica-primary); font-size: 13px; }
     .tica-admin-controls { padding: 18px 18px 2px; border: 1px solid #f2d3b6; border-radius: 15px; background: linear-gradient(135deg, #fffaf5, #fff); }
     .tica-admin-controls .tica-builder-section-title { margin-top: 0; padding-top: 0; border: 0; }
     .tica-admin-controls .tica-builder-section-title span { background: #fff1e6; color: #c45a0b; }
@@ -22,9 +22,9 @@
     .tica-admin-builder-row .form-control,
     .tica-admin-builder-row .select2-container .select2-selection { min-height: 46px; border: 1px solid #d9e1eb !important; border-radius: 11px !important; background: #fff !important; box-shadow: none !important; }
     .tica-admin-builder-row textarea.form-control { min-height: 112px; }
-    .tica-admin-builder-row .form-control:focus { border-color: #1f5fcc !important; box-shadow: 0 0 0 3px rgba(31, 95, 204, .11) !important; }
+    .tica-admin-builder-row .form-control:focus { border-color: var(--tica-primary) !important; box-shadow: 0 0 0 3px var(--tica-primary-focus) !important; }
     .tica-admin-builder-row .selectgroup-button { min-height: 44px; padding: 11px 16px; border-color: #d9e1eb; border-radius: 10px !important; font-weight: 700; }
-    .tica-admin-builder-row .selectgroup-input:checked + .selectgroup-button { border-color: #1f5fcc !important; background: #1f5fcc !important; color: #fff !important; }
+    .tica-admin-builder-row .selectgroup-input:checked + .selectgroup-button { border-color: var(--tica-primary) !important; background: var(--tica-primary) !important; color: #fff !important; }
     .tica-admin-builder-row .dropzone { min-height: 165px !important; border: 1.5px dashed #aebdd0 !important; border-radius: 15px !important; background: #f8fafd !important; }
     .tica-admin-builder-row .thumb-preview { overflow: hidden; width: 190px; height: 125px; border-radius: 14px; background: #f3f6fb; }
     .tica-admin-builder-row .thumb-preview img { width: 100%; height: 100%; object-fit: cover; }
@@ -33,7 +33,7 @@
     .tica-admin-builder-row .version-header .btn { color: #0b2447 !important; font-weight: 800; }
     .tica-admin-builder-row .version-body { padding: 22px !important; }
     .tica-admin-builder-row > .col-md-12 > .card > .card-footer { position: sticky; z-index: 10; bottom: 12px; margin: 0 28px 20px; padding: 13px !important; border: 1px solid #dfe7f0 !important; border-radius: 14px !important; background: rgba(255, 255, 255, .95) !important; box-shadow: 0 12px 32px rgba(11, 36, 71, .12); backdrop-filter: blur(12px); }
-    .tica-admin-builder-row #EventSubmit { min-width: 210px; min-height: 46px; border: 0; border-radius: 10px; background: #1f5fcc !important; color: #fff !important; font-weight: 800; }
+    .tica-admin-builder-row #EventSubmit { min-width: 210px; min-height: 46px; border: 0; border-radius: 10px; background: var(--tica-primary) !important; color: #fff !important; font-weight: 800; }
     @media (max-width: 767px) { .tica-builder-hero { align-items: flex-start; flex-direction: column; padding: 20px; } .tica-admin-builder-row .card-body { padding: 18px; } .tica-admin-builder-row > .col-md-12 > .card > .card-footer { margin: 0 12px 12px; } .tica-admin-builder-row #EventSubmit { width: 100%; } .tica-admin-builder-row #multiple_dates { overflow-x: auto; } .tica-admin-builder-row #multiple_dates table { min-width: 760px; } }
     @media (prefers-reduced-motion: reduce) { .tica-builder-type { transition: none; } }
   </style>

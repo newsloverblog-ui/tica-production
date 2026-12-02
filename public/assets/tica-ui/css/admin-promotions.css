@@ -8,7 +8,7 @@ body.tica-admin .page-inner:has(> .tica-promotion-center) { max-width: none !imp
   --promo-line-strong: #d3dce9;
   --promo-surface: var(--c-card, #fff);
   --promo-canvas: var(--c-bg, #f6f8fc);
-  --promo-blue: var(--c-blue, #2f5bd3);
+  --promo-blue: var(--c-blue, var(--tica-primary));
   --promo-blue-hover: var(--c-blue-2, #244ab7);
   --promo-blue-soft: var(--c-blue-soft, #eef2ff);
   --promo-blue-line: var(--c-blue-line, #cad5fa);
@@ -686,7 +686,7 @@ body.tica-admin .page-inner:has(> .tica-promotion-center) { max-width: none !imp
 }
 
 /* ---------- Promotion management: review queue, placements, calendar ---------- */
-.tica-promotion-center{--pm-navy:#0B2447;--pm-blue:#2E4FD8;--pm-blue-h:#2541B8;--pm-orange:#F2A06B;--pm-text:#526079;--pm-line:#E3E8F0;font-family:var(--tica-font-ui);color:var(--pm-navy)}
+.tica-promotion-center{--pm-navy:#0B2447;--pm-blue:var(--tica-primary);--pm-blue-h:var(--tica-primary-hover);--pm-orange:#F2A06B;--pm-text:#526079;--pm-line:#E3E8F0;font-family:var(--tica-font-ui);color:var(--pm-navy)}
 .pm-head h1{margin:0;font-size:clamp(28px,3vw,38px);font-weight:800;letter-spacing:-.03em;line-height:1.1;color:var(--pm-navy)}
 .pm-head p{margin:8px 0 0;max-width:640px;font-size:15px;line-height:1.55;color:var(--pm-text)}
 .pm-head{margin-bottom:20px;animation:pmUp .45s cubic-bezier(.2,.7,.2,1) both}

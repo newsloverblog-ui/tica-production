@@ -2993,7 +2993,7 @@ blockquote {
 
 .cookie-consent {
     position: fixed;
-    background-color: #262938;
+    background-color: #0b2447;
     bottom: 0px;
     width: 100%;
     padding: 15px 0px;
@@ -3008,18 +3008,28 @@ blockquote {
 }
 
 button.cookie-consent__agree {
-    padding: 5px 16px;
+    min-height: 44px;
+    padding: 0 16px;
     border: none;
-    background-color: #25D06F;
+    background-color: var(--tica-primary, #2f5bd8);
     color: #fff;
     cursor: pointer;
-    border-radius: 3px;
-    font-size: 14px;
+    border-radius: 8px;
+    font: var(--tica-text-button, 600 14px/1.4 system-ui, sans-serif);
+}
+
+button.cookie-consent__agree:hover {
+    background-color: var(--tica-primary-hover, #244ab7);
+}
+
+button.cookie-consent__agree:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
 }
 
 span.cookie-consent__message {
     background-color: transparent !important;
-    color: #fff;
+    color: #e5edf9;
     font-size: 14px;
 }
 

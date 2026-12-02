@@ -69,15 +69,6 @@ class BasicController extends Controller
   }
 
 
-  public function currency()
-  {
-    $data = DB::table('basic_settings')
-      ->select('base_currency_symbol', 'base_currency_symbol_position', 'base_currency_text', 'base_currency_text_position', 'base_currency_rate')
-      ->first();
-
-    return view('backend.basic-settings.currency', ['data' => $data]);
-  }
-
   public function updateCurrency(CurrencyRequest $request)
   {
     DB::table('basic_settings')->updateOrInsert(

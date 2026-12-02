@@ -42,12 +42,7 @@ body.tica-admin-event-builder .page[data-page=create] .wrap.pagehead.creategrid{
 <a class="tica-public-skip" href="#main">{{ __('Skip to main content') }}</a>
 @include('tica-ui.partials.header')
 
-@if (session('secret_login') && session('impersonator_admin_id') && Auth::guard('customer')->check())
-<div class="tica-customer-impersonation" role="status">
-  <span>{{ __('Viewing the customer account for :name', ['name' => trim((string) Auth::guard('customer')->user()->fname . ' ' . (string) Auth::guard('customer')->user()->lname) ?: Auth::guard('customer')->user()->username]) }}</span>
-  <form method="POST" action="{{ route('customer.impersonation.return') }}">@csrf<button type="submit">{{ __('Return to admin') }}</button></form>
-</div>
-@endif
+@include('frontend.customer.partials.impersonation')
 
 @php($orgShell = Auth::guard('organizer')->check() && empty($payload['adminBuilder']))
 @if ($orgShell)

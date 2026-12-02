@@ -19,7 +19,7 @@ async function csrf(page: Page): Promise<string> {
   return (await page.locator('meta[name="csrf-token"]').getAttribute('content')) || '';
 }
 
-const STATE_DIR = 'storage/qa-auth';
+const STATE_DIR = process.env.QA_AUTH_STATE_DIR || 'storage/qa-auth';
 
 /**
  * Signs in through the same endpoints the app uses, once per role and width:

@@ -391,8 +391,15 @@ class CustomerController extends Controller
   }
   public function logout(Request $request)
   {
+    if ($request->session()->get('secret_login')
+      && (int) $request->session()->get('impersonator_admin_id') === (int) Auth::guard('admin')->id()
+      && Auth::guard('admin')->check()
+      && Auth::guard('customer')->check()) {
+      return app(\App\Http\Controllers\BackEnd\Customer\AdminImpersonationController::class)->destroy($request);
+    }
+
     Auth::guard('customer')->logout();
-    Session::forget(['secret_login', 'impersonator_admin_id', 'impersonation_started_at']);
+    Session::forget(['secret_login', 'impersonator_admin_id', 'impersonation_customer_id', 'impersonation_started_at']);
     $request->session()->invalidate();
     $request->session()->regenerateToken();
 

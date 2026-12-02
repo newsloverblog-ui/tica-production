@@ -1,7 +1,7 @@
 .mail-templates-page {
   --mt-ink: var(--c-ink, #12213a);
   --mt-muted: var(--c-mute, #667085);
-  --mt-blue: var(--c-blue, #2f5bd3);
+  --mt-blue: var(--c-blue, var(--tica-primary));
   --mt-line: var(--c-line, #e3e8f1);
   width: min(100%, 1480px);
   margin: 0 auto;

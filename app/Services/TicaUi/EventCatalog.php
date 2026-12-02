@@ -35,6 +35,7 @@ class EventCatalog
   private const POSTER_COLOURS = ['#2B4A73', '#6E2F35', '#4E4676', '#2F5F52', '#1D2238', '#C79A4B', '#3B1F7A', '#B85F24'];
 
   private ?Basic $basic = null;
+  private ?Collection $publicPaths = null;
 
   public function __construct(private Language $language)
   {
@@ -72,6 +73,58 @@ class EventCatalog
       ->first();
 
     return $content ? $this->present(collect([$content]))->first() : null;
+  }
+
+  public function findByPublicPath(string $category, string $slug): ?array
+  {
+    $id = $this->publicPaths()->search($category . '/' . $slug, true);
+
+    return $id === false ? null : $this->find((int) $id);
+  }
+
+  public function publicUrl(int $eventId): ?string
+  {
+    $path = $this->publicPaths()->get($eventId);
+
+    return $path === null ? null : url('/event/' . $path);
+  }
+
+  private function publicPaths(): Collection
+  {
+    if ($this->publicPaths !== null) {
+      return $this->publicPaths;
+    }
+
+    $used = [];
+    $defaultLanguageId = $this->language->is_default
+      ? $this->language->id
+      : (Language::query()->where('is_default', 1)->value('id') ?? $this->language->id);
+    $this->publicPaths = EventContent::query()
+      ->join('events', 'events.id', '=', 'event_contents.event_id')
+      ->leftJoin('event_categories', 'event_categories.id', '=', 'event_contents.event_category_id')
+      ->whereIn('event_contents.language_id', array_unique([$defaultLanguageId, $this->language->id]))
+      ->orderByRaw('CASE WHEN event_contents.language_id = ? THEN 0 ELSE 1 END', [$defaultLanguageId])
+      ->orderBy('event_contents.event_id')
+      ->orderBy('event_contents.id')
+      ->get(['event_contents.event_id', 'event_contents.slug', 'event_contents.title', 'event_categories.slug as category_slug'])
+      ->unique('event_id')
+      ->mapWithKeys(function ($content) use (&$used) {
+        $category = Str::slug((string) $content->category_slug) ?: 'other';
+        $slug = Str::slug((string) $content->slug) ?: (Str::slug((string) $content->title) ?: 'event');
+        if (ctype_digit($slug) || $slug === 'registration') {
+          $slug = 'event-' . $slug;
+        }
+        $path = $category . '/' . $slug;
+        if (isset($used[$path])) {
+          // Str::slug collapses repeated hyphens, leaving this suffix distinct from an event title.
+          $path .= '--' . strtr((string) $content->event_id, '0123456789', 'abcdefghij');
+        }
+        $used[$path] = true;
+
+        return [(int) $content->event_id => $path];
+      });
+
+    return $this->publicPaths;
   }
 
   /** Every event an organiser owns, drafts and past events included. */
@@ -239,7 +292,8 @@ class EventCatalog
         'lat' => $content->latitude,
         'lng' => $content->longitude,
         'organizerUrl' => $organizer ? route('frontend.organizer.details', [$organizer->id, Str::slug($byName) ?: 'organiser']) : null,
-        'url' => route('event.details', [$content->slug, $eventId]),
+        'publicPath' => '/event/' . $this->publicPaths()->get($eventId),
+        'url' => $this->publicUrl($eventId),
         'absorb' => ($content->fee_payer ?? 'buyer') === 'organizer' ? 1 : 0,
         'status' => (int) $content->status,
         'endTs' => Carbon::parse($content->end_date_time)->getTimestampMs(),

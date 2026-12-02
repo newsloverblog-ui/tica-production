@@ -21,6 +21,12 @@
 }
 
 :root {
+  --tica-primary: #2f5bd8;
+  --tica-primary-hover: #244ab7;
+  --tica-primary-soft: #edf2ff;
+  --tica-primary-line: #ced9fa;
+  --tica-primary-focus: rgba(47, 91, 216, .22);
+  --tica-text-muted: #536178;
   --tica-font-brand: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
   --tica-font-ui: var(--tica-font-brand);
 
@@ -99,13 +105,13 @@
   --tica-text-label: var(--tica-weight-medium) var(--tica-type-label)/var(--tica-leading-label) var(--tica-font-ui);
   --tica-text-input: var(--tica-weight-regular) var(--tica-type-input)/var(--tica-leading-ui) var(--tica-font-ui);
   --tica-text-table: var(--tica-weight-regular) var(--tica-type-table-body)/var(--tica-leading-ui) var(--tica-font-ui);
-  --tica-text-table-head: var(--tica-weight-medium) var(--tica-type-table-head)/var(--tica-leading-label) var(--tica-font-ui);
+  --tica-text-table-head: var(--tica-weight-semibold) var(--tica-type-table-head)/var(--tica-leading-label) var(--tica-font-ui);
   --tica-text-dashboard-title: var(--tica-weight-semibold) var(--tica-type-dashboard-title)/var(--tica-leading-h2) var(--tica-font-brand);
   --tica-text-interface-heading: var(--tica-weight-semibold) var(--tica-type-interface-heading)/var(--tica-leading-label) var(--tica-font-ui);
   --tica-text-interface-section: var(--tica-weight-bold) var(--tica-type-interface-heading)/var(--tica-leading-h2) var(--tica-font-ui);
-  --tica-text-metric: var(--tica-weight-semibold) var(--tica-type-metric)/var(--tica-leading-h1) var(--tica-font-ui);
+  --tica-text-metric: var(--tica-weight-bold) var(--tica-type-metric)/var(--tica-leading-h1) var(--tica-font-ui);
   --tica-text-financial: var(--tica-weight-semibold) var(--tica-type-financial)/var(--tica-leading-label) var(--tica-font-ui);
-  --tica-text-order-total: var(--tica-weight-semibold) var(--tica-type-order-total)/var(--tica-leading-h1) var(--tica-font-ui);
+  --tica-text-order-total: var(--tica-weight-bold) var(--tica-type-order-total)/var(--tica-leading-h1) var(--tica-font-ui);
   --tica-text-secondary: var(--tica-weight-regular) var(--tica-type-secondary)/var(--tica-leading-ui) var(--tica-font-ui);
 
   --t-font: var(--tica-font-ui);
@@ -342,6 +348,7 @@ body :is(.cd-kpi-l, .ov-kpi__label, .ov-summary__label, .org-metric small, .chec
 body :is(.cd-kpi-value, .ov-kpi__value, .ov-summary__value, .org-metric strong, .acd-stat strong, .card-stats .card-title,
   .directory-stat strong, .at-stat strong, .promotion-stat strong, .coupon-stats strong, .scanner-metric > span) {
   font: var(--tica-text-metric) !important;
+  font-variant-numeric: tabular-nums;
   letter-spacing: var(--tica-tracking-ui) !important;
 }
 
@@ -354,6 +361,7 @@ body :is(.price, .spot-buy b, .payment-amount, .tx-amount, .tx-balance, .rprice,
 
 body :is(.fin-balance__primary > strong, .ov-money__value, .x-fee b, .plan > .pr, .calc .big dd) {
   font: var(--tica-text-metric) !important;
+  font-variant-numeric: tabular-nums;
   letter-spacing: var(--tica-tracking-ui) !important;
 }
 
@@ -374,6 +382,12 @@ body :is(.sumline.sumtotal, .checkout-order-total) > :last-child {
   text-align: end;
 }
 
+@media (max-width: 22.5rem) {
+  :root {
+    --tica-type-order-total: 1.125rem;
+  }
+}
+
 body :is(.sumline, .checkout-order-line, .checkout-order-total, .checkout-ticket-row, .ov-summary__item, .fin-balance__primary) > * {
   min-inline-size: 0;
   overflow-wrap: anywhere;
@@ -391,7 +405,7 @@ body :is(.t-num, .price, .spot-buy b, .payment-amount, .tx-amount, .tx-balance, 
   font-variant-numeric: tabular-nums !important;
 }
 
-body :is(.ft-nav h2, footer .footer-title :is(h2, h3, h4)) {
+body :is(.ft-nav h2, .ft-grid h2, footer .footer-title :is(h2, h3, h4)) {
   font: var(--tica-text-button) !important;
   letter-spacing: var(--tica-tracking-ui) !important;
 }

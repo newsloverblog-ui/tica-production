@@ -5,12 +5,12 @@
 :is(body.tica-admin, body.tica-organizer) {
   --dash-ink: #0b2447;
   --dash-text: #34445f;
-  --dash-muted: #5d6b81;
+  --dash-muted: var(--tica-text-muted);
   --dash-line: #dde4ee;
   --dash-line-strong: #cbd5e3;
   --dash-surface: #ffffff;
   --dash-subtle: #f6f8fc;
-  --dash-blue: #2f5bd3;
+  --dash-blue: var(--tica-primary);
   --dash-radius: 14px;
   --dash-radius-sm: 10px;
   color: var(--dash-text);
@@ -112,7 +112,7 @@
 :is(body.tica-admin, body.tica-organizer)
   :where(.form-control, .t-input, .t-select, .t-textarea):focus {
   border-color: var(--dash-blue) !important;
-  box-shadow: 0 0 0 3px rgb(47 91 211 / 0.12) !important;
+  box-shadow: 0 0 0 3px var(--tica-primary-focus) !important;
   outline: 0 !important;
 }
 

@@ -23,7 +23,7 @@ class TicaSeoController extends Controller
             ->each(fn ($page) => $urls->push(['loc' => url('/' . $page->slug), 'lastmod' => $page->updated_at ? Carbon::parse($page->updated_at)->toAtomString() : null]));
 
         (new EventCatalog($language))->upcoming(500)->each(fn (array $event) => $urls->push([
-            'loc' => url('/event/' . $event['slug']),
+            'loc' => $event['url'],
             'lastmod' => !empty($event['updatedAt']) ? $event['updatedAt'] : null,
         ]));
 

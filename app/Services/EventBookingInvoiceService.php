@@ -25,12 +25,23 @@ class EventBookingInvoiceService
      */
     public function generate(Booking $booking, bool $bookingRecipientOnly = false): string
     {
-        return $this->renderAndStore($booking, $bookingRecipientOnly, false);
+        return $this->renderAndStore($booking, $bookingRecipientOnly);
     }
 
     public function generateCurrentTickets(Booking $booking): string
     {
-        return $this->renderAndStore($booking, true, true);
+        $ticketUnits = $this->tickets->generateQrCodes($booking, true)
+            ->filter(fn ($ticket) => $ticket->qr_data_uri)->values();
+        if ($ticketUnits->isEmpty()) {
+            throw new \DomainException('This booking has no active tickets available for download.');
+        }
+
+        $event = $this->tickets->eventDetails($booking, pdf: true);
+        $document = PDF::loadView('frontend.event.tickets-pdf', compact('booking', 'ticketUnits', 'event'))
+            ->setPaper('a4', 'landscape');
+        $document->getDomPDF()->setHttpContext(stream_context_create(['http' => ['timeout' => 3]]));
+
+        return $this->documents->storeCurrentTickets($booking, $document->output());
     }
 
     /**
@@ -41,7 +52,7 @@ class EventBookingInvoiceService
      * queue is still catching up, and also repairs legacy records whose file
      * reference no longer resolves.
      */
-    public function ensureAvailable(Booking $booking): string
+    public function ensureAvailable(Booking $booking, bool $bookingRecipientOnly = false): string
     {
         if ((string) $booking->invoice !== '') {
             try {
@@ -53,13 +64,13 @@ class EventBookingInvoiceService
             }
         }
 
-        $path = $this->generate($booking);
+        $path = $this->generate($booking, $bookingRecipientOnly);
         $booking->forceFill(['invoice' => $path])->save();
 
         return $path;
     }
 
-    private function renderAndStore(Booking $booking, bool $bookingRecipientOnly, bool $currentTickets): string
+    private function renderAndStore(Booking $booking, bool $bookingRecipientOnly): string
     {
         $this->tickets->generateQrCodes($booking, $bookingRecipientOnly);
 
@@ -80,11 +91,7 @@ class EventBookingInvoiceService
             compact('bookingInfo', 'eventInfo', 'width', 'float', 'mb', 'ml')
         );
         $document->getDomPDF()->setHttpContext(stream_context_create(['http' => ['timeout' => 3]]));
-        $contents = $document->output();
-
-        return $currentTickets
-            ? $this->documents->storeCurrentTickets($booking, $contents)
-            : $this->documents->storeInvoice($booking, $contents);
+        return $this->documents->storeInvoice($booking, $document->output());
     }
 
     private function language(): Language

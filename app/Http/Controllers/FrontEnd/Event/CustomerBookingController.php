@@ -10,6 +10,7 @@ use App\Services\AuditLogger;
 use App\Services\BookingTicketDeliveryService;
 use App\Services\EventBookingDocumentStorage;
 use App\Services\EventBookingInvoiceService;
+use App\Services\TicketDocumentService;
 use App\Services\TicketLifecycleService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
@@ -26,15 +27,39 @@ class CustomerBookingController extends Controller
     session()->reflash();
     return redirect('/account#orders');
   }
-  //details
-  public function details($id)
+  public function details($id, BookingTicketDeliveryService $deliveries, TicketDocumentService $tickets)
   {
-    $booking = Booking::where('id', $id)->firstOrFail();
-    if (Auth::guard('customer')->user()->id != $booking->customer_id) {
-      return back();
+    $booking = $this->customerBooking($id);
+    $ticketUnits = collect();
+    $unavailable = null;
+
+    try {
+      $deliveries->assertViewable($booking);
+      $ticketUnits = $tickets->generateQrCodes($booking, true);
+    } catch (DomainException $exception) {
+      $unavailable = $exception->getMessage();
+    } catch (RuntimeException $exception) {
+      report($exception);
+      $unavailable = __('Your tickets are temporarily unavailable. Please try again later.');
     }
+
+    $event = $tickets->eventDetails($booking);
+
+    return response()->view('frontend.customer.dashboard.booking.tickets', compact(
+      'booking', 'ticketUnits', 'unavailable', 'event'
+    ))->header('Cache-Control', 'private, no-store, max-age=0');
+  }
+
+  public function manage($id)
+  {
+    $booking = $this->customerBooking($id);
     $booking->load(['evnt', 'ticketUnits.events', 'ticketUnits.pendingTransfer', 'ticketDeliveryRequests']);
     return view('frontend.customer.dashboard.booking.details', compact('booking'));
+  }
+
+  private function customerBooking($id): Booking
+  {
+    return Booking::whereKey($id)->where('customer_id', Auth::guard('customer')->id())->firstOrFail();
   }
 
   public function resendTickets($id, BookingTicketDeliveryService $deliveries)
@@ -48,11 +73,13 @@ class CustomerBookingController extends Controller
     return back()->with('success', 'Your ticket email has been queued for delivery to the booking email address.');
   }
 
-  public function invoice($id, EventBookingDocumentStorage $documents)
+  public function invoice($id, EventBookingDocumentStorage $documents, EventBookingInvoiceService $invoices)
   {
-    $booking = Booking::whereKey($id)
-      ->where('customer_id', Auth::guard('customer')->id())
-      ->firstOrFail();
+    $booking = $this->customerBooking($id);
+
+    if (in_array(strtolower((string) $booking->paymentStatus), ['completed', 'paid', 'free', '1'], true)) {
+      $invoices->ensureAvailable($booking, bookingRecipientOnly: true);
+    }
 
     AuditLogger::record('event_booking.invoice_downloaded', $booking);
 
@@ -65,17 +92,17 @@ class CustomerBookingController extends Controller
     EventBookingInvoiceService $invoices,
     EventBookingDocumentStorage $documents
   ) {
-    $booking = Booking::whereKey($id)
-      ->where('customer_id', Auth::guard('customer')->id())
-      ->firstOrFail();
+    $booking = $this->customerBooking($id);
 
     try {
-      $deliveries->assertDeliverable($booking);
+      $deliveries->assertDownloadable($booking);
+      $invoices->generateCurrentTickets($booking);
     } catch (DomainException $exception) {
       return back()->with('error', $exception->getMessage());
+    } catch (RuntimeException $exception) {
+      report($exception);
+      return back()->with('error', __('The ticket PDF is temporarily unavailable. Please try again later.'));
     }
-
-    $invoices->generateCurrentTickets($booking);
 
     AuditLogger::record('event_booking.current_tickets_downloaded', $booking);
 
@@ -177,7 +204,7 @@ class CustomerBookingController extends Controller
       return back()->with('error', $exception->getMessage());
     }
 
-    return redirect()->route('customer.booking.my_booking')
+    return redirect('/account#tickets')
       ->with('success', 'Ticket accepted. Your new QR code is ready below, and the previous QR is invalid.');
   }
 }
