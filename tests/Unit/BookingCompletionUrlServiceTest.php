@@ -56,6 +56,18 @@ class BookingCompletionUrlServiceTest extends TestCase
         $this->assertContains('signed:relative', $route->gatherMiddleware());
     }
 
+    public function test_ticket_download_signature_binds_the_booking_and_ticket_sequence(): void
+    {
+        $booking = Booking::query()->create(['event_id' => 42, 'booking_id' => 'public-reference']);
+        $url = app(BookingCompletionUrlService::class)->tickets($booking, 3);
+
+        $this->assertStringStartsWith('/event-booking-tickets.pdf?', $url);
+        $this->assertContains('signed:relative', Route::getRoutes()->getByName('event_booking.tickets')->gatherMiddleware());
+        $this->assertTrue(Request::create($url)->hasValidRelativeSignature());
+        $this->assertFalse(Request::create(str_replace('sequence=3', 'sequence=4', $url))->hasValidRelativeSignature());
+        $this->assertFalse(Request::create(str_replace('booking_id='.$booking->id, 'booking_id=99', $url))->hasValidRelativeSignature());
+    }
+
     public function test_completion_signature_survives_a_proxy_host_change(): void
     {
         $url = app(BookingCompletionUrlService::class)->make(42, 91);

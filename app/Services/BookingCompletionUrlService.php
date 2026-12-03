@@ -39,4 +39,14 @@ final class BookingCompletionUrlService
 
         return URL::to($relativeUrl);
     }
+
+    public function tickets(Booking $booking, ?int $sequence = null): string
+    {
+        $parameters = ['id' => $booking->event_id, 'booking_id' => $booking->id];
+        if ($sequence !== null) {
+            $parameters['sequence'] = $sequence;
+        }
+
+        return URL::temporarySignedRoute('event_booking.tickets', now()->addHours(24), $parameters, false);
+    }
 }

@@ -800,36 +800,19 @@ function renderCheckout(e){
   draw(S.stage==='details'?'.pform.open input':null);
 }
 
-/* tickets */
-function qrCells(seed){
-  var cells='',n=21;
-  function fin(r,c,r0,c0){var y=r-r0,x=c-c0;if(y<0||x<0||y>6||x>6)return null;return y===0||x===0||y===6||x===6||(y>1&&y<5&&x>1&&x<5)}
-  for(var r=0;r<n;r++)for(var c=0;c<n;c++){
-    var on=fin(r,c,0,0);if(on===null)on=fin(r,c,0,14);if(on===null)on=fin(r,c,14,0);
-    if(on===null){if(r===7&&(c<8||c>12)||c===7&&(r<8||r>12)||r===13&&c<8||c===13&&r<8)on=false;else{var v=Math.sin(r*12.9898+c*78.233+seed*37.7)*43758.5453;on=v-Math.floor(v)>.5}}
-    cells+='<i style="background:'+(on?'#0B2447':'#fff')+'"></i>';
-  }
-  return cells;
-}
-/* Tica: a scannable QR for issued tickets, drawn in the design's .qr grid. */
-function qrHtml(t,i){
-  if(!t.qr)return '<div class="qr" aria-hidden="true">'+qrCells(i+1)+'</div>';
-  var q=qrcode(0,'M');q.addData(t.qr);q.make();var n=q.getModuleCount(),cells='';
-  for(var r=0;r<n;r++)for(var c=0;c<n;c++)cells+='<i style="background:'+(q.isDark(r,c)?'#0B2447':'#fff')+'"></i>';
-  return '<div class="qr" role="img" aria-label="Ticket QR code" style="grid-template-columns:repeat('+n+',1fr)">'+cells+'</div>';
-}
-var TSTAT={checked_in:'Checked in',transferred:'Transferred',revoked:'Cancelled',refunded:'Refunded',transfer_pending:'Transfer pending'};
-function ticketCard(e,t,i){
-  return '<article class="eticket"><span class="samplebadge">Admit one</span><h2>'+esc(e.name)+'</h2><p>'+dstr(e)+', '+esc(meta(e))+'</p><div class="qr" aria-hidden="true">'+qrCells(i+1)+'</div><dl class="tmeta"><div><dt>Name</dt><dd>'+esc(t.name)+'</dd></div><div><dt>Ticket</dt><dd>'+esc(t.tier)+'</dd></div><div><dt>Code</dt><dd>'+esc(t.code)+'</dd></div></dl></article>';
-}
 /* order confirmation */
+var TSTAT={checked_in:'Checked in',transferred:'Transferred',revoked:'Cancelled',refunded:'Refunded',transfer_pending:'Transfer pending',unavailable:'Unavailable'};
 var ICO={qr:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 19h1M19 14h1"/></svg>',
  dl:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4M5 19h14"/></svg>',
  cal:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
  sh:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></svg>'};
-function addToCalendar(e){
+function addToCalendar(e, order){
   var M={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11},p=function(n){return String(n).padStart(2,'0')},y=e.y||2026,m=M[e.mon],d=+e.day;
-  var t=/(\d+):(\d+)\s*(AM|PM)/.exec(e.time),when;
+  if(order&&order.calendarDate){
+    var parts=order.calendarDate.split('-').map(Number);
+    y=parts[0];m=parts[1]-1;d=parts[2];
+  }
+  var t=/(\d+):(\d+)\s*(AM|PM)/.exec((order&&order.eventTime)||e.time),when;
   if(t){var h=(+t[1]%12)+(t[3]==='PM'?12:0);var end=new Date(y,m,d,h+3,+t[2]);when='DTSTART;TZID=Africa/Lagos:'+y+p(m+1)+p(d)+'T'+p(h)+t[2]+'00\r\nDTEND;TZID=Africa/Lagos:'+end.getFullYear()+p(end.getMonth()+1)+p(end.getDate())+'T'+p(end.getHours())+p(end.getMinutes())+'00'}
   else{when='DTSTART;VALUE=DATE:'+y+p(m+1)+p(d)}
   var ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//TICA//EN','BEGIN:VEVENT','UID:'+e.slug+'@tica','SUMMARY:'+e.name,'LOCATION:'+e.venue+(sameCity(e)?'':', '+e.city),when,'END:VEVENT','END:VCALENDAR'].join('\r\n');
@@ -837,31 +820,42 @@ function addToCalendar(e){
   flash('Calendar file downloaded');
 }
 function tixHtml(e,t,i,o){
-  var num=String(i+1).padStart(2,'0'),openIt=i===0,sent=t.email!==o.buyer,d=t.design||{},show=function(k){return d['show_'+k]!==false&&d['show_'+k]!==0&&d['show_'+k]!=='0'},accent=/^#[0-9a-f]{6}$/i.test(d.accent||'')?d.accent:'#245fd3',section=show('section')?t.section:null,seat=[show('row')&&t.row?'Row '+t.row:null,show('seat')&&t.seat?'Seat '+t.seat:null].filter(Boolean).join(' · ');
-  return '<article class="tix" style="--ticket-accent:'+accent+'"><header><div class="tix-t"><b>'+num+' Ticket</b><span>'+(show('category')?esc(t.tier):'Admission')+(show('attendee')?', '+esc(t.name):'')+'</span></div>'+(show('status')?'<span class="status'+(sent||t.status&&t.status!=='issued'?' sent':'')+'">'+(t.status&&t.status!=='issued'?esc(TSTAT[t.status]||t.status):sent?'Sent to '+esc(t.email):'Active')+'</span>':'')+
-  '<div class="tix-a"><button type="button" class="ic" data-toggle="pass'+i+'" aria-expanded="'+openIt+'" aria-controls="pass'+i+'" aria-label="'+(openIt?'Hide':'Show')+' QR code for ticket '+(i+1)+'">'+ICO.qr+'</button><button type="button" class="ic" data-print aria-label="Download ticket '+(i+1)+'">'+ICO.dl+'</button></div></header>'+
-  '<div class="pass" id="pass'+i+'"'+(openIt?'':' hidden')+'>'+(e.mode==='online'?'<div class="tix-join"><b>Join on '+esc(e.platform)+'</b><p>'+(o.reveal===0?'Your link is ready below. ':'Your link opens here '+(o.reveal>=60?'1 hour':(o.reveal||15)+' minutes')+' before the start, on '+dstr(e)+' at '+esc(e.time)+'. ')+'It\'s also emailed to you.</p>'+(o.join?'<a class="btn btn-hot" href="'+esc(o.join)+'" target="_blank" rel="noopener">Join event</a>':'<a class="btn btn-hot" aria-disabled="true" role="link">Join event</a>')+(show('number')?'<small>'+esc(t.code)+'</small>':'')+'</div>':'<div class="pass-qr">'+qrHtml(t,i)+(show('number')?'<small>'+esc(t.code)+'</small>':'')+'</div>')+
-  '<div class="pass-info">'+(show('logo')&&e.image?'<img class="pass-info__logo" src="'+esc(e.image)+'" alt="">':'')+'<span class="samplebadge">Admit one</span><h3>'+esc(e.name)+'</h3><dl>'+(show('attendee')?'<div><dt>Name</dt><dd>'+esc(t.name)+'</dd></div>':'')+(show('category')?'<div><dt>Ticket</dt><dd>'+esc(t.tier)+'</dd></div>':'')+(show('date')?'<div><dt>Date</dt><dd>'+dstr(e)+'</dd></div><div><dt>Time</dt><dd>'+esc(e.time[0].toUpperCase()+e.time.slice(1))+'</dd></div>':'')+(show('venue')?'<div class="wide"><dt>Venue</dt><dd>'+esc(e.venue)+(sameCity(e)?'':', '+esc(e.city))+'</dd></div>':'')+(section?'<div class="wide"><dt>Section</dt><dd>'+esc(section)+'</dd></div>':'')+(seat?'<div class="wide"><dt>Seat</dt><dd>'+esc(seat)+'</dd></div>':'')+'</dl></div></div></article>';
+  var index=i+1,open=i===0,design=t.design||{};
+  var show=function(field){var value=design['show_'+field];return value!==false&&value!==0&&value!=='0'};
+  var accent=/^#[0-9a-f]{6}$/i.test(design.accent||'')?design.accent:'#245fd3';
+  var status=t.status&&t.status!=='issued'?(TSTAT[t.status]||t.status):'Active';
+  var download=t.download?'<a class="ic" href="'+esc(t.download)+'" aria-label="Download ticket '+index+'">'+ICO.dl+'</a>':'';
+  var online=e.mode==='online'?'<div class="tix-join"><b>Join '+(e.platform?'on '+esc(e.platform):'online')+'</b>'
+    +(o.join?'<a class="btn btn-hot" href="'+esc(o.join)+'" target="_blank" rel="noopener">Join event</a>'
+      :'<p>'+(o.reveal===0?'Your link will appear here when it’s available.':'Your link opens '+(o.reveal||15)+' minutes before the event.')+'</p>')+'</div>':'';
+  var ticket=t.admissionHtml||'<p class="ticket-viewer__notice">'+(o.download?'Download the PDF to view this ticket.':'Ticket details are unavailable.')+'</p>';
+
+  return '<article class="tix'+(t.admissionHtml?' tix--document':'')+'" style="--ticket-accent:'+accent+'"><header><div class="tix-t"><b>'+String(index).padStart(2,'0')+' Ticket</b><span class="tix-summary">'+(show('category')?esc(t.tier):'Admission')+(show('attendee')?', '+esc(t.name):'')+'</span></div>'
+    +(show('status')?'<span class="tix-summary status'+(status==='Active'?'':' sent')+'">'+esc(status)+'</span>':'')
+    +'<div class="tix-a"><button type="button" class="ic" data-toggle="pass'+i+'" aria-expanded="'+open+'" aria-controls="pass'+i+'" aria-label="'+(open?'Hide':'Show')+' details for ticket '+index+'">'+ICO.qr+'</button>'+download+'</div></header>'
+    +'<div class="pass" id="pass'+i+'"'+(open?'':' hidden')+'>'+online+'<div class="ticket-viewer">'+ticket+'</div></div></article>';
 }
 function renderTicket(e){
   window.TICA_CUR=e.cur||null;
   if(TICA_DATA.order&&!ORDER)ORDER=Object.assign({slug:e.slug},TICA_DATA.order);
   var real=ORDER&&ORDER.slug===e.slug;
   var o=real?ORDER:{ref:'TICA-000000',buyer:'you@example.com',tickets:[{name:'Your name',email:'you@example.com',tier:e.tiers[0][0],code:'TICA-000000-1'},{name:'Your guest',email:'guest@example.com',tier:e.tiers[0][0],code:'TICA-000000-2'}]};
-  var first=o.tickets[0].name.split(' ')[0];
+  var first=(o.buyerName||o.tickets[0]?.name||'').trim().split(' ')[0];
+  var tickets=o.pending?[]:o.tickets;
+  var download=o.download?'<a class="btn btn-hot" href="'+esc(o.download)+'">'+ICO.dl+'Download tickets (PDF)</a>':'';
+  var eventSummary=tickets.some(function(ticket){return Boolean(ticket.admissionHtml)})?''
+    :'<div class="ocevent"><div class="oc-flyer"><div class="flyer" aria-hidden="true">'+e.art+'</div></div><div class="oc-info"><span class="cat">'+esc(CATS[e.cat]||e.label)+'</span><h2>'+esc(e.name)+'</h2><p class="oc-v">'+ICON.pin+esc(e.venue)+(sameCity(e)?'':', '+esc(e.city))+'</p><dl><div><dt>Date</dt><dd>'+esc(o.eventDate||dstr(e))+'</dd></div><div><dt>Time</dt><dd>'+esc(o.eventTime||e.time)+'</dd></div></dl></div></div>';
 
-  $('ticket-view').innerHTML=stepsBar(3)+'<div class="thanks">'+(real?'<div class="tickok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>':'')+
-  '<h1>'+(real?'Thank you, '+esc(first)+'.<br>You\'re attending <b>'+esc(e.name)+'</b>.':'This is how an order confirmation looks.')+'</h1>'+
-  '<p>'+(real?'Your confirmation and '+(o.tickets.length===1?'ticket have':'tickets have')+' been sent to <a href="mailto:'+esc(o.buyer)+'">'+esc(o.buyer)+'</a>.'+(o.guest&&o.known?' We\'ve also added this order to your TICA account.':''):'Buy a ticket from any event page to see it with your own details.')+'</p>'+
-  (real?'<dl class="thx-meta"><div><dt>Order</dt><dd>#'+esc(o.ref)+'</dd></div><div><dt>'+(o.free?'Price':'Total paid')+'</dt><dd>'+(o.free?'Free':esc(o.total))+'</dd></div><div><dt>Tickets</dt><dd>'+o.tickets.length+'</dd></div></dl><p class="hint">A confirmation email has been sent.</p>':'')+(real&&o.guest&&!o.known?'<div class="savecard" id="savecard"><div><b>Save these tickets to an account</b><span>Find every ticket in one place and check out faster next time. We\'ll send a link to '+esc(o.buyer)+' to finish, no password needed now.</span></div><button class="btn btn-line" type="button" id="save-acct">Save to an account</button></div>':'')+'</div>'+
-  '<div class="ordercard"><div class="ocevent"><div class="oc-flyer"><div class="flyer" aria-hidden="true">'+e.art+'</div></div><div class="oc-info"><span class="cat">'+esc(CATS[e.cat]||e.label)+'</span><h2>'+esc(e.name)+'</h2><p class="oc-v">'+ICON.pin+esc(e.venue)+(sameCity(e)?'':', '+esc(e.city))+'</p><dl><div><dt>Date</dt><dd>'+dstr(e)+'</dd></div><div><dt>Time</dt><dd>'+esc(e.time[0].toUpperCase()+e.time.slice(1))+'</dd></div></dl></div></div>'+
-  '<div class="tixlist">'+o.tickets.map(function(t,i){return tixHtml(e,t,i,o)}).join('')+'</div></div>'+
-  '<div class="oc-btns"><button class="btn btn-hot" type="button" data-print>'+ICO.dl+'Download tickets (PDF)</button><button class="btn btn-line" type="button" id="oc-cal">'+ICO.cal+'Add to calendar</button><button class="btn btn-line" type="button" id="oc-share">'+ICO.sh+'Share event</button></div>'+
+  $('ticket-view').innerHTML=stepsBar(3)+'<div class="thanks">'+(real&&!o.pending?'<div class="tickok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>':'')+
+  '<h1>'+(real?(o.pending?'Payment pending':'Thank you'+(first?', '+esc(first):'')+'.<br>Your order is confirmed.'):'This is how an order confirmation looks.')+'</h1>'+
+  '<p>'+(real?(o.pending?'Your tickets will be available once payment is confirmed.':'We’ll email your tickets to <a href="mailto:'+esc(o.buyer)+'">'+esc(o.buyer)+'</a>.'):'Buy a ticket from any event page to see it with your own details.')+'</p>'+
+  (real?'<dl class="thx-meta"><div><dt>Order</dt><dd>#'+esc(o.ref)+'</dd></div><div><dt>'+(o.pending?'Total':o.free?'Price':'Total paid')+'</dt><dd>'+(o.free?'Free':esc(o.total))+'</dd></div><div><dt>Tickets</dt><dd>'+tickets.length+'</dd></div></dl>':'')+(real&&tickets.length&&o.guest&&!o.known?'<div class="savecard" id="savecard"><div><b>Save these tickets to an account</b><span>Find every ticket in one place and check out faster next time. We\'ll send a link to '+esc(o.buyer)+' to finish, no password needed now.</span></div><button class="btn btn-line" type="button" id="save-acct">Save to an account</button></div>':'')+'</div>'+
+  '<div class="ordercard">'+eventSummary+'<div class="tixlist">'+tickets.map(function(t,i){return tixHtml(e,t,i,o)}).join('')+'</div></div>'+
+  '<div class="oc-btns">'+download+'<button class="btn btn-line" type="button" id="oc-cal">'+ICO.cal+'Add to calendar</button><button class="btn btn-line" type="button" id="oc-share">'+ICO.sh+'Share event</button></div>'+
   '<p class="oc-help">Need help with your order? <a href="/contact">Contact support</a></p>';
-  $('oc-cal').addEventListener('click',function(){addToCalendar(e)});
+  $('oc-cal').addEventListener('click',function(){addToCalendar(e,o)});
   var sa=$('save-acct');if(sa)sa.addEventListener('click',function(){$('savecard').innerHTML='<div><b>Check your email</b><span>We sent a link to '+esc(o.buyer)+'. Open it to finish creating your account.</span></div>';$('savecard').classList.add('ok')});
   $('oc-share').addEventListener('click',function(){shareEvent(e)});
-  [].forEach.call($('ticket-view').querySelectorAll('[data-print]'),function(b){b.addEventListener('click',function(){window.print()})});
   [].forEach.call($('ticket-view').querySelectorAll('[data-toggle]'),function(b){b.addEventListener('click',function(){
     var p=$(b.dataset.toggle),show=p.hidden;p.hidden=!show;b.setAttribute('aria-expanded',show?'true':'false');
     b.setAttribute('aria-label',b.getAttribute('aria-label').replace(show?'Show':'Hide',show?'Hide':'Show'));

@@ -36,6 +36,8 @@
       .email-header, .email-content, .email-footer { padding-left: 20px !important; padding-right: 20px !important; }
       .email-heading { font-size: 31px !important; }
       .email-event-title { font-size: 38px !important; }
+      .email-heading--confirmation { font-size: 26px !important; }
+      .email-event-title--confirmation { font-size: 24px !important; }
       .email-event-overlay { padding: 20px !important; }
       .email-status-panel { padding: 19px !important; }
     }
@@ -62,7 +64,7 @@
                       <td>
                         <img src="{{ $logoUrl }}" alt="{{ $brandName }}" width="138" style="display:block;width:138px;max-width:100%;height:auto;border:0;color:#0B2447;font-size:21px;font-weight:800;{{ $logo === $defaultLogo ? 'margin-left:-42px' : '' }}">
                       </td>
-                      <td align="right" style="padding-left:8px;color:#526079;font-size:9px;font-weight:700;line-height:1.4;letter-spacing:.7px;text-transform:uppercase">Events shape kulture.</td>
+                      <td align="right" style="padding-left:8px;color:#526079;font-size:9px;font-weight:{{ !empty($isConfirmation) ? 600 : 700 }};line-height:1.4;letter-spacing:.7px;text-transform:uppercase">Events shape kulture.</td>
                     </tr>
                   </table>
                 </td>
@@ -74,9 +76,9 @@
               </tr>
               <tr>
                 <td class="email-footer" bgcolor="#F5F7FA" style="padding:23px 36px;border-radius:0 0 16px 16px;color:#526079;font-size:12px;line-height:1.55">
-                  <p style="margin:0 0 6px;color:#0B2447;font-size:14px;font-weight:700">{{ $supportHeading ?? 'We’re here to help.' }}</p>
+                  <p style="margin:0 0 6px;color:#0B2447;font-size:14px;font-weight:{{ !empty($isConfirmation) ? 600 : 700 }}">{{ $supportHeading ?? 'We’re here to help.' }}</p>
                   <p style="margin:0 0 6px">{{ $supportCopy ?? 'Get help with your tickets, payments, or account.' }}</p>
-                  <a href="{{ route('contact') }}" style="color:#0B2447;font-weight:700;text-decoration:underline">Contact {{ $brandName }} support</a>
+                  <a href="{{ route('contact') }}" style="color:#0B2447;font-weight:{{ !empty($isConfirmation) ? 600 : 700 }};text-decoration:underline">Contact {{ $brandName }} support</a>
                 </td>
               </tr>
             </table>

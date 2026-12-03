@@ -11,14 +11,15 @@ class ConfiguredMailer
 {
     /**
      * Send HTML through Laravel's configured transport. Callers may attach only
-     * already-authorized private files; this service never resolves storage paths.
+     * already-authorized private files or supply generated PDFs keyed by filename.
      */
     public function sendHtml(
         string $recipient,
         string $subject,
         string $html,
         array $attachments = [],
-        ?string $replyTo = null
+        ?string $replyTo = null,
+        array $pdfAttachments = [],
     ): void {
         if (!filter_var($recipient, FILTER_VALIDATE_EMAIL)) {
             throw new InvalidArgumentException('A valid recipient email address is required.');
@@ -38,7 +39,7 @@ class ConfiguredMailer
         $validReplyTo = filter_var($replyTo, FILTER_VALIDATE_EMAIL) ? $replyTo : null;
 
         Mail::html(EmailLayout::render($subject, $html), function ($message) use (
-            $recipient, $subject, $attachments, $from, $fromName, $validReplyTo
+            $recipient, $subject, $attachments, $from, $fromName, $validReplyTo, $pdfAttachments
         ): void {
             $message->to($recipient)->subject($subject);
             if ($from) {
@@ -49,6 +50,9 @@ class ConfiguredMailer
             }
             foreach ($attachments as $path) {
                 $message->attach($path);
+            }
+            foreach ($pdfAttachments as $filename => $contents) {
+                $message->attachData($contents, $filename, ['mime' => 'application/pdf']);
             }
         });
     }

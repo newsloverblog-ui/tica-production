@@ -64,6 +64,10 @@ class LifecycleMailServiceTest extends TestCase
 
         $this->assertStringContainsString('tica', $html);
         $this->assertStringContainsString('Let the night begin.', $html);
+        $this->assertStringContainsString('font-size:32px;font-weight:600', $html);
+        $this->assertStringContainsString('font-size:30px;font-weight:600', $html);
+        $this->assertStringContainsString('bgcolor="#EBF1FE"', $html);
+        $this->assertStringNotContainsString('#EAF6EC', $html);
         $this->assertStringContainsString('Hi Ada, your booking for Tica Live is confirmed.', $html);
         $this->assertStringContainsString('https://tica.test/flyers/tica-live.jpg', $html);
         $this->assertStringContainsString('Owerri, Nigeria', $html);

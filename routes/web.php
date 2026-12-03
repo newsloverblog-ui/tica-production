@@ -253,6 +253,9 @@ Route::middleware('change.lang')->group(function () {
   Route::get('/event-booking-complete', 'FrontEnd\Event\BookingController@complete')
     ->middleware('signed:relative')
     ->name('event_booking.complete');
+  Route::get('/event-booking-tickets.pdf', 'FrontEnd\Event\BookingController@downloadTickets')
+    ->middleware('signed:relative')
+    ->name('event_booking.tickets');
 });
 
 

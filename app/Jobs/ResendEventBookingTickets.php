@@ -71,10 +71,6 @@ class ResendEventBookingTickets implements ShouldQueue, ShouldBeEncrypted, Shoul
         ])->save();
 
         try {
-            // Rebuild the private invoice so a reissued/transferred ticket never
-            // sends an obsolete QR from an earlier document.
-            $invoice = $bookings->generateInvoice($booking, $booking->event_id, true);
-            $booking->forceFill(['invoice' => $invoice])->save();
             $bookings->sendMail($booking->fresh(), true);
 
             $request->forceFill([

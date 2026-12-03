@@ -16,7 +16,7 @@
 
 <p style="margin:0 0 26px">{{ $message['intro'] }}</p>
 @include('emails.partials.event-panel', [
-  'event' => $message['event'], 'tone' => 'success', 'count' => $details['Tickets'] ?? null,
+  'event' => $message['event'], 'tone' => 'info', 'count' => $details['Tickets'] ?? null,
   'caption' => 'Booking approved', 'reference' => $details['Order'] ?? null, 'description' => $admission,
 ])
 @if($message['primary_action'])
@@ -26,6 +26,6 @@
 @include('emails.partials.details', ['detailsTitle' => 'Order summary', 'details' => $receipt])
 @if($calendar)
   <p style="margin:12px 0 0;color:#526079;font-size:12px">
-    <a href="{{ $calendar['url'] }}" style="color:#2E4FD8;font-weight:700;text-decoration:underline">{{ $calendar['label'] }}</a>
+    <a href="{{ $calendar['url'] }}" style="color:{{ $confirmationColor }};font-weight:600;text-decoration:underline">{{ $calendar['label'] }}</a>
   </p>
 @endif

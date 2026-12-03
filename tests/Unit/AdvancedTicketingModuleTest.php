@@ -94,11 +94,18 @@ class AdvancedTicketingModuleTest extends TestCase
         foreach ($units as $ticket) {
             $html = view('frontend.event.partials.admission-ticket', [
                 'booking' => $booking, 'ticket' => $ticket,
-                'event' => ['title' => 'Live show', 'date' => null, 'venue' => null, 'artwork' => '/flyer.jpg'],
+                'event' => [
+                    'title' => 'Live show', 'category' => 'Concerts',
+                    'date' => 'Sat, 5 Dec 2026', 'time' => '6:00 AM',
+                    'venue' => 'Main Hall', 'artwork' => '/flyer.jpg',
+                ],
             ])->render();
             $this->assertStringContainsString('Admit one', $html);
             $this->assertStringContainsString('admits 2 total', $html);
             $this->assertStringContainsString('/flyer.jpg', $html);
+            foreach (['Concerts', 'Active', '<dd>Ada Okafor</dd>', '<dd>Couple pass</dd>', '<dd>Sat, 5 Dec 2026</dd>', '<dd>6:00 AM</dd>', '<dd>Main Hall</dd>'] as $detail) {
+                $this->assertStringContainsString($detail, $html);
+            }
             $this->assertStringNotContainsString('<dt>Seat</dt>', $html);
             $this->assertStringNotContainsString('<dt>Row</dt>', $html);
         }
@@ -339,7 +346,8 @@ class AdvancedTicketingModuleTest extends TestCase
         $this->assertStringContainsString('ce-design-logo', $client);
         $this->assertStringContainsString('ce-design-section', $client);
         $this->assertStringContainsString('ce-design-row', $client);
-        $this->assertStringContainsString("show('logo')&&e.image", $client);
+        $this->assertStringContainsString('t.admissionHtml', $client);
+        $this->assertStringContainsString("view('frontend.event.partials.admission-ticket'", file_get_contents(app_path('Services/TicaUi/TicaUiPayload.php')));
         $this->assertStringContainsString('label[for^="c-teb"]:not([for^="c-tebe"])', $client);
         $this->assertStringContainsString("inf.seatingMode==='reserved'?'Choose your seat from the live seating map.'", $client);
         $this->assertStringContainsString("if(S.stage==='details'&&reservedCount()>0)S.stage='choose'", $client);

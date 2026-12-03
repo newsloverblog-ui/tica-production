@@ -30,8 +30,14 @@ class EventBookingInvoiceService
 
     public function generateCurrentTickets(Booking $booking): string
     {
+        return $this->documents->storeCurrentTickets($booking, $this->renderCurrentTickets($booking));
+    }
+
+    public function renderCurrentTickets(Booking $booking, ?int $sequence = null): string
+    {
         $ticketUnits = $this->tickets->generateQrCodes($booking, true)
-            ->filter(fn ($ticket) => $ticket->qr_data_uri)->values();
+            ->filter(fn ($ticket) => $ticket->qr_data_uri && ($sequence === null || (int) $ticket->sequence === $sequence))
+            ->values();
         if ($ticketUnits->isEmpty()) {
             throw new \DomainException('This booking has no active tickets available for download.');
         }
@@ -41,7 +47,14 @@ class EventBookingInvoiceService
             ->setPaper('a4', 'landscape');
         $document->getDomPDF()->setHttpContext(stream_context_create(['http' => ['timeout' => 3]]));
 
-        return $this->documents->storeCurrentTickets($booking, $document->output());
+        return $document->output();
+    }
+
+    public function ticketFilename(Booking $booking, ?int $sequence = null): string
+    {
+        $reference = preg_replace('/[^a-zA-Z0-9_-]/', '-', $booking->order_reference);
+
+        return $reference . ($sequence === null ? '-tickets.pdf' : '-ticket-' . $sequence . '.pdf');
     }
 
     /**

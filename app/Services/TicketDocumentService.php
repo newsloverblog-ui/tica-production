@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Event\Booking;
+use App\Models\Event\EventCategory;
 use App\Models\Language;
 use App\Support\PublicImage;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -25,7 +26,11 @@ class TicketDocumentService
 
         return [
             'title' => $information?->title ?: __('Event ticket'),
-            'date' => $startsAt === false ? null : date('D, j M Y · g:i A', $startsAt),
+            'category' => $information?->event_category_id
+                ? EventCategory::query()->whereKey($information->event_category_id)->value('name')
+                : null,
+            'date' => $startsAt === false ? null : date('D, j M Y', $startsAt),
+            'time' => $startsAt === false ? null : date('g:i A', $startsAt),
             'venue' => $event?->event_type === 'online'
                 ? __('Online event')
                 : collect([$information?->address, $information?->city])->filter()->unique()->join(', '),
@@ -36,7 +41,7 @@ class TicketDocumentService
     public function generateQrCodes(Booking $booking, bool $bookingRecipientOnly = false): Collection
     {
         $issued = app(TicketIssuanceService::class)->issueForBooking($booking);
-        $units = (new EloquentCollection($issued->all()))->loadMissing('ticket');
+        $units = new EloquentCollection($issued->all());
 
         if ($bookingRecipientOnly) {
             // Accepted transfers belong to the recipient. A resend to the
@@ -47,6 +52,15 @@ class TicketDocumentService
             })->values();
         }
 
+        $this->prepareUnits($booking, $units);
+        $booking->setRelation('ticketUnits', $units);
+
+        return $units;
+    }
+
+    public function prepareUnits(Booking $booking, EloquentCollection $units, bool $allowQr = true): void
+    {
+        $units->loadMissing('ticket');
         $units->filter(fn ($unit) => $unit->seat_id && blank($unit->section_label))->loadMissing('seat.section');
         $selections = json_decode((string) $booking->variation, true);
         $selectedTiers = array_fill_keys(array_column(is_array($selections) ? $selections : [], 'ticket_id'), true);
@@ -57,7 +71,7 @@ class TicketDocumentService
             $unit->setAttribute('admission_group_size', $tier && $tier->event_type !== 'online' && isset($selectedTiers[$tier->id])
                 ? $tier->admitsPerTicket()
                 : 1);
-            if ($unit->status === 'issued') {
+            if ($allowQr && $unit->status === 'issued') {
                 $svg = QrCode::format('svg')->size(240)->margin(2)->generate(
                     signedTicketUnitPayload($unit->public_id, $unit->event_id)
                 );
@@ -70,8 +84,5 @@ class TicketDocumentService
                 $unit->setAttribute('qr_data_uri', null);
             }
         }
-
-        $booking->setRelation('ticketUnits', $units);
-        return $units;
     }
 }

@@ -83,15 +83,14 @@ class BookingTicketDeliveryServiceTest extends TestCase
         $service->requestForCustomer($booking->id, 31);
     }
 
-    public function test_job_rebuilds_current_invoice_sends_once_and_records_delivery(): void
+    public function test_job_sends_once_and_records_delivery_without_rewriting_the_invoice(): void
     {
         Queue::fake();
         $booking = $this->booking();
+        $invoice = 'private/event-bookings/'.$booking->id.'/invoices/booking-81.pdf';
+        $booking->forceFill(['invoice' => $invoice])->save();
         $delivery = (new BookingTicketDeliveryService())->requestForCustomer($booking->id, 31);
         $controller = Mockery::mock(BookingController::class);
-        $controller->shouldReceive('generateInvoice')->once()
-            ->with(Mockery::type(Booking::class), $booking->event_id, true)
-            ->andReturn('private/event-bookings/'.$booking->id.'/invoices/booking-81.pdf');
         $controller->shouldReceive('sendMail')->once()
             ->with(Mockery::type(Booking::class), true)->andReturnTrue();
 
@@ -104,7 +103,7 @@ class BookingTicketDeliveryServiceTest extends TestCase
         $this->assertSame(1, (int) $delivery->attempts);
         $this->assertNull($delivery->processing_at);
         $this->assertNotNull($delivery->sent_at);
-        $this->assertSame('private/event-bookings/'.$booking->id.'/invoices/booking-81.pdf', $booking->fresh()->invoice);
+        $this->assertSame($invoice, $booking->fresh()->invoice);
         $this->assertDatabaseHas('funnel_analytics_events', [
             'event_name' => 'ticket_delivered',
             'booking_id' => $booking->id,

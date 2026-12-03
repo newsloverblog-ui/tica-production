@@ -37,7 +37,8 @@ use App\Services\PaymentGatewayPolicy;
 use App\Services\TicketReservationService;
 use App\Services\SeatReservationService;
 use App\Services\TicketIssuanceService;
-use App\Services\EventBookingDocumentStorage;
+use App\Services\BookingCompletionUrlService;
+use App\Services\BookingTicketDeliveryService;
 use App\Services\EventBookingInvoiceService;
 use App\Services\ConfiguredMailer;
 use App\Services\LifecycleMailService;
@@ -53,6 +54,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Schema;
 use App\Models\Event\Coupon;
+use DomainException;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -564,7 +566,7 @@ class BookingController extends Controller
     $id = $request->integer('id');
     $booking_id = $request->integer('booking_id');
 
-    $booking = app(\App\Services\BookingCompletionUrlService::class)
+    $booking = app(BookingCompletionUrlService::class)
       ->booking($id, $booking_id);
     $information['booking'] = $booking;
 
@@ -587,6 +589,30 @@ class BookingController extends Controller
 
     return app(\App\Http\Controllers\FrontEnd\TicaUiController::class)
       ->order($request, app(\App\Services\TicaUi\TicaUiPayload::class), $booking);
+  }
+
+  public function downloadTickets(
+    Request $request,
+    BookingCompletionUrlService $links,
+    BookingTicketDeliveryService $deliveries,
+    EventBookingInvoiceService $documents
+  ) {
+    $booking = $links->booking($request->integer('id'), $request->integer('booking_id'));
+    $sequence = $request->has('sequence') ? $request->integer('sequence') : null;
+
+    try {
+      $deliveries->assertDownloadable($booking);
+      $pdf = $documents->renderCurrentTickets($booking, $sequence);
+    } catch (DomainException $exception) {
+      abort(404, $exception->getMessage());
+    }
+
+    return response($pdf, 200, [
+      'Content-Type' => 'application/pdf',
+      'Content-Disposition' => 'attachment; filename="' . $documents->ticketFilename($booking, $sequence) . '"',
+      'Cache-Control' => 'private, no-store, max-age=0',
+      'X-Content-Type-Options' => 'nosniff',
+    ]);
   }
 
   public function cancel($id, Request $request)
@@ -639,7 +665,7 @@ class BookingController extends Controller
     ])->values()->all();
     $ticketsUrl = $bookingInfo->customer_id
       ? route('customer.booking_details', ['id' => $bookingInfo->id])
-      : route('customer.signup');
+      : app(BookingCompletionUrlService::class)->make($bookingInfo->event_id, $bookingInfo->id);
     $rendered = app(LifecycleMailService::class)->render(
       LifecycleMailCatalog::BUYER_ORDER_CONFIRMATION,
       [
@@ -662,15 +688,16 @@ class BookingController extends Controller
     );
 
     try {
-      $attachments = [];
-      if (!is_null($bookingInfo->invoice)) {
-        $attachments[] = app(EventBookingDocumentStorage::class)->invoiceAttachmentPath($bookingInfo);
+      $pdfAttachments = [];
+      if ($units->contains(fn ($unit) => $unit->qr_data_uri !== null)) {
+        $documents = app(EventBookingInvoiceService::class);
+        $pdfAttachments[$documents->ticketFilename($bookingInfo)] = $documents->renderCurrentTickets($bookingInfo);
       }
       app(ConfiguredMailer::class)->sendHtml(
         $bookingInfo->email,
         $rendered['subject'],
         $rendered['html'],
-        $attachments
+        pdfAttachments: $pdfAttachments
       );
 
       if (!$bookingInfo->customer_id) {

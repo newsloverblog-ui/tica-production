@@ -9,12 +9,15 @@ use App\Models\Event\BookingTicket;
 use App\Models\Event\TicketContent;
 use App\Models\Event\Wishlist;
 use App\Services\BookingCompletionUrlService;
+use App\Services\BookingTicketDeliveryService;
 use App\Models\Language;
 use App\Models\OrganizerInfo;
 use App\Models\OrganizerPayoutAccount;
 use App\Services\TicketIssuanceService;
+use App\Services\TicketDocumentService;
 use App\Support\PublicImage;
 use App\Support\TicaCurrency;
+use DomainException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 
@@ -212,27 +215,47 @@ class TicaUiPayload
     $free = $booking->paymentStatus === 'free' || $total <= 0;
 
     $units = BookingTicket::query()
-      ->with('ticket:id,design_settings')
+      ->with('ticket')
       ->where('booking_id', $booking->id)
       ->orderBy('sequence')
       ->get();
-    $units->filter(fn (BookingTicket $ticket) => $ticket->seat_id && blank($ticket->section_label))
-      ->loadMissing('seat.section');
+    $links = app(BookingCompletionUrlService::class);
+    try {
+      app(BookingTicketDeliveryService::class)->assertDownloadable($booking);
+      $download = $links->tickets($booking);
+    } catch (DomainException) {
+      $download = null;
+    }
+
+    foreach ($units as $unit) {
+      if ($unit->status === 'issued' && $unit->holder_customer_id !== null
+        && (int) $unit->holder_customer_id !== (int) $booking->customer_id) {
+        $unit->setAttribute('status', 'transferred');
+      } elseif ($unit->status === 'issued' && $download === null) {
+        $unit->setAttribute('status', 'unavailable');
+      }
+    }
+
+    $documents = app(TicketDocumentService::class);
+    $documents->prepareUnits($booking, $units, $download !== null);
+    $ticketEvent = $units->isEmpty() ? [] : $documents->eventDetails($booking);
 
     $tickets = $units
-      ->map(fn (BookingTicket $ticket) => [
-        'name' => $ticket->holder_name ?: $buyer,
-        'email' => $ticket->holder_email ?: $booking->email,
-        'tier' => $ticket->variation_name ?: ($titles[$ticket->ticket_id] ?? __('General admission')),
-        'code' => $ticket->ticket_number ?: ($reference . '-' . $ticket->sequence),
-        'ticketNumber' => $ticket->ticket_number,
-        'seat' => $ticket->seat_label,
-        'row' => $ticket->row_label,
-        'section' => $ticket->assignedSectionName(),
-        'status' => $ticket->status,
-        'design' => (array) ($ticket->ticket?->design_settings ?? []),
-        'qr' => $ticket->status === 'issued' ? signedTicketUnitPayload($ticket->public_id, $ticket->event_id) : null,
-      ])
+      ->map(function (BookingTicket $ticket) use ($booking, $buyer, $titles, $links, $ticketEvent) {
+        return [
+          'name' => $ticket->holder_name ?: $buyer,
+          'email' => $ticket->holder_email ?: $booking->email,
+          'tier' => $ticket->variation_name ?: ($titles[$ticket->ticket_id] ?? __('General admission')),
+          'status' => $ticket->status,
+          'design' => (array) ($ticket->ticket?->design_settings ?? []),
+          'admissionHtml' => view('frontend.event.partials.admission-ticket', [
+            'booking' => $booking,
+            'ticket' => $ticket,
+            'event' => $ticketEvent,
+          ])->render(),
+          'download' => $ticket->qr_data_uri ? $links->tickets($booking, (int) $ticket->sequence) : null,
+        ];
+      })
       ->values()
       ->all();
 
@@ -246,17 +269,22 @@ class TicaUiPayload
           'tier' => $allocation['variation_name'] ?: ($titles[$allocation['ticket_id']] ?? TicketContent::query()->where('ticket_id', $allocation['ticket_id'])->value('title') ?? __('General admission')),
           'code' => $reference . '-' . ($index + 1),
           'status' => 'issued',
-          'qr' => null,
         ];
       }
     }
 
     [$join, $reveal] = $this->joinLink($booking);
+    $startsAt = $booking->event_date
+      ? rescue(fn () => Carbon::parse($booking->event_date), null, false)
+      : null;
 
     return [
       'ref' => $reference,
       'join' => $join,
       'reveal' => $reveal,
+      'eventDate' => $startsAt?->format('D, j M'),
+      'eventTime' => $startsAt?->format('g:i A'),
+      'calendarDate' => $startsAt?->format('Y-m-d'),
       'buyer' => (string) $booking->email,
       'buyerName' => $buyer,
       'total' => $free ? __('Free') : $this->money($booking, $total),
@@ -264,6 +292,7 @@ class TicaUiPayload
       'guest' => empty($booking->customer_id),
       'known' => false,
       'pending' => in_array((string) $booking->paymentStatus, ['pending', 'processing'], true),
+      'download' => $tickets !== [] ? $download : null,
       'tickets' => $tickets,
     ];
   }

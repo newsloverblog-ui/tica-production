@@ -28,6 +28,9 @@ body.tica-admin-event-builder .page[data-page=create] .wrap.pagehead.creategrid{
 </style>
 @endif
 <link rel="stylesheet" href="{{ asset('assets/tica-ui/css/typography.css') }}?v={{ tica_asset_version('assets/tica-ui/css/typography.css') }}">
+@if ($initialPage === 'ticket')
+<link rel="stylesheet" href="{{ asset('assets/tica-ui/css/admission-ticket.css') }}?v={{ tica_asset_version('assets/tica-ui/css/admission-ticket.css') }}">
+@endif
 <style id="tica-first-page">.page:not([data-page="{{ $initialPage }}"]){display:none}</style>
 @if(!empty($structuredData))<script type="application/ld+json">{!! json_encode($structuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>@endif
 </head>

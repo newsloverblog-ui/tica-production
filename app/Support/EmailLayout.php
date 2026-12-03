@@ -4,13 +4,16 @@ namespace App\Support;
 
 final class EmailLayout
 {
-    public const ACTION_STYLE = 'display:inline-block;box-sizing:border-box;width:100%;padding:15px 16px;border:1px solid #0B2447;border-radius:7px;background-color:#0B2447;color:#FFFFFF;font-size:14px;font-weight:700;line-height:1.4;text-align:center;text-decoration:none';
-
     private const DETAIL_FIELDS = [
         'Order reference' => 'order_id', 'Amount' => 'amount', 'Withdrawal amount' => 'withdraw_amount',
         'Reference' => 'reference', 'Current balance' => 'current_balance', 'Fees' => 'charge',
         'Amount payable' => 'payable_amount', 'Withdrawal method' => 'withdraw_method', 'Transaction ID' => 'transaction_id',
     ];
+
+    public static function actionStyle(string $color, int $weight): string
+    {
+        return "display:inline-block;box-sizing:border-box;width:100%;padding:15px 16px;border:1px solid {$color};border-radius:7px;background-color:{$color};color:#FFFFFF;font-size:14px;font-weight:{$weight};line-height:1.4;text-align:center;text-decoration:none";
+    }
 
     public static function render(string $subject, string $body, ?string $type = null, array $data = []): string
     {

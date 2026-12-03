@@ -19,13 +19,13 @@
     .admission-ticket__type { color: #2c55d3; }
     .admission-ticket__label { font-size: 11pt; }
     .admission-ticket__group { color: #465065; font-size: 8pt; font-weight: bold; }
-    .admission-ticket__date { border-top: 1pt solid #dbe1eb; padding-top: 8pt; font-size: 11pt; font-weight: bold; }
-    .admission-ticket__venue { color: #465065; font-size: 9pt; }
     .admission-ticket__stub { vertical-align: middle; background: #f7f3ed; border-left: 2pt dashed #978d82; border-radius: 0 13pt 13pt 0; padding: 12pt; width: 22%; text-align: center; overflow-wrap: break-word; }
     .admission-ticket__scan { margin-top: 10pt; }
     .admission-ticket__qr { padding: 6pt; background: #fff; width: 105pt; height: 105pt; }
-    .admission-ticket__hint, .admission-ticket__holder { color: #465065; font-size: 8pt; }
+    .admission-ticket__hint, .admission-ticket__status { color: #465065; font-size: 8pt; }
+    .admission-ticket__status--active { color: #16583a; font-weight: bold; }
     .admission-ticket__details { margin: 7pt 0 0; padding-top: 5pt; border-top: 1pt solid #dcd3c7; }
+    .admission-ticket__event-details { border-color: #dbe1eb; }
     .admission-ticket__detail { display: inline-block; width: 45%; vertical-align: top; margin-bottom: 4pt; }
     .admission-ticket__detail--wide { display: block; width: 100%; }
     .admission-ticket__detail dt { color: #465065; font-size: 7pt; }

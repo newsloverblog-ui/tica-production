@@ -3,6 +3,16 @@
   $show = static fn ($field) => !array_key_exists('show_'.$field, $design)
     || filter_var($design['show_'.$field], FILTER_VALIDATE_BOOLEAN);
   $type = $show('category') ? ($ticket->variation_name ?: $ticket->ticket?->title) : null;
+  $category = $show('category') ? ($event['category'] ?? null) : null;
+  $holder = $ticket->holder_name ?: trim($booking->fname . ' ' . $booking->lname);
+  $status = $ticket->status === 'issued' ? __('Active') : __(ucfirst(str_replace('_', ' ', $ticket->status)));
+  $eventFields = array_filter([
+    'name' => [__('Name'), $show('attendee') ? $holder : null],
+    'type' => [__('Ticket'), $type],
+    'date' => [__('Date'), $show('date') ? $event['date'] : null],
+    'time' => [__('Time'), $show('date') ? ($event['time'] ?? null) : null],
+    'venue' => [__('Venue'), $show('venue') ? $event['venue'] : null],
+  ], static fn ($field) => filled($field[1]));
   $artwork = $event['artwork'];
   $groupSize = (int) $ticket->admission_group_size;
   $number = filled($ticket->ticket_number) ? $ticket->ticket_number : null;
@@ -18,13 +28,17 @@
     <tr>
       <td @class(['admission-ticket__event', 'admission-ticket__event--full' => !$artwork])>
         <div class="admission-ticket__poster">
-          <p class="admission-ticket__type">{{ $type ?: __('Event ticket') }}</p>
+          <p class="admission-ticket__type">{{ $category ?: __('Event ticket') }}</p>
           <h2>{{ $event['title'] }}</h2>
-          @if ($show('date') && $event['date'])
-            <p class="admission-ticket__date">{{ $event['date'] }}</p>
-          @endif
-          @if ($show('venue') && $event['venue'])
-            <p class="admission-ticket__venue">{{ $event['venue'] }}</p>
+          @if ($eventFields)
+            <dl class="admission-ticket__details admission-ticket__event-details">
+              @foreach ($eventFields as $field => [$label, $value])
+                <div @class(['admission-ticket__detail', 'admission-ticket__detail--wide' => $field === 'venue'])>
+                  <dt>{{ $label }}</dt>
+                  <dd>{{ $value }}</dd>
+                </div>
+              @endforeach
+            </dl>
           @endif
         </div>
       </td>
@@ -38,8 +52,8 @@
             @if ($groupSize > 1)
               <p class="admission-ticket__group">{{ __('Group ticket · admits :count total', ['count' => $groupSize]) }}</p>
             @endif
-            @if ($show('attendee') && $ticket->holder_name)
-              <p class="admission-ticket__holder">{{ $ticket->holder_name }}</p>
+            @if ($show('status'))
+              <p @class(['admission-ticket__status', 'admission-ticket__status--active' => $ticket->status === 'issued'])>{{ $status }}</p>
             @endif
             @if ($show('number') || $seating)
               <dl class="admission-ticket__details">
@@ -62,8 +76,8 @@
             @if ($ticket->qr_data_uri)
               <img class="admission-ticket__qr" src="{{ $ticket->qr_data_uri }}" width="146" height="146" alt="{{ __('Ticket QR code') }}">
               <p class="admission-ticket__hint">{{ $groupSize > 1 ? __('One QR per guest') : __('Show this QR code at entry') }}</p>
-            @else
-              <p class="admission-ticket__hint">{{ __(ucfirst(str_replace('_', ' ', $ticket->status))) }}</p>
+            @elseif (!$show('status'))
+              <p class="admission-ticket__hint">{{ $status }}</p>
             @endif
           </div>
         </div>

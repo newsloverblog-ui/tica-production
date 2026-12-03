@@ -1,7 +1,9 @@
 @php($isConfirmation = $message['kind'] === \App\Support\LifecycleMailCatalog::BUYER_ORDER_CONFIRMATION)
+@php($confirmationColor = $isConfirmation ? \App\Support\TicaSite::get('branding')['primary_color'] : null)
 @extends('emails.layout', [
   'subject' => $message['subject'],
   'preheader' => $message['preheader'],
+  'isConfirmation' => $isConfirmation,
   'supportHeading' => $isConfirmation ? 'All set for a great night.' : null,
 ])
 
@@ -9,7 +11,7 @@
   @include('emails.partials.headline', [
     'headline' => $isConfirmation ? 'You’re in.|Let the night begin.' : $message['title'],
     'status' => $isConfirmation ? 'Booking approved' : null,
-    'statusColor' => '#225938',
+    'statusColor' => $confirmationColor,
   ])
 
   @if($isConfirmation)
