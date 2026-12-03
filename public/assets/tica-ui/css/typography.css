@@ -28,6 +28,7 @@
   --tica-primary-focus: rgba(47, 91, 216, .22);
   --tica-text-muted: #4e5e75;
   --tica-control-line: #8593aa;
+  --tica-card-line: #aebdd0;
   --tica-font-brand: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
   --tica-font-ui: var(--tica-font-brand);
 

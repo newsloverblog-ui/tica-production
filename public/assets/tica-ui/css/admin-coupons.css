@@ -63,9 +63,9 @@
 .coupon-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-bottom: 18px;
+  margin-bottom: clamp(24px, 3vw, 36px);
   overflow: hidden;
-  border: 1px solid var(--coupon-line);
+  border: 1px solid var(--tica-card-line);
   border-radius: 10px;
   background: #fff;
 }
@@ -84,7 +84,7 @@
 
 .coupon-surface {
   overflow: visible;
-  border: 1px solid var(--coupon-line);
+  border: 1px solid var(--tica-card-line);
   border-radius: 10px;
   background: #fff;
 }

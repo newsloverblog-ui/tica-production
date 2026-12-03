@@ -109,7 +109,7 @@ body.tica-admin .page-inner:has(> .tica-promotion-center) { max-width: none !imp
 .promotion-alert { background: var(--promo-red-soft); color: var(--promo-red); }
 .promotion-alert ul { margin: 4px 0 0; padding-inline-start: 18px; }
 
-.po-catalog,
+.po-catalog { margin-block-start: clamp(2rem, 3vw, 3rem); }
 .po-approvals { margin-block-start: 24px; }
 
 .po-statistics,
@@ -135,6 +135,10 @@ body.tica-admin .page-inner:has(> .tica-promotion-center) { max-width: none !imp
   background: transparent;
 }
 
+.promotion-offers--catalog :is(.po-statistics, .po-plan-card, .po-approval) {
+  border-color: var(--tica-card-line);
+}
+
 .po-statistics { container-type: inline-size; }
 .po-statistics > .po-section-head { flex-wrap: wrap; padding: 20px; }
 .po-statistics .po-section-head p { font-size: .8125rem; }
@@ -144,14 +148,17 @@ body.tica-admin .page-inner:has(> .tica-promotion-center) { max-width: none !imp
 .po-metrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1px;
+  gap: 12px;
   margin: 0;
-  background: var(--promo-line);
-  border-block-start: 1px solid var(--promo-line);
-  border-radius: 0 0 11px 11px;
-  overflow: hidden;
+  padding: 0 20px 20px;
 }
-.po-metric { padding: 16px 20px; background: var(--promo-canvas); }
+.po-metric {
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--promo-line-strong);
+  border-radius: 8px;
+  background: var(--promo-canvas);
+}
 .po-metric dt { color: var(--promo-text); font-size: .8125rem; font-weight: 550; }
 .po-metric dd { margin: 3px 0 0; }
 .po-metric strong { display: block; font-size: 1.25rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
@@ -171,6 +178,7 @@ body.tica-admin .page-inner:has(> .tica-promotion-center) { max-width: none !imp
 
 @container (max-width: 22rem) {
   .po-statistics > .po-section-head { padding: 16px; }
+  .po-metrics { gap: 8px; padding: 0 16px 16px; }
   .po-metric { padding: 12px; }
   .po-metric strong { font-size: 1rem; }
 }
@@ -178,8 +186,8 @@ body.tica-admin .page-inner:has(> .tica-promotion-center) { max-width: none !imp
 .po-plan-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, max(16.5rem, 30%)), 1fr));
-  gap: 16px;
-  margin-block-start: 16px;
+  gap: clamp(16px, 2vw, 24px);
+  margin-block-start: 18px;
 }
 .po-plan-card { display: flex; flex-direction: column; gap: 12px; padding: clamp(16px, 2vw, 22px); }
 .po-plan-heading, .po-plan-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; }

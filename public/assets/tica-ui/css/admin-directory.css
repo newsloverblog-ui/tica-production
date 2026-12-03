@@ -25,13 +25,13 @@
 .directory-header-actions { flex-wrap: wrap; justify-content: flex-end; gap: 9px; }
 
 .directory-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
-.directory-stats article { position: relative; min-height: 96px; overflow: hidden; padding: 18px 20px; border: 1px solid var(--dir-line); border-radius: 14px; background: #fff; }
+.directory-stats article { position: relative; min-height: 96px; overflow: hidden; padding: 18px 20px; border: 1px solid var(--tica-card-line); border-radius: 14px; background: #fff; }
 .directory-stats article::after { position: absolute; right: -15px; bottom: -25px; width: 68px; height: 68px; border-radius: 50%; background: var(--dir-blue-soft); content: ''; }
 .directory-stats article:last-child::after { background: #fef3e8; }
 .directory-stats span { display: block; color: var(--dir-muted); font-size: 12px; font-weight: 600; }
 .directory-stats strong { display: block; margin-top: 8px; color: var(--dir-ink); font-size: 25px; font-weight: 750; line-height: 1; }
 
-.directory-surface { overflow: hidden; border: 1px solid var(--dir-line); border-radius: 18px; background: #fff; box-shadow: 0 14px 36px rgba(18, 33, 58, .055); }
+.directory-surface { overflow: hidden; border: 1px solid var(--tica-card-line); border-radius: 18px; background: #fff; box-shadow: 0 14px 36px rgba(18, 33, 58, .055); }
 .directory-toolbar { justify-content: space-between; gap: 16px; padding: 16px 20px; border-bottom: 1px solid #edf0f5; background: #fbfcfe; }
 .directory-filter,
 .directory-export { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; }
@@ -695,7 +695,7 @@ body.tica-admin .directory-btn--primary:hover { background: #244ab7; color: #fff
 
 .tica-directory-page--customers .directory-surface {
   overflow: visible;
-  border-color: var(--dir-line);
+  border-color: var(--tica-card-line);
   border-radius: 9px;
   box-shadow: none;
 }
