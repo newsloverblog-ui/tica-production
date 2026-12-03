@@ -219,7 +219,7 @@ final class EventCheckoutQuoteService
 
     private function earlyBirdDiscount(Ticket $ticket, float $price, int $quantity, CarbonImmutable $now): float
     {
-        if ($price <= 0 || $ticket->early_bird_discount !== 'enable') {
+        if ($price <= 0 || $ticket->early_bird_discount !== 'enable' || empty($ticket->early_bird_discount_date)) {
             return 0.0;
         }
 
@@ -230,7 +230,7 @@ final class EventCheckoutQuoteService
         } catch (\Throwable) {
             return 0.0;
         }
-        if ($now->greaterThan($expiresAt)) {
+        if ($now->greaterThanOrEqualTo($expiresAt)) {
             return 0.0;
         }
 

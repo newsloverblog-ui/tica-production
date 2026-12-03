@@ -32,7 +32,7 @@ use Mews\Purifier\Facades\Purifier;
  */
 class EventCatalog
 {
-  private const POSTER_COLOURS = ['#2B4A73', '#6E2F35', '#4E4676', '#2F5F52', '#1D2238', '#C79A4B', '#3B1F7A', '#B85F24'];
+  private const POSTER_COLOURS = ['#2B4A73', '#6E2F35', '#4E4676', '#2F5F52', '#1D2238', '#78520E', '#3B1F7A', '#8B491F'];
 
   private ?Basic $basic = null;
   private ?Collection $publicPaths = null;
@@ -376,6 +376,7 @@ class EventCatalog
         'maxBuy' => $maxBuy,
         'earlyBird' => $earlyBird ? $this->earlyBirdAmount($earlyBird, $price) : 0,
         'earlyBirdEnds' => $earlyBird['ends'] ?? null,
+        'earlyBirdRate' => ($earlyBird['type'] ?? null) === 'percentage' ? $earlyBird['amount'] : null,
         'minBuy' => max(1, (int) ($ticket->min_buy_ticket ?? 1)),
         'seatingMode' => (string) ($ticket->seating_mode ?: 'general_admission'),
         'numbered' => (bool) ($ticket->numbering_enabled ?? false),
@@ -410,11 +411,18 @@ class EventCatalog
     } catch (\Throwable) {
       return null;
     }
-    if ($ends->isPast()) {
+    if ($ends->lessThanOrEqualTo(Carbon::now())) {
       return null;
     }
 
-    return ['type' => $ticket->early_bird_discount_type, 'amount' => (float) $ticket->early_bird_discount_amount, 'ends' => $ends->getTimestampMs()];
+    $type = $ticket->early_bird_discount_type;
+    if (!in_array($type, ['fixed', 'percentage'], true)) {
+      return null;
+    }
+
+    $amount = max(0, (float) $ticket->early_bird_discount_amount);
+
+    return ['type' => $type, 'amount' => $type === 'percentage' ? min(100, $amount) : $amount, 'ends' => $ends->getTimestampMs()];
   }
 
   private function earlyBirdAmount(array $earlyBird, float $price): float

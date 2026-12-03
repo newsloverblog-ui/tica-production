@@ -38,6 +38,9 @@ class PaymentIntent extends Model
             if (in_array((string) $intent->status, ['initialized', 'completed', 'failed'], true)) {
                 self::recordStatusAnalytics($intent);
             }
+            if ((string) $intent->status === 'failed') {
+                $intent->queueFailureNotice();
+            }
         });
 
         static::updated(function (self $intent): void {
@@ -48,24 +51,7 @@ class PaymentIntent extends Model
             self::recordStatusAnalytics($intent);
 
             if ((string) $intent->status === 'failed') {
-                $payload = (array) ($intent->payload ?: []);
-                DB::afterCommit(function () use ($intent, $payload): void {
-                    if (!Schema::hasTable('application_mail_deliveries')) return;
-                    $eventTitle = Schema::hasTable('event_contents')
-                        ? (string) (\App\Models\Event\EventContent::query()
-                            ->where('event_id', $intent->event_id)->value('title') ?: 'your event')
-                        : 'your event';
-                    app(MailTemplateService::class)->queueSafely('payment_failed', $intent->email, [
-                        'customer_name' => trim(($payload['fname'] ?? '').' '.($payload['lname'] ?? '')) ?: 'there',
-                        'event_title' => $eventTitle,
-                        'amount' => strtoupper((string) $intent->currency).' '.number_format((float) $intent->amount, 2),
-                        'reference' => $intent->reference,
-                        'reason' => $intent->last_error ?: 'The payment provider did not complete the transaction.',
-                        'checkout_link' => URL::temporarySignedRoute(
-                            'event_booking.paystack.recovery', now()->addHours(24), ['reference' => $intent->reference]
-                        ),
-                    ], $intent, 'failed:'.$intent->reference);
-                });
+                $intent->queueFailureNotice();
             }
         });
     }
@@ -73,6 +59,42 @@ class PaymentIntent extends Model
     public function booking()
     {
         return $this->belongsTo(Booking::class);
+    }
+
+    private function queueFailureNotice(): void
+    {
+        DB::afterCommit(function (): void {
+            // A provider callback can complete the intent before the transaction commits.
+            $intent = $this->fresh();
+            if (!$intent || $intent->status !== 'failed' || !Schema::hasTable('application_mail_deliveries')) {
+                return;
+            }
+            $payload = (array) ($intent->payload ?: []);
+            $title = Schema::hasTable('event_contents')
+                ? \App\Models\Event\EventContent::query()->where('event_id', $intent->event_id)->value('title')
+                : null;
+            app(MailTemplateService::class)->queueSafely('payment_failed', $intent->email, [
+                'customer_name' => trim(($payload['fname'] ?? '').' '.($payload['lname'] ?? '')) ?: 'there',
+                'event_title' => $title ?: 'your event',
+                'amount' => strtoupper((string) $intent->currency).' '.number_format((float) $intent->amount, 2),
+                'reference' => $intent->reference,
+                'reason' => 'The payment provider did not complete the transaction.',
+                'checkout_link' => $intent->recoveryUrl(),
+            ], $intent, 'failed:'.$intent->reference);
+        });
+    }
+
+    public function recoveryUrl(): string
+    {
+        if (!in_array($this->gateway, ['paystack', 'monnify', 'stripe', 'flutterwave'], true)) {
+            return url('/discover');
+        }
+
+        return URL::temporarySignedRoute(
+            'event_booking.'.$this->gateway.'.recovery',
+            now()->addHours(24),
+            ['reference' => $this->reference]
+        );
     }
 
     private static function recordStatusAnalytics(self $intent): void

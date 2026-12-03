@@ -4,6 +4,8 @@ namespace App\Support;
 
 final class EmailDesign
 {
+    public const PRIMARY = '#2F5BD8';
+
     // Status, headline lines, tone, highlight label and field, details heading.
     private const FRAMES = [
         'event_booking' => ['Booking received', 'A good night|is in the works.', 'pending', 'Booking received', 'ticket_quantity', 'Booking request'],

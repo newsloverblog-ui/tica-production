@@ -125,7 +125,7 @@
 <script>
   'use strict';
   const account_status = {{ Auth::guard('organizer')->user()->status }};
-  const secret_login = {{ Session::get('secret_login') }};
+  const secret_login = {{ (int) Session::get('secret_login', 0) }};
 </script>
 
 

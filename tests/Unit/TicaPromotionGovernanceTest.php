@@ -76,25 +76,23 @@ class TicaPromotionGovernanceTest extends TestCase
         $this->assertStringContainsString("copy.textContent=p.body", $client);
     }
 
-    public function test_admin_promotion_center_covers_the_organizer_governance_flow(): void
+    public function test_admin_promotion_center_keeps_publishing_and_pending_approvals_on_the_simplified_pages(): void
     {
         $view = file_get_contents(resource_path('views/backend/tica/promotions.blade.php'));
         $controller = file_get_contents(app_path('Http/Controllers/BackEnd/TicaPromotionController.php'));
         $styles = file_get_contents(public_path('assets/tica-ui/css/admin-promotions.css'));
 
         $this->assertIsString($view);
-        foreach (['campaigns', 'plans', 'analytics', 'tracking', 'tools'] as $section) {
-            $this->assertStringContainsString('data-promotion-panel="' . $section . '"', $view);
-        }
-        $this->assertStringContainsString("name=\"starts_at\"", $view);
-        $this->assertStringContainsString("name=\"ends_at\"", $view);
-        $this->assertStringContainsString("name=\"current_password\"", $view);
-        $this->assertStringContainsString("$" . "approvalReady = (float) $" . "campaign->price <= 0", $view);
-        $this->assertStringContainsString("value=\"\" selected disabled", $view);
-        $this->assertStringContainsString("Waiting for organizer payment through Paystack or TICA balance.", $view);
+        $approvals = file_get_contents(resource_path('views/backend/tica/promotions/approvals.blade.php'));
+        $this->assertStringContainsString("@include('backend.tica.promotions.approvals')", $view);
+        $this->assertStringContainsString('name="current_password"', $approvals);
+        $this->assertStringContainsString('value="approve"', $approvals);
+        $this->assertStringNotContainsString('Campaign operations', $view);
         $editor = file_get_contents(resource_path('views/backend/tica/promotions/editor.blade.php'));
         $this->assertStringContainsString("@include('backend.tica.promotions.editor')", $view);
         $this->assertStringContainsString('data-package-editor', $editor);
+        $this->assertStringContainsString('type="checkbox" name="placements[]"', $editor);
+        $this->assertStringNotContainsString('Package settings', $editor);
         $this->assertStringContainsString('name="status" value="draft"', $editor);
         $this->assertStringContainsString('name="status" value="published"', $editor);
         $this->assertStringContainsString('name="current_password"', $editor);
@@ -235,19 +233,15 @@ class TicaPromotionGovernanceTest extends TestCase
         $this->assertStringContainsString('kept for your records', $controller);
     }
 
-    public function test_authenticated_dashboards_do_not_render_public_footers_and_campaign_review_opens_in_view(): void
+    public function test_authenticated_dashboards_do_not_render_public_footers(): void
     {
         $adminLayout = file_get_contents(resource_path('views/backend/layout.blade.php'));
         $organizerLayout = file_get_contents(resource_path('views/organizer/layout.blade.php'));
         $eventBuilderShell = file_get_contents(resource_path('views/tica-ui/app.blade.php'));
-        $promotionCss = file_get_contents(public_path('assets/tica-ui/css/admin-promotions.css'));
 
         $this->assertStringNotContainsString('backend.partials.footer', $adminLayout);
         $this->assertStringNotContainsString('organizer.partials.footer', $organizerLayout);
         $this->assertStringNotContainsString('backend.partials.footer', $eventBuilderShell);
-        $this->assertStringContainsString('bottom: calc(100% + 8px)', $promotionCss);
-        $this->assertStringContainsString('.review-drawer[open] { z-index: 40; }', $promotionCss);
-        $this->assertStringNotContainsString('top: calc(100% + 8px)', $promotionCss);
     }
 
     public function test_modern_promotion_center_is_not_redirected_as_a_retired_advertising_page(): void

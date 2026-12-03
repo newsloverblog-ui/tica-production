@@ -1,6 +1,6 @@
 .ticket-viewer {
   --ticket-ink: #102648;
-  --ticket-blue: #2c55d3;
+  --ticket-blue: var(--tica-primary, #2f5bd8);
   --ticket-stub: #f7f3ed;
   width: min(100% - 48px, 1040px);
   margin: 0 auto;
@@ -79,7 +79,7 @@
   text-transform: uppercase;
   line-height: 1.4;
 }
-.ticket-viewer .admission-ticket__type { color: #2c55d3; }
+.ticket-viewer .admission-ticket__type { color: var(--ticket-blue); }
 .ticket-viewer .admission-ticket__label { font-size: .875rem; }
 .ticket-viewer .admission-ticket__stub {
   position: relative;

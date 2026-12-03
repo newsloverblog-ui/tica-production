@@ -35,7 +35,11 @@ class TicaPromotionService
                 'priority' => (int) $plan->priority, 'price' => $plan->price, 'currency' => $plan->currency,
                 'paid_at' => (float) $plan->price > 0 ? null : now(), 'starts_at' => $startsAt, 'ends_at' => $endsAt,
                 'approved_at' => (!$plan->approval_required && (float) $plan->price <= 0) ? now() : null,
-                'metadata' => ['plan_snapshot' => ['name' => $plan->name, 'type' => $plan->type, 'duration_days' => (int) $plan->duration_days, 'benefits' => $plan->benefits ?: []]],
+                'metadata' => ['plan_snapshot' => [
+                    'name' => $plan->name, 'type' => $plan->type, 'duration_days' => (int) $plan->duration_days,
+                    'benefits' => $plan->benefits ?: [], 'placements' => $plan->includedPlacements(),
+                    'approval_required' => (bool) $plan->approval_required,
+                ]],
             ]);
             AuditLogger::record('promotion.requested', $campaign, [], $campaign->only(['reference', 'status', 'payment_status', 'price', 'currency', 'starts_at', 'ends_at']));
             return $campaign;
@@ -78,7 +82,7 @@ class TicaPromotionService
                 'after_balance' => $after, 'gateway_type' => null,
                 'currency_symbol' => TicaCurrency::symbol(TicaCurrency::base()), 'currency_symbol_position' => 'left',
             ]);
-            $requiresApproval = (bool) $plan->approval_required;
+            $requiresApproval = $campaign->requiresApproval($plan);
             $campaign->forceFill([
                 'payment_transaction_id' => $transaction->id, 'payment_reference' => 'BAL-' . $transaction->id,
                 'payment_status' => 'paid', 'status' => $requiresApproval ? 'pending_review' : ($campaign->starts_at?->isFuture() ? 'scheduled' : 'approved'),
@@ -120,7 +124,7 @@ class TicaPromotionService
             ]);
             $beforeState = $campaign->only(['status', 'payment_status', 'refunded_at']);
             $campaign->forceFill(['status' => 'refunded', 'payment_status' => 'refunded', 'refunded_at' => now(), 'cancelled_at' => now()])->save();
-            if (in_array($campaign->effectivePlacement(), TicaPromotionCampaign::FEATURED_PLACEMENTS, true)) {
+            if ($campaign->includesFeaturedPlacement()) {
                 $hasOther = TicaPromotionCampaign::query()->where('event_id', $campaign->event_id)->where('id', '!=', $campaign->id)
                     ->where('status', 'active')->forPlacement(TicaPromotionCampaign::FEATURED_PLACEMENTS)->exists();
                 if (!$hasOther) $campaign->event()->update(['is_featured' => 'no']);

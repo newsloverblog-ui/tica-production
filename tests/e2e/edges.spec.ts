@@ -164,7 +164,7 @@ test.describe('edge cases (owner)', () => {
 
   test('a setting saves once on double-click and survives a reload', async ({ page }) => {
     await page.goto('/dashboard/settings');
-    const sw = page.locator('[data-pref="notify_sale"]');
+    const sw = page.locator('[data-pref="daily_summary"]');
     const before = await sw.isChecked();
     const saves: number[] = [];
     page.on('request', (r) => { if (r.url().includes('/tica-api/organizer/prefs')) saves.push(1); });
@@ -172,7 +172,7 @@ test.describe('edge cases (owner)', () => {
     await page.waitForTimeout(1500);
     expect(saves.length, 'each click saves at most once').toBeLessThanOrEqual(2);
     await page.reload();
-    expect(await page.locator('[data-pref="notify_sale"]').isChecked()).toBe(before);
+    expect(await page.locator('[data-pref="daily_summary"]').isChecked()).toBe(before);
   });
 
   test('a photo over 3 MB is refused with an inline message', async ({ page }) => {

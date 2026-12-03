@@ -25,7 +25,7 @@ class SyncTicaPromotions extends Command
                         $locked = TicaPromotionCampaign::query()->with('plan')->whereKey($campaign->id)->lockForUpdate()->firstOrFail();
                         $locked->status = 'active';
                         $locked->save();
-                        if (in_array($locked->effectivePlacement(), TicaPromotionCampaign::FEATURED_PLACEMENTS, true)) {
+                        if ($locked->includesFeaturedPlacement()) {
                             $locked->event()->update(['is_featured' => 'yes']);
                         }
                     }, 3);
@@ -43,7 +43,7 @@ class SyncTicaPromotions extends Command
                         $locked = TicaPromotionCampaign::query()->with('plan')->whereKey($campaign->id)->lockForUpdate()->firstOrFail();
                         $locked->status = $locked->status === 'cancellation_requested' ? 'cancelled' : 'completed';
                         $locked->save();
-                        if (in_array($locked->effectivePlacement(), TicaPromotionCampaign::FEATURED_PLACEMENTS, true)) {
+                        if ($locked->includesFeaturedPlacement()) {
                             $hasOther = TicaPromotionCampaign::query()->where('event_id', $locked->event_id)->where('status', 'active')->where('id', '!=', $locked->id)
                                 ->forPlacement(TicaPromotionCampaign::FEATURED_PLACEMENTS)->exists();
                             if (!$hasOther) {

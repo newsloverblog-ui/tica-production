@@ -17,6 +17,27 @@ class TicaPromotionPlan extends Model
         return self::PLACEMENT_TYPES[$type] ?? $placement;
     }
 
+    public static function placementLabels(): array
+    {
+        return [
+            'featured_event' => __('Homepage featured listing'),
+            'sponsored_event' => __('Sponsored listing on Discover'),
+            'event_popup' => __('Site pop-up'),
+        ];
+    }
+
+    public static function placementLabel(string $placement): string
+    {
+        return self::placementLabels()[$placement]
+            ?? (str_starts_with($placement, 'custom:') ? substr($placement, 7) : \Illuminate\Support\Str::headline($placement));
+    }
+
+    public function includedPlacements(): array
+    {
+        $legacySurface = self::placementSurface($this->placement, $this->type);
+        return !$this->placements || $this->placements === [$this->placement] ? [$legacySurface] : $this->placements;
+    }
+
     protected $fillable = [
         'name', 'slug', 'placement', 'type', 'description', 'price', 'currency', 'duration_days', 'is_active',
         'status', 'settings', 'benefits', 'placements', 'eligibility', 'approval_required', 'priority',

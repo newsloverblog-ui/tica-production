@@ -1,49 +1,52 @@
 <header class="po-header">
   <div>
     <h1>{{ __('Plans & pricing') }}</h1>
-    <p>{{ __('Manage one-time packages that give an event more visibility.') }}</p>
+    <p>{{ __('Manage one-time promotion packages for organizers.') }}</p>
   </div>
-  <div class="po-header-actions">
-    <a class="po-button" href="{{ route('admin.advertise.tica_promotions', ['section' => 'analytics']) }}"><i class="fas fa-chart-bar" aria-hidden="true"></i>{{ __('View analytics') }}</a>
-    <a class="po-button po-primary" href="{{ route('admin.advertise.tica_promotions', ['section' => 'editor']) }}"><i class="fas fa-plus" aria-hidden="true"></i>{{ __('Create promotion') }}</a>
-  </div>
+  <a class="po-button po-primary" href="{{ route('admin.advertise.tica_promotions', ['section' => 'editor']) }}"><i class="fas fa-plus" aria-hidden="true"></i>{{ __('Create promotion') }}</a>
 </header>
 
-<section class="po-box" aria-labelledby="promotion-catalog-title">
-  <div class="po-section-head po-table-heading">
-    <div>
-      <h2 id="promotion-catalog-title">{{ __('Promotion packages') }}</h2>
-      <p>{{ __('Organizers choose a published event and campaign dates, then pay once for the package.') }}</p>
+@include('backend.tica.promotions.analytics')
+
+<section class="po-catalog" aria-labelledby="promotion-catalog-title">
+  <h2 id="promotion-catalog-title">{{ __('Promotion packages') }}</h2>
+  @if ($plans->isEmpty())
+    <p class="po-box po-empty">{{ __('No promotion packages yet.') }}</p>
+  @else
+    <div class="po-plan-grid">
+      @foreach ($plans as $package)
+        @php
+          [$status, $tone] = match (true) {
+              $package->archived_at !== null || $package->status === 'archived' => [__('Archived'), 'neutral'],
+              $package->status === 'draft' => [__('Draft'), 'neutral'],
+              $package->status !== 'published' || !$package->is_active => [__('Unpublished'), 'neutral'],
+              $package->available_from?->isFuture() => [__('Scheduled'), 'scheduled'],
+              $package->available_until?->isPast() => [__('Expired'), 'neutral'],
+              default => [__('Published'), 'published'],
+          };
+        @endphp
+        <article class="po-box po-plan-card">
+          <div class="po-plan-heading">
+            <h3>{{ $package->name }}</h3>
+            <span class="po-status-pill po-status-pill--{{ $tone }}">{{ $status }}</span>
+          </div>
+          <div class="po-plan-price">
+            <strong>{{ $package->currency }} {{ number_format((float) $package->price, 2) }}</strong>
+            <small>{{ __('one-time, per event') }}</small>
+          </div>
+          @if ($package->description)<p>{{ $package->description }}</p>@endif
+          <p class="po-plan-duration"><i class="far fa-calendar" aria-hidden="true"></i>{{ trans_choice(':count day|:count days', $package->duration_days) }}</p>
+          <ul class="po-plan-placements">
+            @foreach ($package->includedPlacements() as $surface)
+              <li>{{ \App\Models\TicaPromotionPlan::placementLabel($surface) }}</li>
+            @endforeach
+          </ul>
+          <footer class="po-plan-footer">
+            <span>{{ trans_choice(':count paid purchase|:count paid purchases', $package->purchases_count) }}</span>
+            <a class="po-button" href="{{ route('admin.advertise.tica_promotions', ['section' => 'editor', 'plan' => $package->id]) }}" aria-label="{{ __('Edit :name', ['name' => $package->name]) }}">{{ __('Edit plan') }}</a>
+          </footer>
+        </article>
+      @endforeach
     </div>
-  </div>
-  <div class="po-table po-catalog-table">
-    <table>
-      <thead><tr><th scope="col">{{ __('Package') }}</th><th scope="col">{{ __('Placement & duration') }}</th><th scope="col">{{ __('Price') }}</th><th scope="col">{{ __('Status') }}</th><th scope="col">{{ __('Usage') }}</th><th scope="col"><span class="sr-only">{{ __('Actions') }}</span></th></tr></thead>
-      <tbody>
-        @forelse ($plans as $package)
-          @php
-            $surface = \App\Models\TicaPromotionPlan::placementSurface($package->placement, $package->type);
-            [$status, $tone] = match (true) {
-                $package->archived_at !== null || $package->status === 'archived' => [__('Archived'), 'neutral'],
-                $package->status === 'draft' => [__('Draft'), 'neutral'],
-                $package->status !== 'published' || !$package->is_active => [__('Unpublished'), 'neutral'],
-                $package->available_from?->isFuture() => [__('Scheduled'), 'scheduled'],
-                $package->available_until?->isPast() => [__('Expired'), 'neutral'],
-                default => [__('Published'), 'published'],
-            };
-          @endphp
-          <tr>
-            <th class="po-catalog-name" scope="row">{{ $package->name }}</th>
-            <td class="po-catalog-placement">{{ $promotionSurfaces[$surface] ?? \Illuminate\Support\Str::headline($surface) }} · {{ trans_choice(':count day|:count days', $package->duration_days) }}</td>
-            <td class="po-catalog-price">{{ $package->currency }} {{ number_format((float) $package->price, 2) }}</td>
-            <td class="po-catalog-status"><span class="po-status-pill po-status-pill--{{ $tone }}">{{ $status }}</span></td>
-            <td class="po-catalog-usage">{{ trans_choice(':count purchase|:count purchases', $package->purchases_count) }}</td>
-            <td class="po-catalog-action"><a class="po-link" href="{{ route('admin.advertise.tica_promotions', ['section' => 'editor', 'plan' => $package->id]) }}" aria-label="{{ __('Edit :name', ['name' => $package->name]) }}">{{ __('Edit') }}</a></td>
-          </tr>
-        @empty
-          <tr><td colspan="6" class="po-empty">{{ __('No promotion packages yet.') }}</td></tr>
-        @endforelse
-      </tbody>
-    </table>
-  </div>
+  @endif
 </section>

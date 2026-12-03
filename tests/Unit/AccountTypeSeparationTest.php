@@ -184,6 +184,65 @@ class AccountTypeSeparationTest extends TestCase
 
     // ---- Email sign-up and change-email -----------------------------------
 
+    public function test_new_google_customer_gets_one_welcome_email(): void
+    {
+        $this->fakeGoogle('new-attendee@example.com');
+        $this->request('/login/google/callback');
+        (new CustomerController())->authenticationViaProvider('google');
+        $this->request('/login/google/callback');
+        (new CustomerController())->authenticationViaProvider('google');
+
+        $this->assertSame(1, \App\Models\ApplicationMailDelivery::query()->where('kind', 'template.welcome_customer')->count());
+        $this->assertSame('new-attendee@example.com', \App\Models\ApplicationMailDelivery::query()->sole()->recipient_email);
+    }
+
+    public function test_new_google_organizer_gets_a_welcome_email_without_a_verification_link(): void
+    {
+        $this->fakeGoogle('new-organizer@example.com');
+        $request = $this->request('/login/google/callback', [], ['social_as' => 'org']);
+        app(SocialSignInController::class)->callback($request);
+        $request = $this->request('/login/google/callback', [], ['social_as' => 'org']);
+        app(SocialSignInController::class)->callback($request);
+
+        $delivery = \App\Models\ApplicationMailDelivery::query()->where('kind', 'organizer.welcome')->sole();
+        $this->assertSame('organizer.welcome', $delivery->kind);
+        $this->assertSame('new-organizer@example.com', $delivery->recipient_email);
+        $this->assertStringNotContainsString('Confirm email', $delivery->body);
+    }
+
+    public function test_email_organizer_signup_queues_welcome_even_when_verification_is_disabled(): void
+    {
+        $request = $this->request('/tica-api/signup', [
+            'role' => 'org', 'organisation' => 'Test Events', 'email' => 'organizer-signup@example.com',
+            'name' => 'Test Person', 'phone' => '08012345678', 'password' => 'Strong-pass-123',
+        ]);
+        $this->assertSame(200, app(TicaApiController::class)->signup($request)->getStatusCode());
+
+        $this->assertDatabaseHas('application_mail_deliveries', ['kind' => 'organizer.welcome']);
+        $this->assertSame('organizer-signup@example.com', \App\Models\ApplicationMailDelivery::query()
+            ->where('kind', 'organizer.welcome')->sole()->recipient_email);
+    }
+
+    public function test_email_signups_queue_verification_when_required(): void
+    {
+        (require database_path('migrations/2026_11_03_120000_create_organizer_email_verification_deliveries_table.php'))->up();
+        (require database_path('migrations/2026_11_03_130000_create_customer_email_verification_deliveries_table.php'))->up();
+        (require database_path('migrations/2026_11_05_150000_add_email_verification_dispatch_metadata.php'))->up();
+        DB::table('basic_settings')->update(['organizer_email_verification' => 1]);
+
+        foreach (['org', 'att'] as $role) {
+            $request = $this->request('/tica-api/signup', [
+                'role' => $role, 'organisation' => 'Test Events', 'email' => $role.'-verify@example.com',
+                'name' => 'Test Person', 'phone' => '08012345678', 'password' => 'Strong-pass-123',
+            ]);
+            $this->assertSame(200, app(TicaApiController::class)->signup($request)->getStatusCode());
+        }
+
+        Queue::assertPushed(\App\Jobs\SendOrganizerEmailVerification::class, 1);
+        Queue::assertPushed(\App\Jobs\SendCustomerEmailVerification::class, 1);
+        $this->assertDatabaseMissing('application_mail_deliveries', ['kind' => 'organizer.welcome']);
+    }
+
     public function test_email_sign_up_is_blocked_both_ways_whatever_the_case(): void
     {
         $this->customer('ada@example.com');

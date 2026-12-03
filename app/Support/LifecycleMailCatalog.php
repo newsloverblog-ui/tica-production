@@ -17,12 +17,14 @@ final class LifecycleMailCatalog
     public const BUYER_LOGIN_CODE = 'buyer.login_code';
     public const BUYER_SAVE_TICKETS = 'buyer.save_tickets';
     public const ORGANIZER_WELCOME = 'organizer.welcome';
+    public const ORGANIZER_EVENT_ADDED = 'organizer.event_added';
     public const ORGANIZER_EVENT_PUBLISHED = 'organizer.event_published';
     public const ORGANIZER_NEW_SALE = 'organizer.new_sale';
     public const ORGANIZER_SALES_SUMMARY = 'organizer.sales_summary';
     public const ORGANIZER_PAYOUT_APPROVED = 'organizer.payout_approved';
     public const ORGANIZER_PAYOUT_SENT = 'organizer.payout_sent';
     public const ORGANIZER_PAYOUT_ACCOUNT_CHANGED = 'organizer.payout_account_changed';
+    public const ORGANIZER_PAYOUT_ACCOUNT_VERIFIED = 'organizer.payout_account_verified';
     public const ORGANIZER_STAFF_INVITE = 'organizer.staff_invite';
     public const ORGANIZER_VERIFICATION_APPROVED = 'organizer.verification_approved';
     public const ORGANIZER_INVENTORY_ALERT = 'organizer.inventory_alert';
@@ -33,9 +35,9 @@ final class LifecycleMailCatalog
             self::BUYER_ORDER_CONFIRMATION, self::BUYER_EVENT_REMINDER, self::BUYER_ONLINE_JOIN,
             self::BUYER_EVENT_DATE_CHANGED, self::BUYER_EVENT_CANCELLED, self::BUYER_REFUND_ISSUED,
             self::BUYER_TICKET_TRANSFERRED, self::BUYER_WAITLIST_AVAILABLE, self::BUYER_LOGIN_CODE,
-            self::BUYER_SAVE_TICKETS, self::ORGANIZER_WELCOME, self::ORGANIZER_EVENT_PUBLISHED,
+            self::BUYER_SAVE_TICKETS, self::ORGANIZER_WELCOME, self::ORGANIZER_EVENT_ADDED, self::ORGANIZER_EVENT_PUBLISHED,
             self::ORGANIZER_NEW_SALE, self::ORGANIZER_SALES_SUMMARY, self::ORGANIZER_PAYOUT_APPROVED, self::ORGANIZER_PAYOUT_SENT,
-            self::ORGANIZER_PAYOUT_ACCOUNT_CHANGED, self::ORGANIZER_STAFF_INVITE,
+            self::ORGANIZER_PAYOUT_ACCOUNT_CHANGED, self::ORGANIZER_PAYOUT_ACCOUNT_VERIFIED, self::ORGANIZER_STAFF_INVITE,
             self::ORGANIZER_VERIFICATION_APPROVED, self::ORGANIZER_INVENTORY_ALERT,
         ];
     }
@@ -111,12 +113,11 @@ final class LifecycleMailCatalog
                 'notice' => 'Open your tickets before leaving home so they are ready even if reception is poor.',
             ],
             self::BUYER_ONLINE_JOIN => [
-                'subject' => "Your personal link for {$event}",
+                'subject' => "Your online access for {$event}",
                 'preheader' => 'Your online event link is ready.',
                 'title' => 'Your event is ready to join.',
-                'body' => ['Use the personal link below when the event begins. It works on one device at a time and should not be shared.'],
+                'body' => ['Use the link below to join when your event begins.'],
                 'primary_action' => self::action($data['platform_label'] ?? 'Join on Zoom', $data['join_url'] ?? null),
-                'notice' => 'This is your personal access link. Opening it on a second device will end the first session.',
             ],
             self::BUYER_EVENT_DATE_CHANGED => [
                 'subject' => "New date for {$event}",
@@ -190,7 +191,15 @@ final class LifecycleMailCatalog
                 'details' => array_filter(['Order' => $data['order_reference'] ?? null, 'Event' => $event]),
                 'primary_action' => self::action('Save tickets to my account', $data['claim_url'] ?? null),
             ],
-            self::ORGANIZER_WELCOME => [
+            self::ORGANIZER_WELCOME => empty($data['verification_url']) ? [
+                'subject' => 'Welcome to Tica',
+                'preheader' => 'Your organizer account has been created.',
+                'title' => 'Welcome to Tica.',
+                'body' => [!empty($data['pending_approval'])
+                    ? 'Your organizer account has been created and is awaiting approval. You can sign in after approval.'
+                    : 'Your organizer account is ready. Open your dashboard to create your first event.'],
+                'primary_action' => self::action('Open organizer dashboard', $data['dashboard_url'] ?? null),
+            ] : [
                 'subject' => 'Welcome to Tica — confirm your email',
                 'preheader' => 'Three steps stand between you and your first payout.',
                 'title' => 'Welcome to Tica.',
@@ -198,12 +207,19 @@ final class LifecycleMailCatalog
                 'steps' => ['Confirm your email', 'Verify your organiser identity', 'Add a verified payout account'],
                 'primary_action' => self::action('Confirm email', $data['verification_url'] ?? null),
             ],
+            self::ORGANIZER_EVENT_ADDED => [
+                'subject' => "{$event} was saved as a draft",
+                'preheader' => 'Your draft is ready to edit in your organizer dashboard.',
+                'title' => 'Your event draft is saved.',
+                'body' => ['Open your dashboard to finish setting up the event and publish it when you’re ready.'],
+                'primary_action' => self::action('Open event', $data['share_url'] ?? null),
+            ],
             self::ORGANIZER_EVENT_PUBLISHED => [
                 'subject' => "{$event} is live",
                 'preheader' => 'Your event page is published and ready to share.',
                 'title' => 'Your event is live.',
-                'body' => ['People can now discover your event and buy tickets. Use the share kit to start spreading the word.'],
-                'primary_action' => self::action('Open share kit', $data['share_url'] ?? null),
+                'body' => ['Your event has been published. Open your dashboard to manage it and share its link.'],
+                'primary_action' => self::action('Manage event', $data['share_url'] ?? null),
                 'secondary_action' => self::action('View event page', $data['event_url'] ?? null),
             ],
             self::ORGANIZER_NEW_SALE => [
@@ -272,6 +288,14 @@ final class LifecycleMailCatalog
                 'primary_action' => self::action('This wasn’t me — lock payouts', $data['lock_url'] ?? null),
                 'secondary_action' => self::action('Review payout account', $data['account_url'] ?? null),
                 'tone' => 'critical',
+            ],
+            self::ORGANIZER_PAYOUT_ACCOUNT_VERIFIED => [
+                'subject' => 'Your Tica payout account is verified',
+                'preheader' => 'We verified the bank account you added.',
+                'title' => 'Your bank account is verified.',
+                'body' => ['We verified the bank account you added for event payouts. You can review its details and any security hold in your payout settings.'],
+                'details' => array_filter(['Bank' => $data['bank_name'] ?? null, 'Account' => $data['account_last4'] ?? null]),
+                'primary_action' => self::action('View payout settings', $data['account_url'] ?? null),
             ],
             self::ORGANIZER_STAFF_INVITE => [
                 'subject' => 'You were invited to help run an event on Tica',

@@ -1353,7 +1353,8 @@ body.tica-organizer .tsc-setup .scanner-status-line{margin:0 0 16px;padding:10px
 body.tica-organizer .tsc-setup .form-row{margin:0 -6px!important}
 body.tica-organizer .tsc-setup .form-row>[class*=col]{padding-right:6px!important;padding-left:6px!important}
 body.tica-organizer .tsc-setup label{margin-bottom:6px!important;color:var(--t-text-c)!important;font:500 13px/18px var(--t-font)!important}
-body.tica-organizer .tsc-setup .form-control{height:42px!important;min-height:42px!important;border:1px solid var(--t-line-strong)!important;border-radius:8px!important;font:400 14px/1.3 var(--t-font)!important}
+body.tica-organizer .tsc-setup .form-control{min-height:44px!important;border:1px solid var(--tica-control-line)!important;border-radius:8px!important;font:var(--tica-text-input)!important}
+body.tica-organizer .tsc-setup .form-control[readonly]{color:var(--tica-text-muted)!important}
 body.tica-organizer .tsc-setup .btn{border-radius:8px!important;font-family:var(--t-font)!important;font-weight:600!important}
 body.tica-organizer .tsc-setup .scanner-form-action{display:flex;justify-content:flex-end;margin-top:6px}
 body.tica-organizer .tsc-setup #scanner-staff-form{margin-top:2px!important;padding-top:18px;border-top:1px solid var(--t-line)}

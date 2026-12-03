@@ -204,6 +204,7 @@ class TicaOrganizerController extends Controller
       ]);
     }
 
+    app(\App\Services\OrganizerLifecycleNotifications::class)->eventAdded($event);
     return response()->json([
       'event_id' => $event->id,
       'name' => $validated['name'],
@@ -252,7 +253,7 @@ class TicaOrganizerController extends Controller
   private function updateEvent(Request $request, Event $event, string $actor, array $ownership = []): JsonResponse
   {
     $draft = $request->boolean('draft');
-    [$libraryForm, $targetOrganizerId] = DB::transaction(function () use ($request, $event, $draft, $actor, $ownership) {
+    [$libraryForm, $targetOrganizerId, $published] = DB::transaction(function () use ($request, $event, $draft, $actor, $ownership) {
       $event = Event::query()->whereKey($event->id)->lockForUpdate()->firstOrFail();
       if ($event->isArchived()) {
         throw ValidationException::withMessages(['event' => 'Restore this event from Archived before editing it.']);
@@ -328,7 +329,7 @@ class TicaOrganizerController extends Controller
         [$previousStart, $updatedSessions] = $scheduleChange;
         DB::afterCommit(fn () => app(EventLifecycleNotificationService::class)->notifyDateChanged($event, $previousStart, $updatedSessions, $audit->id));
       }
-      return [$libraryForm, $targetOrganizerId];
+      return [$libraryForm, $targetOrganizerId, !$draft && (int) $before['status'] !== 1];
     });
 
     if ($event->registration_mode !== 'corporate') {
@@ -348,6 +349,9 @@ class TicaOrganizerController extends Controller
       }
     }
 
+    if ($published) {
+      app(\App\Services\OrganizerLifecycleNotifications::class)->eventAdded($event->fresh());
+    }
     return response()->json([
       'event_id' => $event->id,
       'name' => $request->input('name'),

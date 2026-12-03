@@ -120,6 +120,9 @@ class Kernel extends ConsoleKernel
     $schedule->command('notifications:dispatch-lifecycle --mode=hourly')
       ->hourly()
       ->withoutOverlapping();
+    $schedule->command('notifications:dispatch-lifecycle --mode=join')
+      ->everyMinute()
+      ->withoutOverlapping();
     $schedule->command('notifications:dispatch-lifecycle --mode=daily')
       ->dailyAt('08:00')
       ->timezone('Africa/Lagos')

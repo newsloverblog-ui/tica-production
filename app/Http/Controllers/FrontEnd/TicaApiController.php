@@ -555,6 +555,7 @@ class TicaApiController extends Controller
         rescue(fn () => app(OrganizerEmailVerificationService::class)->request($organizer));
         return response()->json(['message' => 'Your organiser account is ready. Check your email to verify it, then log in.']);
       }
+      app(\App\Services\OrganizerLifecycleNotifications::class)->welcome($organizer);
       if ($needsApproval) {
         return response()->json(['message' => "Your organiser account is ready. We'll email you once it's approved."]);
       }

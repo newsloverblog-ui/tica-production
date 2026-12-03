@@ -24,7 +24,7 @@
         <i class="icon-menu"></i>
       </span>
     </button>
-    <button class="topbar-toggler more"><i class="icon-options-vertical"></i></button>
+    <button class="topbar-toggler more" type="button" aria-label="{{ __('Toggle admin toolbar') }}"><i class="icon-options-vertical" aria-hidden="true"></i></button>
 
     <div class="nav-toggle">
       <button class="btn btn-toggle toggle-sidebar">

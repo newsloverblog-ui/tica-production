@@ -179,6 +179,8 @@ class OrganizerController extends Controller
         report($exception);
         Session::flash('warning', 'Your account was created, but verification delivery is delayed. Use the verification resend page to try again.');
       }
+    } else {
+      app(\App\Services\OrganizerLifecycleNotifications::class)->welcome($organizer);
     }
 
     return redirect()->route('organizer.login');

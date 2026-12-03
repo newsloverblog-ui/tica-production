@@ -165,6 +165,7 @@ class SocialSignInController extends Controller
       return $organizer;
     });
 
+    app(\App\Services\OrganizerLifecycleNotifications::class)->welcome($organizer);
     if ($needsApproval) {
       return redirect('/login')->with('success', __('Your organiser account is ready. We\'ll email you once it\'s approved.'));
     }

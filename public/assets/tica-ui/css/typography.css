@@ -26,7 +26,8 @@
   --tica-primary-soft: #edf2ff;
   --tica-primary-line: #ced9fa;
   --tica-primary-focus: rgba(47, 91, 216, .22);
-  --tica-text-muted: #536178;
+  --tica-text-muted: #4e5e75;
+  --tica-control-line: #8593aa;
   --tica-font-brand: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
   --tica-font-ui: var(--tica-font-brand);
 
@@ -34,7 +35,8 @@
   --tica-weight-medium: 500;
   --tica-weight-semibold: 600;
   --tica-weight-bold: 700;
-  --tica-weight-extrabold: 800;
+  --tica-weight-display: 700;
+  --tica-weight-figure: 650;
   --tica-leading-display: 1.1;
   --tica-leading-hero: 1.12;
   --tica-leading-h1: 1.2;
@@ -45,8 +47,8 @@
   --tica-leading-ui: 1.5;
   --tica-leading-body: 1.6;
   --tica-leading-description: 1.65;
-  --tica-tracking-display: -.035em;
-  --tica-tracking-hero: -.028em;
+  --tica-tracking-display: -.02em;
+  --tica-tracking-hero: -.02em;
   --tica-tracking-heading: -.015em;
   --tica-tracking-eyebrow: .1em;
   --tica-tracking-ui: 0;
@@ -83,9 +85,9 @@
   --tica-type-order-total: clamp(1.25rem, 1.1rem + .35vw, 1.5rem);
   --tica-type-secondary: var(--tica-type-body-sm);
 
-  --tica-text-display-xl: var(--tica-weight-extrabold) var(--tica-type-display-xl)/var(--tica-leading-display) var(--tica-font-brand);
-  --tica-text-display-l: var(--tica-weight-extrabold) var(--tica-type-display-l)/var(--tica-leading-hero) var(--tica-font-brand);
-  --tica-text-hero: var(--tica-weight-extrabold) var(--tica-type-hero)/var(--tica-leading-hero) var(--tica-font-brand);
+  --tica-text-display-xl: var(--tica-weight-display) var(--tica-type-display-xl)/var(--tica-leading-display) var(--tica-font-brand);
+  --tica-text-display-l: var(--tica-weight-display) var(--tica-type-display-l)/var(--tica-leading-hero) var(--tica-font-brand);
+  --tica-text-hero: var(--tica-weight-display) var(--tica-type-hero)/var(--tica-leading-hero) var(--tica-font-brand);
   --tica-text-h1: var(--tica-weight-bold) var(--tica-type-h1)/var(--tica-leading-h1) var(--tica-font-brand);
   --tica-text-h2: var(--tica-weight-bold) var(--tica-type-h2)/var(--tica-leading-h2) var(--tica-font-brand);
   --tica-text-h3: var(--tica-weight-semibold) var(--tica-type-h3)/var(--tica-leading-h3) var(--tica-font-brand);
@@ -109,9 +111,9 @@
   --tica-text-dashboard-title: var(--tica-weight-semibold) var(--tica-type-dashboard-title)/var(--tica-leading-h2) var(--tica-font-brand);
   --tica-text-interface-heading: var(--tica-weight-semibold) var(--tica-type-interface-heading)/var(--tica-leading-label) var(--tica-font-ui);
   --tica-text-interface-section: var(--tica-weight-bold) var(--tica-type-interface-heading)/var(--tica-leading-h2) var(--tica-font-ui);
-  --tica-text-metric: var(--tica-weight-bold) var(--tica-type-metric)/var(--tica-leading-h1) var(--tica-font-ui);
+  --tica-text-metric: var(--tica-weight-figure) var(--tica-type-metric)/var(--tica-leading-h1) var(--tica-font-ui);
   --tica-text-financial: var(--tica-weight-semibold) var(--tica-type-financial)/var(--tica-leading-label) var(--tica-font-ui);
-  --tica-text-order-total: var(--tica-weight-bold) var(--tica-type-order-total)/var(--tica-leading-h1) var(--tica-font-ui);
+  --tica-text-order-total: var(--tica-weight-figure) var(--tica-type-order-total)/var(--tica-leading-h1) var(--tica-font-ui);
   --tica-text-secondary: var(--tica-weight-regular) var(--tica-type-secondary)/var(--tica-leading-ui) var(--tica-font-ui);
 
   --t-font: var(--tica-font-ui);
@@ -288,6 +290,10 @@ body :is(.form-control, .custom-select, .t-input, .t-select, .t-textarea, .selec
   letter-spacing: var(--tica-tracking-ui);
 }
 
+body.tica-scanner-page :is(input.form-control, select.form-control, textarea.form-control) {
+  font: var(--tica-text-input) !important;
+}
+
 body :is(table, .directory-table, .at-table, .promotion-table, .tracking-table, .tica-report-table,
   .directory-table-row, .at-table-row, .promotion-table-row, .tracking-table-row, .coupon-row),
 body :is(table, .tica-report-table) td {
@@ -321,6 +327,12 @@ body :is(.checkout-eyebrow, .directory-eyebrow, .fin-eyebrow, .ov-eyebrow, .acd-
 
 body :is(.au-card h1, .taa-card h1, .checkout-hero h1, :where(#checkout-view) h1) {
   text-wrap: balance;
+}
+
+@media (max-width: 55rem) {
+  #checkout-view .panel h1 {
+    font: var(--tica-text-dashboard-title) !important;
+  }
 }
 
 body :is(.text-sm, .text-muted, .t-help, .help-block, .form-text, .helper-text, .meta, .line,

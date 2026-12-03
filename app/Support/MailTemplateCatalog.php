@@ -85,7 +85,7 @@ final class MailTemplateCatalog
             LifecycleMailCatalog::BUYER_EVENT_DATE_CHANGED => 'event_updated',
             LifecycleMailCatalog::BUYER_EVENT_CANCELLED => 'event_cancelled',
             LifecycleMailCatalog::BUYER_REFUND_ISSUED => 'refund_completed',
-            LifecycleMailCatalog::ORGANIZER_WELCOME => 'welcome_organizer',
+            LifecycleMailCatalog::ORGANIZER_WELCOME => !empty($data['verification_url']) ? 'welcome_organizer' : null,
             LifecycleMailCatalog::ORGANIZER_NEW_SALE => 'new_ticket_sale',
             LifecycleMailCatalog::ORGANIZER_PAYOUT_SENT => 'payout_successful',
             LifecycleMailCatalog::ORGANIZER_PAYOUT_ACCOUNT_CHANGED => 'bank_account_changed',

@@ -267,7 +267,7 @@
           </section>
           <section class="db-card"><div class="db-ch"><h2>Notifications</h2></div>
             <ul class="od-sw">
-              <li><span><b>Email me for every sale</b></span><input class="ck-sw" type="checkbox" aria-label="Email me for every sale" data-pref="notify_sale"></li>
+              <li><span><b>Ticket sale emails</b></span><span class="od-sec-state on">Always on</span></li>
               <li><span><b>Daily and weekly sales summaries</b></span><input class="ck-sw" type="checkbox" checked aria-label="Daily and weekly sales summaries" data-pref="daily_summary"></li>
               <li><span><b>Text me about payouts</b><small>An SMS to your phone number when a payout is sent or doesn't go through.</small></span><input class="ck-sw" type="checkbox" aria-label="Text me about payouts" data-pref="payout_sms"></li>
               <li><span><b>Payout status emails</b></span><span class="od-sec-state on">Always on</span></li>

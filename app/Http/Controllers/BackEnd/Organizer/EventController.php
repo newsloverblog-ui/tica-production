@@ -283,6 +283,7 @@ class EventController extends Controller
       return $event;
     });
 
+    app(\App\Services\OrganizerLifecycleNotifications::class)->eventAdded($event);
     Session::flash('success', 'Added Successfully');
     $languageCode = Language::where('is_default', 1)->value('code') ?? Language::value('code');
     $ticketRedirect = $event->event_type === 'online'

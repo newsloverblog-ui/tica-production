@@ -10,6 +10,7 @@ use App\Services\FunnelAnalyticsService;
 use App\Services\EventBookingDocumentStorage;
 use App\Services\EventCancellationService;
 use App\Services\EventWaitlistService;
+use App\Services\OrganizerLifecycleNotifications;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -99,6 +100,7 @@ class FinalizePaidEventBooking implements ShouldQueue, ShouldBeEncrypted, Should
         ])->save();
 
         try {
+            app(OrganizerLifecycleNotifications::class)->sale($booking);
             $invoiceAvailable = false;
             if ($booking->invoice) {
                 try {

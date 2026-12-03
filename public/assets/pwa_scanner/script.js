@@ -258,13 +258,14 @@ function loadScannerStaff() {
       var inactiveSelected = person.status === 'inactive' ? ' selected' : '';
       var checkSelected = person.role === 'check_in' ? ' selected' : '';
       var supervisorSelected = person.role === 'supervisor' ? ' selected' : '';
+      var fieldId = 'scanner-staff-' + Number(person.id) + '-';
       var lastSeen = person.last_seen_at ? new Date(person.last_seen_at).toLocaleString() : 'Never signed in';
       html += '<div class="border rounded p-3 mb-3 scanner-staff-row" data-staff-id="' + person.id + '">' +
-        '<div class="form-row"><div class="col-md-6 mb-2"><label>Name</label><input class="form-control staff-edit-name" value="' + escapeHtml(person.name) + '"></div>' +
-        '<div class="col-md-6 mb-2"><label>Email</label><input class="form-control" value="' + escapeHtml(person.email) + '" readonly></div>' +
-        '<div class="col-md-4 mb-2"><label>Role</label><select class="form-control staff-edit-role"><option value="check_in"' + checkSelected + '>Check-in staff</option><option value="supervisor"' + supervisorSelected + '>Gate supervisor</option></select></div>' +
-        '<div class="col-md-4 mb-2"><label>Status</label><select class="form-control staff-edit-status"><option value="active"' + activeSelected + '>Active</option><option value="inactive"' + inactiveSelected + '>Inactive</option></select></div>' +
-        '<div class="col-md-4 mb-2"><label>New password (optional)</label><input type="password" class="form-control staff-edit-password" minlength="8"></div></div>' +
+        '<div class="form-row"><div class="col-md-6 mb-2"><label for="' + fieldId + 'name">Name</label><input id="' + fieldId + 'name" class="form-control staff-edit-name" value="' + escapeHtml(person.name) + '"></div>' +
+        '<div class="col-md-6 mb-2"><label for="' + fieldId + 'email">Email</label><input id="' + fieldId + 'email" class="form-control" value="' + escapeHtml(person.email) + '" readonly></div>' +
+        '<div class="col-md-4 mb-2"><label for="' + fieldId + 'role">Role</label><select id="' + fieldId + 'role" class="form-control staff-edit-role"><option value="check_in"' + checkSelected + '>Check-in staff</option><option value="supervisor"' + supervisorSelected + '>Gate supervisor</option></select></div>' +
+        '<div class="col-md-4 mb-2"><label for="' + fieldId + 'status">Status</label><select id="' + fieldId + 'status" class="form-control staff-edit-status"><option value="active"' + activeSelected + '>Active</option><option value="inactive"' + inactiveSelected + '>Inactive</option></select></div>' +
+        '<div class="col-md-4 mb-2"><label for="' + fieldId + 'password">New password (optional)</label><input id="' + fieldId + 'password" type="password" class="form-control staff-edit-password" minlength="8"></div></div>' +
         '<div class="d-flex justify-content-between align-items-center"><small class="text-muted">Last active: ' + escapeHtml(lastSeen) + '</small><button type="button" class="btn btn-sm btn-outline-primary save-scanner-staff">Save</button></div></div>';
     });
     $('#scanner-staff-list').html(html);

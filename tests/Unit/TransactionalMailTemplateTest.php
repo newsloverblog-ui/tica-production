@@ -166,7 +166,6 @@ class TransactionalMailTemplateTest extends TestCase
             LifecycleMailCatalog::BUYER_EVENT_DATE_CHANGED => 'event_updated',
             LifecycleMailCatalog::BUYER_EVENT_CANCELLED => 'event_cancelled',
             LifecycleMailCatalog::BUYER_REFUND_ISSUED => 'refund_completed',
-            LifecycleMailCatalog::ORGANIZER_WELCOME => 'welcome_organizer',
             LifecycleMailCatalog::ORGANIZER_NEW_SALE => 'new_ticket_sale',
             LifecycleMailCatalog::ORGANIZER_PAYOUT_SENT => 'payout_successful',
             LifecycleMailCatalog::ORGANIZER_PAYOUT_ACCOUNT_CHANGED => 'bank_account_changed',
@@ -175,6 +174,11 @@ class TransactionalMailTemplateTest extends TestCase
         foreach ($lifecycleTriggers as $kind => $type) {
             $this->assertSame($type, MailTemplateCatalog::lifecycleTemplate($kind));
         }
+        $this->assertNull(MailTemplateCatalog::lifecycleTemplate(LifecycleMailCatalog::ORGANIZER_WELCOME));
+        $this->assertSame('welcome_organizer', MailTemplateCatalog::lifecycleTemplate(
+            LifecycleMailCatalog::ORGANIZER_WELCOME,
+            ['verification_url' => 'https://tica.test/verify']
+        ));
         $this->assertSame(
             'event_sold_out',
             MailTemplateCatalog::lifecycleTemplate(LifecycleMailCatalog::ORGANIZER_INVENTORY_ALERT, ['sold_out' => true])
@@ -184,7 +188,7 @@ class TransactionalMailTemplateTest extends TestCase
         $this->assertStringContainsString("notifications:dispatch-lifecycle --mode=hourly", $schedule);
         $this->assertStringContainsString('->hourly()', $schedule);
 
-        $triggeredTypes = array_merge(array_keys($directTriggers), array_values($lifecycleTriggers), ['event_sold_out']);
+        $triggeredTypes = array_merge(array_keys($directTriggers), array_values($lifecycleTriggers), ['event_sold_out', 'welcome_organizer']);
         $this->assertEqualsCanonicalizing(array_keys(MailTemplateCatalog::definitions()), $triggeredTypes);
     }
 }

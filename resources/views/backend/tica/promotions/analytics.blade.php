@@ -3,35 +3,32 @@
   $rate = fn ($value) => $value === null ? '—' : number_format($value, 1).'%';
   $peak = max(1, collect($analytics['bars'])->max('revenue'));
   $rows = $analytics['rows'];
-  $export = ['section' => 'analytics', 'plan' => $analytics['plan'], 'from' => $analytics['from'], 'to' => $analytics['to'], 'export' => 'csv'];
+  $export = ['plan' => $analytics['plan'], 'from' => $analytics['from'], 'to' => $analytics['to'], 'export' => 'csv'];
 @endphp
-<header class="po-header">
-  <div>
-    <a class="po-back" href="{{ route('admin.advertise.tica_promotions') }}"><i class="fas fa-arrow-left" aria-hidden="true"></i>{{ __('Plans & pricing') }}</a>
-    <h1>{{ __('Plan analytics') }}</h1><p>{{ __('See who is using each package and how event promotions perform.') }}</p>
+<section class="po-box po-padded po-statistics" id="promotion-statistics" aria-labelledby="po-statistics-title">
+  <div class="po-section-head">
+    <div>
+      <h2 id="po-statistics-title">{{ __('Plan performance') }}</h2>
+      <p>{{ __(':from to :to · :currency', ['from' => \Carbon\Carbon::parse($analytics['from'])->translatedFormat('j M Y'), 'to' => \Carbon\Carbon::parse($analytics['to'])->translatedFormat('j M Y'), 'currency' => $analytics['currency']]) }}</p>
+    </div>
   </div>
-  <a class="po-button" href="{{ route('admin.advertise.tica_promotions', $export) }}"><i class="fas fa-file-export" aria-hidden="true"></i>{{ __('Export report') }}</a>
-</header>
-
-<form method="get" action="{{ route('admin.advertise.tica_promotions') }}" class="po-box po-filters">
-  <input type="hidden" name="section" value="analytics">
-  <h2>{{ __('Promotion packages') }}</h2>
-  <div class="po-filter-fields">
-    <label>{{ __('Package') }}<select name="plan"><option value="">{{ __('All packages') }}</option>
-      @foreach ($plans as $package)
-        <option value="{{ $package->id }}" @selected((int) $analytics['plan'] === $package->id)>{{ $package->name }}</option>
-      @endforeach
-    </select></label>
-    <label>{{ __('From') }}<input type="date" name="from" value="{{ $analytics['from'] }}" required></label>
-    <label>{{ __('Through') }}<input type="date" name="to" value="{{ $analytics['to'] }}" required></label>
-    <button type="submit" class="po-button">{{ __('Apply filters') }}</button>
-  </div>
-</form>
+  <form method="get" action="{{ route('admin.advertise.tica_promotions') }}#promotion-statistics">
+    <div class="po-filter-fields">
+      <label>{{ __('Package') }}<select name="plan"><option value="">{{ __('All packages') }}</option>
+        @foreach ($plans as $package)
+          <option value="{{ $package->id }}" @selected((int) $analytics['plan'] === $package->id)>{{ $package->name }}</option>
+        @endforeach
+      </select></label>
+      <label>{{ __('From') }}<input type="date" name="from" value="{{ $analytics['from'] }}" required></label>
+      <label>{{ __('Through') }}<input type="date" name="to" value="{{ $analytics['to'] }}" required></label>
+      <button type="submit" class="po-button">{{ __('Apply filters') }}</button>
+    </div>
+  </form>
 
 <div class="po-metrics">
   @foreach ([
     [__('Promotion revenue'), $money($analytics['revenue']), trans_choice(':count paid purchase|:count paid purchases', $analytics['purchases'])],
-    [__('Active campaigns'), number_format($analytics['active']), __('Currently running')],
+    [__('Live promotions'), number_format($analytics['active']), __('Running now')],
     [__('Attributed ticket orders'), number_format($analytics['orders']), __('Recorded in the selected period')],
     [__('Return on ad spend'), $analytics['roas'] === null ? '—' : number_format($analytics['roas'], 1).'×', __(':sales attributed sales', ['sales' => $money($analytics['sales'])])],
   ] as [$label, $value, $detail])
@@ -39,6 +36,8 @@
   @endforeach
 </div>
 
+<details class="po-stat-details" @if ($rows->currentPage() > 1) open @endif>
+<summary>{{ __('See performance breakdown') }}</summary>
 <div class="po-analytics-grid">
   <section class="po-box po-padded" aria-labelledby="po-chart-title">
     <h2 id="po-chart-title">{{ __('Promotion revenue') }}</h2>
@@ -63,7 +62,7 @@
 <section class="po-box" aria-labelledby="po-buyers-title">
   <div class="po-section-head po-table-heading">
     <h2 id="po-buyers-title">{{ __('Who is using these packages?') }}</h2>
-    <a class="po-link" href="{{ route('admin.advertise.tica_promotions', ['section' => 'campaigns']) }}">{{ __('View all campaigns') }}</a>
+    <a class="po-link" href="{{ route('admin.advertise.tica_promotions', $export) }}">{{ __('Export CSV') }}</a>
   </div>
   <div class="po-table">
     <table>
@@ -82,6 +81,8 @@
       </tbody>
     </table>
   </div>
-  @if ($rows->hasPages())<div class="po-padded">{{ $rows->links() }}</div>@endif
+  @if ($rows->hasPages())<div class="po-padded">{{ $rows->fragment('promotion-statistics')->links() }}</div>@endif
 </section>
 <p class="po-report-note">{{ __('Revenue and attributed sales are reported in :currency. The purchases table uses payment dates. Placement performance uses activity dates.', ['currency' => $analytics['currency']]) }}</p>
+</details>
+</section>

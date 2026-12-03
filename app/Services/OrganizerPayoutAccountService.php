@@ -219,6 +219,10 @@ class OrganizerPayoutAccountService
         }
         $organizer = Organizer::find($account->organizer_id);
         if ($organizer) {
+            if ($approve) {
+                $this->notifyVerified($account, $organizer);
+                return $account;
+            }
             app(LifecycleMailService::class)->queueSafely(
                 LifecycleMailCatalog::ORGANIZER_PAYOUT_ACCOUNT_CHANGED,
                 $organizer->email,
@@ -469,6 +473,24 @@ class OrganizerPayoutAccountService
                 'changed_at' => $account->created_at?->format('D, j M Y g:i A'),
                 'lock_url' => $lockUrl,
                 'account_url' => url('/organizer/kyc'),
+            ],
+            $account
+        );
+
+        if ($account->status === 'verified') {
+            $this->notifyVerified($account, $organizer);
+        }
+    }
+
+    private function notifyVerified(OrganizerPayoutAccount $account, Organizer $organizer): void
+    {
+        app(LifecycleMailService::class)->queueSafely(
+            LifecycleMailCatalog::ORGANIZER_PAYOUT_ACCOUNT_VERIFIED,
+            $organizer->email,
+            [
+                'bank_name' => $account->bank_name,
+                'account_last4' => $account->maskedNumber(),
+                'account_url' => url('/dashboard/payouts'),
             ],
             $account
         );

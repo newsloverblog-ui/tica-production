@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Event\Booking;
+use DateTimeInterface;
 use Illuminate\Support\Facades\URL;
 
 final class BookingCompletionUrlService
@@ -15,7 +16,7 @@ final class BookingCompletionUrlService
             ->firstOrFail();
     }
 
-    public function make(int $eventId, int $bookingId, ?string $via = null): string
+    public function make(int $eventId, int $bookingId, ?string $via = null, ?DateTimeInterface $expiresAt = null): string
     {
         $parameters = [
             'id' => $eventId,
@@ -32,7 +33,7 @@ final class BookingCompletionUrlService
         // while the resulting link can safely survive that proxy boundary.
         $relativeUrl = URL::temporarySignedRoute(
             'event_booking.complete',
-            now()->addHours(24),
+            $expiresAt ?? now()->addHours(24),
             $parameters,
             false
         );

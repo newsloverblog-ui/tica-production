@@ -117,10 +117,9 @@ class CustomerEmailVerificationService
                 $customerId = (int) $customer->id;
                 DB::afterCommit(function () use ($customerId): void {
                     $verified = Customer::find($customerId);
-                    app(MailTemplateService::class)->queueSafely('welcome_customer', $verified?->email, [
-                        'customer_name' => trim((string) $verified?->fname.' '.(string) $verified?->lname) ?: 'there',
-                        'dashboard_link' => url('/account'),
-                    ], $verified, 'welcome-customer:'.$customerId);
+                    if ($verified) {
+                        $this->sendWelcome($verified);
+                    }
                 });
             }
 
@@ -128,5 +127,13 @@ class CustomerEmailVerificationService
 
             return $customer->fresh();
         }, 3);
+    }
+
+    public function sendWelcome(Customer $customer): void
+    {
+        app(MailTemplateService::class)->queueSafely('welcome_customer', $customer->email, [
+            'customer_name' => trim($customer->fname.' '.$customer->lname) ?: 'there',
+            'dashboard_link' => url('/account'),
+        ], $customer, 'welcome-customer:'.$customer->id);
     }
 }

@@ -21,17 +21,16 @@ class PromoteRedesignTest extends TestCase
         $this->assertStringContainsString("'id' => (int) \$campaign->id", file_get_contents(app_path('Http/Controllers/FrontEnd/TicaWorkspaceController.php')));
     }
 
-    public function test_admin_page_has_review_queue_placements_and_offers(): void
+    public function test_admin_plan_cards_and_performance_share_one_page(): void
     {
-        $view = file_get_contents(resource_path('views/backend/tica/promotions.blade.php'));
-        $controller = file_get_contents(app_path('Http/Controllers/BackEnd/TicaPromotionController.php'));
+        $catalog = file_get_contents(resource_path('views/backend/tica/promotions/catalog.blade.php'));
+        $analytics = file_get_contents(resource_path('views/backend/tica/promotions/analytics.blade.php'));
+        $navigation = file_get_contents(resource_path('views/backend/partials/side-navbar.blade.php'));
 
-        foreach (['queue', 'placements', 'plans'] as $panel) {
-            $this->assertStringContainsString('data-promotion-panel="' . $panel . '"', $view);
-        }
-        $this->assertStringContainsString('name="decision" value="approve"', $view);
-        $this->assertStringContainsString('name="decision" value="request_changes"', $view);
-        $this->assertStringContainsString('private function reviewChecks(', $controller);
-        $this->assertStringContainsString("'calendarBookings' => \$calendarBookings", $controller);
+        $this->assertStringContainsString('class="po-plan-grid"', $catalog);
+        $this->assertStringContainsString("@include('backend.tica.promotions.analytics')", $catalog);
+        $this->assertStringContainsString('id="promotion-statistics"', $analytics);
+        $this->assertStringNotContainsString('Campaign operations', $navigation);
+        $this->assertStringNotContainsString('Plan analytics', $navigation);
     }
 }

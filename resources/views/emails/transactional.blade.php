@@ -25,9 +25,9 @@
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-bottom:24px;table-layout:fixed">
         <tr>
           <td class="email-status-panel" bgcolor="{{ $panelBackground }}" style="padding:24px;border-radius:9px;overflow-wrap:anywhere">
-            <div style="color:{{ $panelColor }};font-size:10px;font-weight:800;letter-spacing:.6px;line-height:1.4;text-transform:uppercase">{{ $frame['caption'] }}</div>
+            <div style="color:{{ $panelColor }};font-size:12px;font-weight:600;letter-spacing:.6px;line-height:1.4;text-transform:uppercase">{{ $frame['caption'] }}</div>
             @if(isset($frame['value']) && $frame['value'] !== '')
-              <p style="margin:6px 0 0;color:#0B2447;font-size:{{ preg_match('/^[\p{Sc}\d+−-]/u', (string) $frame['value']) ? '34px' : '22px' }};font-weight:800;line-height:1.16;letter-spacing:-.5px">{{ $frame['value'] }}</p>
+              <p style="margin:6px 0 0;color:#0B2447;font-size:{{ preg_match('/^[\p{Sc}\d+−-]/u', (string) $frame['value']) ? '26px' : '19px' }};font-weight:650;line-height:1.28;overflow-wrap:anywhere;letter-spacing:-.5px">{{ $frame['value'] }}</p>
             @endif
             @if(!empty($frame['note']) || !empty($frame['reference']))
               <p style="margin:7px 0 0;color:#34445B;font-size:12px;line-height:1.55">{{ $frame['note'] ?? $frame['reference'] }}</p>

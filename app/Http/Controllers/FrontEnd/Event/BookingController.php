@@ -705,6 +705,9 @@ class BookingController extends Controller
 
     try {
       $pdfAttachments = [];
+      if ((int) ($event->join_reveal_minutes ?? 15) === 0) {
+        app(\App\Services\EventLifecycleNotificationService::class)->queueOnlineJoin($event, $bookingInfo);
+      }
       app(BookingTicketRecipientMailService::class)->send($bookingInfo, $guestUnits, $eventTitle);
       if ($buyerUnits->isNotEmpty()) {
         $documents = app(EventBookingInvoiceService::class);
@@ -730,28 +733,6 @@ class BookingController extends Controller
             'event_name' => $eventTitle,
             'order_reference' => $bookingInfo->order_reference,
             'claim_url' => $claimUrl,
-          ],
-          $bookingInfo
-        );
-      }
-
-      if ($bookingInfo->organizer?->email
-        && $bookingInfo->organizer->preferenceEnabled('notify_sale', false)) {
-        app(LifecycleMailService::class)->queueOnce(
-          LifecycleMailCatalog::ORGANIZER_NEW_SALE,
-          $bookingInfo->organizer->email,
-          [
-            'first_name' => $bookingInfo->organizer->username,
-            'event_title' => $eventTitle,
-            'event_image' => $eventImage,
-            'event_date' => $start->timezone(config('app.timezone'))->format('D, j M Y · g:i A'),
-            'event_venue' => $venue,
-            'event_url' => $eventUrl,
-            'order_reference' => $bookingInfo->order_reference,
-            'ticket_count' => $units->count(),
-            'gross_amount' => $money((float) $bookingInfo->price + (float) $bookingInfo->tax),
-            'net_amount' => $money(max(0, (float) $bookingInfo->price - (float) $bookingInfo->commission)),
-            'booking_url' => route('organizer.event_booking.details', ['id' => $bookingInfo->id]),
           ],
           $bookingInfo
         );

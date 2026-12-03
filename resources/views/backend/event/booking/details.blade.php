@@ -529,7 +529,7 @@
                               ->select('pricing_type')
                               ->first();
                         @endphp
-                        @if ($ticket_content && $ticket->pricing_type == 'variation')
+                        @if ($ticket_content && $ticket?->pricing_type === 'variation')
                           {{ $ticket_content->title }} -
                         @endif
                         <small>{{ $variation['name'] }}</small>
@@ -539,11 +539,13 @@
                       </td>
                       <td>
                         @php
-                          $evd = $variation['early_bird_dicount'] / $variation['qty'];
+                          $unitPrice = $variation['price'] ?? null;
+                          $quantity = (int) ($variation['qty'] ?? 0);
+                          $discount = $quantity > 0 ? ($variation['early_bird_dicount'] ?? 0) / $quantity : 0;
                         @endphp
-                        {{ symbolPrice($variation['price'] - $evd) }}
-                        @if ($variation['early_bird_dicount'] != null)
-                          <del>{{ symbolPrice($variation['price']) }}</del>
+                        {{ $unitPrice === null ? '—' : symbolPrice($unitPrice - $discount) }}
+                        @if ($unitPrice !== null && $discount > 0)
+                          <del>{{ symbolPrice($unitPrice) }}</del>
                         @endif
                       </td>
                     </tr>

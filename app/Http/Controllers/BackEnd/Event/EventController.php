@@ -138,7 +138,7 @@ class EventController extends Controller
 
   public function store(StoreRequest $request)
   {
-    DB::transaction(function () use ($request) {
+    $event = DB::transaction(function () use ($request) {
 
       //calculate duration 
       if ($request->date_type == 'single') {
@@ -237,7 +237,9 @@ class EventController extends Controller
         $event_content->meta_description = $request[$language->code . '_meta_description'];
         $event_content->save();
       }
+      return $event;
     });
+    app(\App\Services\OrganizerLifecycleNotifications::class)->eventAdded($event);
     Session::flash('success', 'Added Successfully');
     return response()->json(['status' => 'success'], 200);
   }

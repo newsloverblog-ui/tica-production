@@ -98,7 +98,7 @@
 :is(body.tica-admin, body.tica-organizer)
   :where(.form-control, .t-input, .t-select, .t-textarea, .select2-selection) {
   min-height: 42px;
-  border: 1px solid var(--dash-line-strong) !important;
+  border: 1px solid var(--tica-control-line) !important;
   border-radius: var(--dash-radius-sm) !important;
   background: var(--dash-surface) !important;
   color: var(--dash-ink) !important;
@@ -107,6 +107,12 @@
 
 :is(body.tica-admin, body.tica-organizer) textarea.form-control {
   min-height: 96px;
+}
+
+:is(body.tica-admin, body.tica-organizer) .form-control[readonly]:not(:disabled) {
+  background: var(--dash-subtle) !important;
+  color: var(--dash-text) !important;
+  opacity: 1 !important;
 }
 
 :is(body.tica-admin, body.tica-organizer)

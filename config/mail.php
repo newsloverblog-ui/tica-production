@@ -103,7 +103,7 @@ return [
   */
 
   'markdown' => [
-    'theme' => 'default',
+    'theme' => 'tica',
 
     'paths' => [
       resource_path('views/vendor/mail'),

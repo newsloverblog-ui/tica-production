@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html>
+<html lang="{{ $currentLanguageInfo->code }}" @if ($currentLanguageInfo->direction == 1) dir="rtl" @endif>
 
-<head lang="{{ $currentLanguageInfo->code }}" @if ($currentLanguageInfo->direction == 1) dir="rtl" @endif>
+<head>
   {{-- required meta tags --}}
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -23,6 +23,7 @@
   @endphp
 
   <style>
+    @include('frontend.documents.fonts')
   body {
       font-size: {{ $_15px }};
     }
@@ -30,6 +31,11 @@
       font-size: {{ $_12px }};
       margin-bottom: {{ $_12px }};
     }
+    .logo img { max-width: 150px; max-height: 56px; }
+    .bg-primary { background-color: #2f5bd8 !important; }
+    .text-muted { color: #4e5e75 !important; }
+    th { background-color: #eef3fc; color: #102648; }
+    td, th { overflow-wrap: break-word; }
   </style>
 </head>
 

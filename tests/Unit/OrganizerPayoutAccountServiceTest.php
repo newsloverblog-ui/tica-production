@@ -8,6 +8,7 @@ use App\Services\OrganizerPayoutAccountService;
 use App\Services\PaystackGatewayClient;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
 use Mockery;
 use RuntimeException;
@@ -27,6 +28,9 @@ class OrganizerPayoutAccountServiceTest extends TestCase
         DB::purge('sqlite');
         DB::setDefaultConnection('sqlite');
         $this->createSchema();
+        (require database_path('migrations/2026_11_03_150000_create_application_mail_deliveries_table.php'))->up();
+        (require database_path('migrations/2026_11_05_160000_add_application_mail_dispatch_metadata.php'))->up();
+        Queue::fake();
     }
 
     public function test_verified_account_is_name_matched_encrypted_and_audited(): void
@@ -48,6 +52,11 @@ class OrganizerPayoutAccountServiceTest extends TestCase
             'action' => 'organizer.payout_account_verified',
             'subject_id' => $account->id,
         ]);
+        $notice = \App\Models\ApplicationMailDelivery::query()
+            ->where('kind', 'organizer.payout_account_verified')->sole();
+        $this->assertSame($organizer->email, $notice->recipient_email);
+        $this->assertStringContainsString('6789', $notice->body);
+        $this->assertStringNotContainsString('0123456789', $notice->body);
     }
 
     public function test_a_replacement_retires_the_previous_destination(): void
@@ -120,6 +129,10 @@ class OrganizerPayoutAccountServiceTest extends TestCase
         $this->assertSame(7, (int) $approved->reviewed_by_admin_id);
         $this->assertTrue($approved->hold_until->isFuture(), 'Approval starts a new 24-hour hold.');
         $this->assertSame('replaced', $current->fresh()->status);
+        $this->assertDatabaseHas('application_mail_deliveries', [
+            'kind' => 'organizer.payout_account_verified',
+            'source_id' => $approved->id,
+        ]);
     }
 
     public function test_admin_rejection_needs_a_reason_and_keeps_the_current_account(): void

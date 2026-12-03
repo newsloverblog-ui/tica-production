@@ -107,6 +107,37 @@ class TicaPromotionPurchaseFlowTest extends TestCase
         $this->assertSame(2, TicaPromotionCampaign::query()->forPlacement('featured_event')->count());
     }
 
+    public function test_package_delivers_all_selected_surfaces_and_preserves_custom_placements_for_existing_purchases(): void
+    {
+        $password = 'admin-test-password';
+        $admin = (new Admin())->forceFill(['id' => 1, 'status' => 1, 'password' => Hash::make($password)]);
+        $this->actingAs($admin, 'admin');
+        $placements = ['featured_event', 'event_popup', 'custom:Newsletter feature'];
+        $fields = ['name' => 'Event boost', 'status' => 'published', 'price' => 0, 'duration_days' => 7, 'current_password' => $password];
+        $this->post(route('admin.advertise.tica_promotions.plan.store'), $fields + ['placements' => $placements])
+            ->assertSessionHasNoErrors();
+        $plan = TicaPromotionPlan::firstOrFail();
+        $this->assertTrue($plan->approval_required);
+        $this->assertSame($placements, $plan->includedPlacements());
+        $this->assertSame('Newsletter feature', TicaPromotionPlan::placementLabel($placements[2]));
+
+        $organizer = Organizer::create(['email' => 'test@example.test', 'username' => 'qa', 'password' => 'hash', 'status' => 1, 'amount' => 0]);
+        $event = Event::create(['organizer_id' => $organizer->id, 'status' => 1, 'is_featured' => 'no']);
+        $campaign = app(TicaPromotionService::class)->createCampaign($organizer->id, $event, $plan->id, now(), []);
+        $this->assertSame('pending_review', $campaign->status);
+
+        $this->post(route('admin.advertise.tica_promotions.plan', $plan), $fields + ['placements' => ['sponsored_event']])
+            ->assertSessionHasNoErrors();
+        $this->assertSame(['sponsored_event'], $plan->fresh()->includedPlacements());
+        $this->assertSame($placements, $campaign->fresh()->includedPlacements());
+
+        $campaign->update(['status' => 'active', 'approved_at' => now()]);
+        foreach (['featured_event', 'event_popup', 'custom:Newsletter feature'] as $placement) {
+            $this->assertTrue(TicaPromotionCampaign::query()->forPlacement($placement)->whereKey($campaign->id)->exists());
+        }
+        $this->assertFalse(TicaPromotionCampaign::query()->forPlacement('sponsored_event')->whereKey($campaign->id)->exists());
+    }
+
     public function test_organizer_routes_create_and_open_checkout_for_the_selected_plan(): void
     {
         config(['services.paystack.secret' => 'sk_test_fixture']);

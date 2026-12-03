@@ -38,7 +38,6 @@ class OrganizerWorkspace
     'show_remaining' => true,
     'waitlist' => true,
     'transfers' => true,
-    'notify_sale' => false,
     'daily_summary' => true,
     'payout_sms' => false,
   ];
@@ -568,7 +567,8 @@ class OrganizerWorkspace
       'days' => (int) $plan->duration_days,
       'type' => (string) ($plan->type ?: $plan->placement),
       'benefits' => array_values($plan->benefits ?: []),
-      'placements' => array_values($plan->placements ?: [$plan->placement]),
+      'placements' => $plan->includedPlacements(),
+      'placementLabels' => array_map([TicaPromotionPlan::class, 'placementLabel'], $plan->includedPlacements()),
       'eligibility' => $plan->eligibility ?: [],
       'approvalRequired' => (bool) $plan->approval_required,
       'capacity' => $plan->max_concurrent ?: $plan->capacity,

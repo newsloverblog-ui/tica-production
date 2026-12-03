@@ -148,7 +148,6 @@ class EventBookingController extends Controller
     $booking = $this->ownedBooking($id);
     $booking->load(['evnt', 'ticketUnits.events', 'ticketDeliveryRequests']);
 
-    // get course title
     $language = $this->getLanguage();
 
     $eventContent = EventContent::where('event_id', $booking->event_id)->where('language_id', $language->id)->first();
@@ -172,7 +171,7 @@ class EventBookingController extends Controller
       || $booking->ticketUnits->contains(fn ($ticket) => $ticket->status === 'checked_in');
 
     return view('organizer.event.booking.details', compact(
-      'booking', 'paymentIntent', 'refundHistory', 'remainingRefund',
+      'booking', 'eventContent', 'paymentIntent', 'refundHistory', 'remainingRefund',
       'refundDisputes', 'hasCheckedInTickets'
     ));
   }

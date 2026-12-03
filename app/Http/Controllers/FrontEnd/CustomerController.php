@@ -640,7 +640,11 @@ class CustomerController extends Controller
       if (!$isUser && $verifiedEmail && filled($user->getEmail())) {
         $isUser = $guard->customer($user->getEmail());
         if ($isUser) {
+          $firstVerification = !$isUser->email_verified_at;
           $isUser->forceFill(['provider' => $driver, 'provider_id' => $user->id, 'email_verified_at' => $isUser->email_verified_at ?: now()])->save();
+          if ($firstVerification && (int) $isUser->status === 1) {
+            app(\App\Services\CustomerEmailVerificationService::class)->sendWelcome($isUser);
+          }
         }
       }
 
@@ -711,6 +715,9 @@ class CustomerController extends Controller
           'email_verified_at' => now()
         ]);
 
+        if ($verifiedEmail) {
+          app(\App\Services\CustomerEmailVerificationService::class)->sendWelcome($createUser);
+        }
         Auth::guard('customer')->login($createUser);
         request()->session()->regenerate();
         $redirectURL = $this->safeCustomerRedirect(request()->session()->pull('redirectTo'));

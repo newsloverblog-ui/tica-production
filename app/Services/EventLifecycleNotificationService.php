@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Event;
 use App\Models\Event\Booking;
+use App\Models\ApplicationMailDelivery;
 use App\Support\LifecycleMailCatalog;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
@@ -16,15 +17,49 @@ class EventLifecycleNotificationService
         try {
             if (($event->date_type ?: 'single') === 'multiple') {
                 $value = $event->dates()->orderBy('start_date_time')->value('start_date_time');
-                return $value ? Carbon::parse($value) : null;
+                return $value ? Carbon::parse($value, $event->timezone ?: config('app.timezone')) : null;
             }
 
             return $event->start_date
-                ? Carbon::parse(trim($event->start_date . ' ' . ($event->start_time ?: '00:00:00')))
+                ? Carbon::parse(trim($event->start_date . ' ' . ($event->start_time ?: '00:00:00')), $event->timezone ?: config('app.timezone'))
                 : null;
         } catch (Throwable) {
             return null;
         }
+    }
+
+    public function startForBooking(Event $event, Booking $booking): ?CarbonInterface
+    {
+        if ($event->date_type !== 'multiple') {
+            return $this->start($event);
+        }
+
+        return $booking->event_date
+            ? rescue(fn () => Carbon::parse($booking->event_date, $event->timezone ?: config('app.timezone')), null, false)
+            : null;
+    }
+
+    public function queueOnlineJoin(Event $event, Booking $booking): ?ApplicationMailDelivery
+    {
+        if (!$event->online_join_url || !($event->event_type === 'online' || $event->is_hybrid)
+            || (int) $event->status !== 1 || !in_array(strtolower((string) $booking->paymentStatus), ['paid', 'completed', 'free', '1'], true)
+            || $booking->refund_status === 'refunded' || ($event->lifecycle_status ?: 'scheduled') !== 'scheduled') {
+            return null;
+        }
+
+        $start = $this->startForBooking($event, $booking);
+        $lead = (int) ($event->join_reveal_minutes ?? 15);
+        if (!$start || $start->copy()->addMinutes(10)->isPast()
+            || ($lead > 0 && $start->copy()->subMinutes($lead)->isFuture())) {
+            return null;
+        }
+
+        return app(LifecycleMailService::class)->queueSafely(LifecycleMailCatalog::BUYER_ONLINE_JOIN, $booking->email, [
+            'event_title' => $event->information?->title ?: 'Your online event',
+            'event_date' => $start->format('D, j M Y · g:i A'),
+            'join_url' => $event->online_join_url,
+            'platform_label' => 'Join event',
+        ], $booking, [], 'join:'.$start->toIso8601String());
     }
 
     public function notifyDateChanged(Event $event, ?CarbonInterface $oldStart, ?array $updatedSessions = null, ?int $changeId = null): int
@@ -43,6 +78,7 @@ class EventLifecycleNotificationService
         Booking::query()
             ->where('event_id', $event->id)
             ->whereIn('paymentStatus', ['completed', 'free', '1'])
+            ->where(fn ($query) => $query->whereNull('refund_status')->orWhere('refund_status', '!=', 'refunded'))
             ->whereNotNull('email')
             ->orderBy('id')
             ->chunkById(100, function ($bookings) use ($event, $eventName, $slug, $oldStart, $newStart, $updatedSessions, $dedupe, &$queued): void {

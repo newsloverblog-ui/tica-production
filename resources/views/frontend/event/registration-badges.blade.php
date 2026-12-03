@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <title>{{ $eventTitle }} badges</title>
   <style>
+    @include('frontend.documents.fonts')
     @page { margin: 0; }
-    body { margin: 0; color: #071224; font-family: DejaVu Sans, sans-serif; }
+    body { margin: 0; color: #071224; }
     .badge-page { position: relative; width: 100%; height: 100%; min-height: 520px; overflow: hidden; page-break-after: always; background: #fff; }
     .badge-page:last-child { page-break-after: auto; }
     .accent { height: 24px; background: {{ $setting->accent_color }}; }

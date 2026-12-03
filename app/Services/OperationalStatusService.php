@@ -5,9 +5,7 @@ namespace App\Services;
 use App\Models\Customer;
 use App\Models\Event;
 use App\Models\Organizer;
-use App\Support\LifecycleMailCatalog;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 class OperationalStatusService
@@ -144,25 +142,8 @@ class OperationalStatusService
             $event->save();
             AuditLogger::record('event.status_changed', $event, ['status' => $before], ['status' => $status]);
 
-            if ($status === 1 && Schema::hasTable('application_mail_deliveries')) {
-                $eventId = (int) $event->id;
-                DB::afterCommit(function () use ($eventId): void {
-                    $published = Event::with(['organizer', 'information'])->find($eventId);
-                    if (!$published || !$published->organizer) return;
-
-                    $title = (string) ($published->information->title ?? 'Your event');
-                    $slug = (string) ($published->information->slug ?? 'event');
-                    app(LifecycleMailService::class)->queueSafely(
-                        LifecycleMailCatalog::ORGANIZER_EVENT_PUBLISHED,
-                        $published->organizer->email,
-                        [
-                            'event_name' => $title,
-                            'event_url' => route('event.details', [$slug, $published->id]),
-                            'share_url' => route('organizer.event_management.edit_event', $published->id),
-                        ],
-                        $published
-                    );
-                });
+            if ($status === 1) {
+                DB::afterCommit(fn () => app(OrganizerLifecycleNotifications::class)->eventAdded($event));
             }
 
             return true;

@@ -178,6 +178,29 @@ class EventCheckoutQuoteServiceTest extends TestCase
         $this->assertSame(16000.0, $quote['sub_total']);
         $this->assertSame(1160.0, $quote['tax']);
         $this->assertSame(17160.0, $quote['grand_total']);
+
+        $expiresAt = now()->addMinutes(5)->startOfSecond();
+        DB::table('tickets')->where('id', $ticketId)->update([
+            'early_bird_discount' => 'enable',
+            'early_bird_discount_type' => 'fixed',
+            'early_bird_discount_amount' => 50,
+            'early_bird_discount_date' => $expiresAt->toDateString(),
+            'early_bird_discount_time' => $expiresAt->toTimeString(),
+        ]);
+        DB::table('seating_sections')->where('id', $sectionId)->update(['price_override' => 100]);
+
+        $quotes = app(EventCheckoutQuoteService::class);
+        $this->travelTo($expiresAt->copy()->subSecond());
+        $early = $quotes->refreshSession(42);
+        $this->assertSame(100.0, $early['total']);
+        $this->assertSame(306.0, $early['grand_total']);
+
+        $this->travelTo($expiresAt);
+        $regular = $quotes->refreshSession(42);
+        $this->assertSame(200.0, $regular['total']);
+        $this->assertSame(412.0, $regular['grand_total']);
+
+        $this->travelBack();
     }
 
     public function test_variation_name_and_duplicate_identity_fail_closed(): void

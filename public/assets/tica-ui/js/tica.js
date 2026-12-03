@@ -378,7 +378,13 @@ window.shTab=shTab;function shTab(t){[].forEach.call(document.querySelectorAll('
 /* Organiser text arrives as clean HTML; keep paragraphs as direct children so .evc>p styles apply. */
 function asParas(html){return /^\s*<(p|ul|ol|h3|h4)[\s>]/i.test(html)?html:'<p>'+html+'</p>'}
 function tierInfo(e,i){return (e.tierInfo&&e.tierInfo[i])||{}}
-function tierPrice(e,i){return Math.max(0,e.tiers[i][1]-(tierInfo(e,i).earlyBird||0))}
+function earlyBirdActive(info){return info.earlyBirdEnds>Date.now()}
+function earlyBirdPrice(base,info){
+  if(!earlyBirdActive(info))return base;
+  var discount=info.earlyBirdRate==null?info.earlyBird||0:Math.round(base*info.earlyBirdRate)/100;
+  return Math.max(0,Math.round((base-discount)*100)/100);
+}
+function tierPrice(e,i){return earlyBirdPrice(e.tiers[i][1],tierInfo(e,i))}
 function tierMax(e,i){var t=e.tiers[i],inf=tierInfo(e,i),m=inf.unlimited?Infinity:t[2];return inf.maxBuy?Math.min(m,inf.maxBuy):m}
 function discountOf(disc,net){if(!disc)return 0;var v=disc.type==='percentage'?net*disc.value/100:disc.value;return Math.round(Math.min(net,Math.max(0,v))*100)/100}
 function discountLabel(disc){return disc.type==='percentage'?'Discount ('+disc.value+'%)':'Discount ('+disc.code+')'}
@@ -428,7 +434,7 @@ function ticketCurrency(e){
 function ticketChoice(e,i,q,showStock){
   var t=e.tiers[i],inf=tierInfo(e,i),price=tierPrice(e,i),sold=t[2]===0;
   var desc=inf.description||(inf.seatingMode==='reserved'?'Choose your seat from the live seating map.':TD[t[0]]);
-  var meta=[desc,inf.admits>1?'Admits '+inf.admits+' people':'',inf.earlyBird?'Early bird, was '+naira(t[1]):''].filter(Boolean);
+  var meta=[desc,inf.admits>1?'Admits '+inf.admits+' people':'',price<t[1]?'Early bird, was '+naira(t[1]):''].filter(Boolean);
   var low=!inf.unlimited&&t[2]>0&&t[2]<=Math.max(10,t[3]*.15);
   var stock=sold?'Sold out':showStock&&!inf.unlimited&&!e.hideStock?(low?'Only ':'')+t[2].toLocaleString('en-NG')+' left':'';
   var name=esc(t[0]);
@@ -518,7 +524,7 @@ function renderEvent(e){
 }
 
 /* checkout: choose, details, pay */
-var ORDER=null,PENDING=null;
+var ORDER=null,PENDING=null,checkoutPriceTimer;
 function checkoutSubmissionId(slug,candidate){
   var valid=function(v){return /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(v||''))},key='tica_checkout_'+slug;
   if(valid(candidate))return candidate;
@@ -535,6 +541,7 @@ function stepsBar(n,withForm){
     return '<li class="'+(i===n?'on':(i<n?'done':''))+'"'+(i===n?' aria-current="step"':'')+'>'+(i+1)+'. '+t+'</li>'}).join('')+'</ol>';
 }
 function renderCheckout(e){
+  clearTimeout(checkoutPriceTimer);
   window.TICA_CUR=e.cur||null;
   var pend=PENDING&&PENDING.slug===e.slug?PENDING:null;
   if(pend&&(!HOLD||HOLD.slug!==e.slug||HOLD.end<Date.now()))HOLD={slug:e.slug,end:Date.now()+600000};
@@ -545,7 +552,10 @@ function renderCheckout(e){
   /* Tica: free means the chosen tickets cost nothing, not that every ticket type is free. */
   function seatById(id){return (S.seatData||[]).filter(function(s){return +s.id===+id})[0]}
   function selectedSeatsFor(i){var tid=String(tierInfo(i).ticketId);return S.seats.map(seatById).filter(function(s){return s&&String(s.ticket_id)===tid})}
-  function lineTotal(i){var q=S.qty[i]||0;if(tierInfo(i).seatingMode!=='reserved')return q*tierPrice(e,i);var picked=selectedSeatsFor(i);return picked.length===q?picked.reduce(function(sum,s){return sum+Math.max(0,+s.price||0)},0):q*tierPrice(e,i)}
+  var tiersByTicket={};
+  (e.tierInfo||[]).forEach(function(info){if(info.seatingMode==='reserved')tiersByTicket[info.ticketId]=info});
+  function seatPrice(seat){return earlyBirdPrice(Math.max(0,+seat.price||0),tiersByTicket[seat.ticket_id]||{})}
+  function lineTotal(i){var q=S.qty[i]||0;if(tierInfo(i).seatingMode!=='reserved')return q*tierPrice(e,i);var picked=selectedSeatsFor(i);return picked.length===q?picked.reduce(function(sum,s){return sum+seatPrice(s)},0):q*tierPrice(e,i)}
   function isFree(){return count()>0?total()<=0:e.tiers.every(function(t,i){return tierPrice(e,i)===0})}
   /* One slot per person: a group ticket (a table for 10) gives 10 slots, each with its own pass. */
   function admitsOf(i){return Math.max(1,+(tierInfo(i).admits)||1)}
@@ -561,16 +571,16 @@ function renderCheckout(e){
   if(S.stage==='details'&&reservedCount()>0)S.stage='choose';
   function reservedTicketIds(){var ids={};S.qty.forEach(function(q,i){if(q>0&&tierInfo(i).seatingMode==='reserved')ids[String(tierInfo(i).ticketId)]=q});return ids}
   function net(){var t=total();return t-discountOf(S.disc,t)}
-  function paid(){return S.qty.reduce(function(sum,q,i){if(tierInfo(i).seatingMode!=='reserved')return sum+(tierPrice(e,i)>0?q:0);var picked=selectedSeatsFor(i);return sum+(picked.length===q?picked.filter(function(s){return +s.price>0}).length:(tierPrice(e,i)>0?q:0))},0)}
+  function paid(){return S.qty.reduce(function(sum,q,i){var regular=e.tiers[i][1]>0?q:0;if(tierInfo(i).seatingMode!=='reserved')return sum+regular;var picked=selectedSeatsFor(i);return sum+(picked.length===q?picked.filter(function(s){return +s.price>0}).length:regular)},0)}
   function fee(){return e.absorb?0:window.TICA_BOOKING_FEE(net(),paid())}
   function money(){var t=net()+fee();return naira(Math.round(t*100)/100)}
+  function paymentLabel(){return isFree()?(persons()===1?'Get my free ticket':'Get my free tickets'):'Continue to secure payment'}
   function summary(){
     var lines=S.qty.map(function(q,i){return q?'<div class="sumline"><span>'+q+' x '+esc(e.tiers[i][0])+'</span><span>'+naira(lineTotal(i))+'</span></div>':''}).join('');
     var action='';
     if(S.stage==='choose')action='<button class="btn btn-hot" type="button" id="to-details"'+(count()?'':' disabled')+'>Continue</button>';
     return '<aside class="summary">'+(S.stage!=='choose'&&HOLD?'<p class="hold" role="timer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg>Tickets held for <b data-hold="'+HOLD.end+'" data-slug="'+e.slug+'">10:00</b></p>':'')+'<h2>Order summary</h2><p class="sumevent"><strong class="sumevent-title">'+esc(e.name)+'</strong><br><span>'+dstr(e)+', '+esc(meta(e))+'</span></p>'+(lines||'<p class="hint">No tickets chosen yet.</p>')+
-    (S.disc&&total()?'<div class="sumline"><span>'+esc(discountLabel(S.disc))+'</span><span>-'+naira(discountOf(S.disc,total()))+'</span></div>':'')+(isFree()?'':'<div class="sumline"><span>Booking fee</span><span>'+(e.absorb?'Included':naira(fee()))+'</span></div>')+'<div class="sumline sumtotal"><span>Total</span><span>'+money()+'</span></div>'+action+
-    (S.stage==='details'?'<p class="hint">'+(RF&&anyQs()?'Complete every ticket form to continue to the registration form.':'Complete every ticket form to continue to payment.')+'</p>':'')+(S.stage==='form'?'<p class="hint">Fill the form for every person to continue to payment.</p>':'')+'</aside>';
+    (S.disc&&total()?'<div class="sumline"><span>'+esc(discountLabel(S.disc))+'</span><span>-'+naira(discountOf(S.disc,total()))+'</span></div>':'')+(isFree()?'':'<div class="sumline"><span>Booking fee</span><span>'+(e.absorb?'Included':naira(fee()))+'</span></div>')+'<div class="sumline sumtotal"><span>Total</span><span>'+money()+'</span></div>'+action+'</aside>';
   }
   function chooseHtml(){
     return '<h1 class="display">'+esc(e.name)+'</h1><p class="sub2">'+dstr(e)+', '+esc(meta(e))+'</p>'+
@@ -579,7 +589,7 @@ function renderCheckout(e){
   }
   function seatHtml(){var needed=reservedCount();if(!needed)return '';if(S.seatLoading)return '<section class="buyer-seats"><h3>Choose your seats</h3><p class="hint">Loading the live seating map…</p></section>';if(S.seatError)return '<section class="buyer-seats"><h3>Choose your seats</h3><p class="payerr">'+esc(S.seatError)+'</p><button class="btn btn-line" type="button" id="seat-retry">Try again</button></section>';if(!S.seatData)return '<section class="buyer-seats"><h3>Choose your seats</h3><p class="hint">Loading the live seating map…</p></section>';
     var wanted=reservedTicketIds(),groups={};S.seatData.forEach(function(s){if(!wanted[String(s.ticket_id)])return;var key=s.section||'Seating';(groups[key]||(groups[key]=[])).push(s)});var selected={};S.seats.forEach(function(id){selected[id]=1});
-    return '<section class="buyer-seats"><div class="buyer-seat-head"><div><h3>Choose your seats</h3><p>'+S.seats.length+' of '+needed+' selected</p></div><div class="buyer-seat-legend"><span><i></i>Available</span><span><i class="selected"></i>Selected</span><span><i class="reserved"></i>Reserved or sold</span></div></div>'+Object.keys(groups).map(function(name){var rows={};groups[name].forEach(function(s){(rows[s.row||'Area']||(rows[s.row||'Area']=[])).push(s)});return '<div class="buyer-section"><h4>'+esc(name)+'</h4>'+Object.keys(rows).map(function(row){return '<div class="buyer-row"><b>'+esc(row)+'</b><div>'+rows[row].map(function(s){var on=selected[s.id],off=s.status!=='available'&&!on,price=+s.price||0,label=(s.section||'')+' row '+(s.row||'')+' seat '+s.label+', '+naira(price)+', '+(on?'selected':s.status);return '<button type="button" class="buyer-seat'+(on?' selected':'')+'" data-seat="'+s.id+'" data-ticket="'+s.ticket_id+'"'+(off?' disabled':'')+' aria-pressed="'+(on?'true':'false')+'" aria-label="'+esc(label)+'"><b>'+esc(s.label)+'</b><small>'+naira(price)+'</small></button>'}).join('')+'</div></div>'}).join('')+'</div>'}).join('')+'</section>';
+    return '<section class="buyer-seats"><div class="buyer-seat-head"><div><h3>Choose your seats</h3><p>'+S.seats.length+' of '+needed+' selected</p></div><div class="buyer-seat-legend"><span><i></i>Available</span><span><i class="selected"></i>Selected</span><span><i class="reserved"></i>Reserved or sold</span></div></div>'+Object.keys(groups).map(function(name){var rows={};groups[name].forEach(function(s){(rows[s.row||'Area']||(rows[s.row||'Area']=[])).push(s)});return '<div class="buyer-section"><h4>'+esc(name)+'</h4>'+Object.keys(rows).map(function(row){return '<div class="buyer-row"><b>'+esc(row)+'</b><div>'+rows[row].map(function(s){var on=selected[s.id],off=s.status!=='available'&&!on,price=seatPrice(s),label=(s.section||'')+' row '+(s.row||'')+' seat '+s.label+', '+naira(price)+', '+(on?'selected':s.status);return '<button type="button" class="buyer-seat'+(on?' selected':'')+'" data-seat="'+s.id+'" data-ticket="'+s.ticket_id+'"'+(off?' disabled':'')+' aria-pressed="'+(on?'true':'false')+'" aria-label="'+esc(label)+'"><b>'+esc(s.label)+'</b><small>'+naira(price)+'</small></button>'}).join('')+'</div></div>'}).join('')+'</div>'}).join('')+'</section>';
   }
   function loadSeats(){if(S.seatLoading||S.seatData||!reservedCount())return;S.seatLoading=true;fetch('/tica-api/events/'+e.id+'/seats',{credentials:'same-origin',headers:{Accept:'application/json'}}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||'The seating map is unavailable.');return j})}).then(function(j){S.seatLoading=false;S.seatData=j.seats||[];draw()},function(er){S.seatLoading=false;S.seatError=er.message||'The seating map is unavailable.';draw()})}
   function field(i,k,label,type,ac,hint){
@@ -631,9 +641,9 @@ function renderCheckout(e){
       if(!hasQs(i))return '';
       if(i===S.fopen){
         var last=i===lastQ(),nq=-1;for(var k=i+1;k<n;k++)if(hasQs(k)){nq=k;break}
-        var next=!last?'Continue to person '+(nq+1):(isFree()?(n===1?'Get my free ticket':'Get my free tickets'):'Continue to secure payment');
+        var next=!last?'Continue to person '+(nq+1):paymentLabel();
         return '<form class="pform rform open" data-i="'+i+'" novalidate><h3>'+head+'</h3>'+qsFor(i).map(function(q){return qHtml(i,q)}).join('')+(last?consentHtml():'')+
-        '<button class="btn btn-hot" type="submit">'+next+'</button>'+
+        '<button class="btn btn-hot" type="submit"'+(last?' data-checkout-payment':'')+'>'+next+'</button>'+
         (last?'<p class="paylegal">By continuing, you agree to TICA\'s <a href="/policies/tickets">terms</a> and <a href="/policies/refunds">refund policy</a>.</p><p class="hint checkout-status" id="pay-msg" role="status"></p>':'')+'</form>';
       }
       if(fDone(i))return '<div class="pform done"><div><h3>'+head+'</h3><p>Form complete</p></div><button class="editbtn" type="button" data-fedit="'+i+'" aria-label="Edit the form for person '+(i+1)+'">Edit</button></div>';
@@ -684,14 +694,15 @@ function renderCheckout(e){
     sl.map(function(tier,i){
       var sm=meta[i],head=word+' '+(i+1)+' of '+sl.length+'<span>'+esc(tier)+(sm.size>1?' · Admits '+sm.size:'')+(i===0?', buyer':'')+'</span>',p=S.people[i];
       if(i===S.open){
-        var next=i<sl.length-1?'Continue to '+word.toLowerCase()+' '+(i+2):RF&&anyQs()?'Continue to registration form':(isFree()?(sl.length===1?'Get my free ticket':'Get my free tickets'):'Continue to secure payment');
+        var last=i===sl.length-1&&!(RF&&anyQs());
+        var next=i<sl.length-1?'Continue to '+word.toLowerCase()+' '+(i+2):last?paymentLabel():'Continue to registration form';
         return '<form class="pform open" data-i="'+i+'" novalidate><h3>'+head+'</h3>'+
         (i===0?'<p class="hint top">We\'ll send your ticket and receipt to this email.</p>':'')+
         field(i,'name','Full name','text',i===0?'name':'off')+
         '<div class="two">'+(i===0?field(i,'email','Email address','email','email')+field(i,'phone','Phone number','tel','tel'):field(i,'email','Email address (optional)','email','off','Leave blank to send this pass to the buyer.')+'<div></div>')+'</div>'+
         (e.question?field(i,'answer',esc(e.question),'text','off'):'')+
-        '<button class="btn btn-hot" type="submit">'+next+'</button>'+
-        (i===sl.length-1&&!(RF&&anyQs())?'<p class="paylegal">By continuing, you agree to TICA\'s <a href="/policies/tickets">terms</a> and <a href="/policies/refunds">refund policy</a>.</p><p class="hint checkout-status" id="pay-msg" role="status"></p>':'')+'</form>';
+        '<button class="btn btn-hot" type="submit"'+(last?' data-checkout-payment':'')+'>'+next+'</button>'+
+        (last?'<p class="paylegal">By continuing, you agree to TICA\'s <a href="/policies/tickets">terms</a> and <a href="/policies/refunds">refund policy</a>.</p><p class="hint checkout-status" id="pay-msg" role="status"></p>':'')+'</form>';
       }
       if(p&&p.done)return '<div class="pform done"><div><h3>'+head+'</h3><p>'+(p.name?esc(p.name)+(p.email?', '+esc(p.email):', sent to buyer'):'Pass kept with the buyer')+'</p></div><button class="editbtn" type="button" data-edit="'+i+'" aria-label="Edit ticket '+(i+1)+'">Edit</button></div>';
       return '<div class="pform later"><h3>'+head+'</h3></div>';
@@ -710,6 +721,26 @@ function renderCheckout(e){
     bind();
     if(S.stage==='choose'){cdTick();loadSeats()}
     if(focusSel){var f=view.querySelector(focusSel);if(f)f.focus()}
+  }
+  function watchEarlyBirdExpiry(){
+    var expires=(e.tierInfo||[]).filter(earlyBirdActive).map(function(info){return info.earlyBirdEnds});
+    if(!expires.length)return;
+    checkoutPriceTimer=setTimeout(function(){
+      if(!view.isConnected||view.closest('[hidden]'))return;
+      if(S.stage==='choose'){
+        var focused=document.activeElement,selector=null;
+        if(focused.matches('.buyer-seat'))selector='.buyer-seat[data-seat="'+focused.dataset.seat+'"]';
+        if(focused.matches('.stepper button'))selector='.stepper button[data-i="'+focused.dataset.i+'"][data-d="'+focused.dataset.d+'"]';
+        if(focused.id==='to-details')selector='#to-details';
+        draw(selector);
+      }else{
+        view.querySelector('.summary').outerHTML=summary();
+        var payment=view.querySelector('[data-checkout-payment]:enabled');
+        if(payment)payment.textContent=paymentLabel();
+        cdTick();
+      }
+      watchEarlyBirdExpiry();
+    }, Math.min(2147483647, Math.max(0,Math.min.apply(null,expires)-Date.now())));
   }
   /* Tica: hand the order to the server, then go to the chosen gateway or the confirmation page. */
   function place(onFail){
@@ -788,6 +819,7 @@ function renderCheckout(e){
     })});
   }
   draw(S.stage==='details'?'.pform.open input':null);
+  watchEarlyBirdExpiry();
 }
 
 /* order confirmation */
@@ -2486,9 +2518,10 @@ function drawPromote(){
   var plans=prPlans();
   $('pv-feat-from').textContent=plans.length?'Get your event featured across TICA, from '+prMoney(plans[0].price,plans[0].currency):'Get your event featured across TICA';
   $('pv-package-cards').innerHTML=plans.length?plans.map(function(plan){
+    var included=(plan.placementLabels||[]).concat(plan.benefits||[]);
     return '<article class="pv-package-card"><div class="pv-package-heading"><h3>'+esc(plan.name)+'</h3><strong>'+esc(prMoney(plan.price,plan.currency))+'</strong></div>'+
       '<p>'+esc(plan.days+(plan.days===1?' day':' days'))+(plan.description?' · '+esc(plan.description):'')+'</p>'+
-      (plan.benefits&&plan.benefits.length?'<ul>'+plan.benefits.map(function(benefit){return '<li>'+esc(benefit)+'</li>'}).join('')+'</ul>':'')+
+      (included.length?'<ul>'+included.map(function(benefit){return '<li>'+esc(benefit)+'</li>'}).join('')+'</ul>':'')+
       '<button class="t-btn t-btn--secondary" type="button" data-select-promotion-plan="'+plan.id+'" aria-label="Choose plan: '+esc(plan.name)+'">Choose plan</button></article>';
   }).join(''):'<div class="pv-empty"><b>No promotion plans available right now</b></div>';
   drawCampaigns();
@@ -2525,7 +2558,7 @@ function prFeatStep(n){PR.fstep=n;var labels=['','Where','Which event and when',
   if(n===2){$('od-package-summary').textContent=prPlan()?'Runs for '+prPlan().days+' days: '+prRun()+'.':''}
   if(n===3){var p=prPlan(),e=evById(+$('od-promo-event').value);
     $('pr-feat-card').innerHTML='<span>'+esc(p.name)+'</span><b>'+esc(e?e.name:'Your event')+'</b><small>'+esc(e?[e.date,e.city].filter(Boolean).join(' · '):'')+'</small>';
-    $('pr-feat-sum').innerHTML='<div><dt>Placement</dt><dd>'+esc(p.name)+'</dd></div><div><dt>Dates</dt><dd>'+esc(prRun())+' · '+p.days+' days</dd></div><div class="pv-sum__total"><dt>Total</dt><dd>'+esc(prMoney(p.price,p.currency))+'</dd></div>';
+    $('pr-feat-sum').innerHTML='<div><dt>Placements</dt><dd>'+esc((p.placementLabels||[]).join(', ')||p.name)+'</dd></div><div><dt>Dates</dt><dd>'+esc(prRun())+' · '+p.days+' days</dd></div><div class="pv-sum__total"><dt>Total</dt><dd>'+esc(prMoney(p.price,p.currency))+'</dd></div>';
     $('pr-feat-note').textContent=p.approvalRequired?'We check every placement before it goes live. If we can’t approve it, your payment is refunded.':'It starts on the date you chose once payment is confirmed.';
     $('pr-f-pay').textContent=p.price>0?'Pay '+prMoney(p.price,p.currency):'Send for review'}}
 function prOpenFeatured(planId){var plans=prPlans(),f=$('od-promo-f');f.reset();PR.created=null;

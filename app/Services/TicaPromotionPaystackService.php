@@ -134,10 +134,11 @@ class TicaPromotionPaystackService
                     'currency_symbol' => TicaCurrency::symbol($campaign->currency), 'currency_symbol_position' => 'left',
                 ]
             );
+            $requiresApproval = $campaign->requiresApproval($plan);
             $campaign->forceFill([
                 'payment_transaction_id' => $transaction->id, 'payment_reference' => $lockedIntent->reference,
-                'payment_status' => 'paid', 'status' => $plan->approval_required ? 'pending_review' : ($campaign->starts_at?->isFuture() ? 'scheduled' : 'approved'),
-                'paid_at' => now(), 'approved_at' => $plan->approval_required ? null : now(),
+                'payment_status' => 'paid', 'status' => $requiresApproval ? 'pending_review' : ($campaign->starts_at?->isFuture() ? 'scheduled' : 'approved'),
+                'paid_at' => now(), 'approved_at' => $requiresApproval ? null : now(),
             ])->save();
             $lockedIntent->forceFill([
                 'status' => 'completed', 'gateway_transaction_id' => (string) ($gatewayData['id'] ?? ''),

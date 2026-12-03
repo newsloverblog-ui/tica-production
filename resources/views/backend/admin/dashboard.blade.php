@@ -70,7 +70,7 @@
     $can('Organizer Mangement') ? [__('Identity checks'), $queues['kyc']['count'], route('admin.organizer_kyc.index', ['status' => 'pending']), 'fa-id-card'] : null,
     $can('Organizer Mangement') ? [__('Organisers to approve'), $queues['approvals']['count'], route('admin.organizer_management.registered_organizer'), 'fa-user-check'] : null,
     $can('Organizer Mangement') ? [__('Organiser upgrade requests'), $queues['organizer_upgrades']['count'], route('admin.organizer_upgrades.index'), 'fa-user-check'] : null,
-    $can('Advertise') ? [__('Promotions and pixels to review'), $queues['promotions']['count'] + $queues['pixels']['count'], route('admin.advertise.tica_promotions', ['section' => 'queue']), 'fa-bullhorn'] : null,
+    $can('Advertise') ? [__('Promotions and pixels to review'), $queues['promotions']['count'] + $queues['pixels']['count'], route('admin.advertise.tica_promotions') . '#promotion-approvals', 'fa-bullhorn'] : null,
     $can('Support Ticket') ? [__('Open support requests'), $queues['support']['count'], route('admin.support_tickets', ['status' => 1]), 'fa-comments'] : null,
   ]);
   $open = array_filter($waiting, fn ($item) => $item[1] > 0);

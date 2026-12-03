@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="{{ str_replace('_', '-', app()->getLocale() === 'admin' ? ($defaultLang?->code ?? 'en') : app()->getLocale()) }}">
   <head>
     {{-- required meta tags --}}
     <meta http-equiv="Content-Type" content="text/html" charset="UTF-8">

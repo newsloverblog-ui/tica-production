@@ -1,5 +1,5 @@
 @php($isConfirmation = $message['kind'] === \App\Support\LifecycleMailCatalog::BUYER_ORDER_CONFIRMATION)
-@php($confirmationColor = $isConfirmation ? \App\Support\TicaSite::get('branding')['primary_color'] : null)
+@php($confirmationColor = $isConfirmation ? \App\Support\EmailDesign::PRIMARY : null)
 @extends('emails.layout', [
   'subject' => $message['subject'],
   'preheader' => $message['preheader'],
@@ -42,11 +42,11 @@
     @if($message['old_date'] || $message['new_date'])
       <div style="margin:18px 0;padding:14px 16px;border-radius:8px;background-color:#F3F6FB">
         @if($message['old_date'])<div style="color:#526079;text-decoration:line-through">{{ $message['old_date'] }}</div>@endif
-        @if($message['new_date'])<div style="color:#0B2447;font-size:19px;font-weight:800">{{ $message['new_date'] }}</div>@endif
+        @if($message['new_date'])<div style="color:#0B2447;font-size:18px;font-weight:600">{{ $message['new_date'] }}</div>@endif
       </div>
     @endif
     @if($message['code'])
-      <div style="margin:18px 0;padding:14px;text-align:center;border:1px dashed #E39A55;border-radius:8px;background-color:#FEF7EE;color:#0B2447;font-size:30px;font-weight:800;letter-spacing:6px" class="code">{{ $message['code'] }}</div>
+      <div style="margin:18px 0;padding:14px;text-align:center;border:1px dashed #E39A55;border-radius:8px;background-color:#FEF7EE;color:#0B2447;font-size:28px;font-weight:650;letter-spacing:.12em" class="code">{{ $message['code'] }}</div>
     @endif
     @if(!empty($message['steps']))
       <ol style="margin:18px 0;padding-left:24px">
@@ -67,7 +67,7 @@
       @include('emails.partials.action', ['action' => $message['primary_action']])
     @endif
     @if($message['secondary_action'])
-      <a href="{{ $message['secondary_action']['url'] }}" style="display:inline-block;margin:4px 0;padding:10px 12px;color:#2E4FD8;font-size:13px;font-weight:700;text-decoration:underline">{{ $message['secondary_action']['label'] }}</a>
+      <a href="{{ $message['secondary_action']['url'] }}" style="display:inline-block;margin:4px 0;padding:10px 12px;color:{{ \App\Support\EmailDesign::PRIMARY }};font-size:14px;font-weight:600;text-decoration:underline">{{ $message['secondary_action']['label'] }}</a>
     @endif
   @endif
 

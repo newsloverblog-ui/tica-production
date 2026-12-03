@@ -5,10 +5,15 @@ namespace Tests\Unit;
 use App\Jobs\SendApplicationMailDelivery;
 use App\Models\ApplicationMailDelivery;
 use App\Models\Event;
+use App\Models\Event\Booking;
+use App\Models\Event\EventContent;
+use App\Models\Organizer;
 use App\Services\LifecycleMailService;
+use App\Services\OrganizerLifecycleNotifications;
 use App\Support\LifecycleMailCatalog;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class LifecycleMailServiceTest extends TestCase
@@ -30,9 +35,9 @@ class LifecycleMailServiceTest extends TestCase
 
     public function test_catalog_contains_every_requested_buyer_and_organizer_flow(): void
     {
-        $this->assertCount(20, LifecycleMailCatalog::kinds());
+        $this->assertCount(22, LifecycleMailCatalog::kinds());
         $this->assertSame(10, collect(LifecycleMailCatalog::kinds())->filter(fn ($kind) => str_starts_with($kind, 'buyer.'))->count());
-        $this->assertSame(10, collect(LifecycleMailCatalog::kinds())->filter(fn ($kind) => str_starts_with($kind, 'organizer.'))->count());
+        $this->assertSame(12, collect(LifecycleMailCatalog::kinds())->filter(fn ($kind) => str_starts_with($kind, 'organizer.'))->count());
 
         foreach (LifecycleMailCatalog::kinds() as $kind) {
             $message = LifecycleMailCatalog::compose($kind, [
@@ -64,8 +69,9 @@ class LifecycleMailServiceTest extends TestCase
 
         $this->assertStringContainsString('tica', $html);
         $this->assertStringContainsString('Let the night begin.', $html);
-        $this->assertStringContainsString('font-size:32px;font-weight:600', $html);
-        $this->assertStringContainsString('font-size:30px;font-weight:600', $html);
+        $this->assertStringContainsString('font-size:30px;font-weight:650', $html);
+        $this->assertStringContainsString('font-size:22px;font-weight:650', $html);
+        $this->assertStringContainsString('bgcolor="#2F5BD8"', $html);
         $this->assertStringContainsString('bgcolor="#EBF1FE"', $html);
         $this->assertStringNotContainsString('#EAF6EC', $html);
         $this->assertStringContainsString('Hi Ada, your booking for Tica Live is confirmed.', $html);
@@ -110,5 +116,54 @@ class LifecycleMailServiceTest extends TestCase
         $this->assertStringNotContainsString('organizer@example.com', (string) $raw->recipient_email);
         $this->assertStringNotContainsString('Tica Live', (string) $raw->body);
         Queue::assertPushed(SendApplicationMailDelivery::class, 1);
+    }
+
+    public function test_organizer_is_notified_for_draft_creation_and_once_when_published(): void
+    {
+        $organizer = new Organizer(['username' => 'Tica events', 'email' => 'organizer@example.com']);
+        $event = new Event(['organizer_id' => 14, 'status' => 0]);
+        $event->id = 42;
+        $event->setRelation('organizer', $organizer);
+        $event->setRelation('information', new EventContent(['title' => 'Tica Live', 'slug' => 'tica-live']));
+        $notifications = app(OrganizerLifecycleNotifications::class);
+
+        $notifications->eventAdded($event);
+        $event->status = 1;
+        $notifications->eventAdded($event);
+        $notifications->eventAdded($event);
+
+        $this->assertSame(
+            ['Tica Live was saved as a draft', 'Tica Live is live'],
+            ApplicationMailDelivery::query()->orderBy('id')->pluck('subject')->all()
+        );
+        Queue::assertPushed(SendApplicationMailDelivery::class, 2);
+    }
+
+    public function test_paid_order_always_notifies_organizer_once(): void
+    {
+        Schema::create('booking_tickets', function ($table) {
+            $table->id();
+            $table->unsignedBigInteger('booking_id');
+        });
+        $organizer = new Organizer(['username' => 'Tica events', 'email' => 'organizer@example.com']);
+        $organizer->forceFill(['notification_preferences' => ['notify_sale' => false]]);
+        $booking = new Booking(['organizer_id' => 14, 'price' => 2000, 'quantity' => 2, 'paymentStatus' => 'pending']);
+        $booking->id = 72;
+        $booking->setRelation('organizer', $organizer);
+        $booking->setRelation('event', new EventContent(['title' => 'Tica Live']));
+        $notifications = app(OrganizerLifecycleNotifications::class);
+
+        $notifications->sale($booking);
+        $this->assertDatabaseCount('application_mail_deliveries', 0);
+
+        $booking->paymentStatus = 'completed';
+        $notifications->sale($booking);
+        $notifications->sale($booking);
+
+        $delivery = ApplicationMailDelivery::query()->sole();
+        $this->assertSame('organizer.new_sale', $delivery->kind);
+        $this->assertSame('organizer@example.com', $delivery->recipient_email);
+        $this->assertStringContainsString('New ticket sale for Tica Live', $delivery->subject);
+        $this->assertStringContainsString('₦2,000.00', $delivery->body);
     }
 }
