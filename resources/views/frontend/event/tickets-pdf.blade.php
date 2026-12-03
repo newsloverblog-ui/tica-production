@@ -18,7 +18,6 @@
     .admission-ticket__type, .admission-ticket__label { font-size: 8pt; text-transform: uppercase; letter-spacing: 1.4pt; font-weight: bold; }
     .admission-ticket__type { color: #2c55d3; }
     .admission-ticket__label { font-size: 11pt; }
-    .admission-ticket__group { color: #465065; font-size: 8pt; font-weight: bold; }
     .admission-ticket__stub { vertical-align: middle; background: #f7f3ed; border-left: 2pt dashed #978d82; border-radius: 0 13pt 13pt 0; padding: 12pt; width: 22%; text-align: center; overflow-wrap: break-word; }
     .admission-ticket__scan { margin-top: 10pt; }
     .admission-ticket__qr { padding: 6pt; background: #fff; width: 105pt; height: 105pt; }

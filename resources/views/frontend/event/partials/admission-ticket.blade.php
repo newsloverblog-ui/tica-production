@@ -14,7 +14,7 @@
     'venue' => [__('Venue'), $show('venue') ? $event['venue'] : null],
   ], static fn ($field) => filled($field[1]));
   $artwork = $event['artwork'];
-  $groupSize = (int) $ticket->admission_group_size;
+  $admissionCount = $ticket->admissionCount($booking);
   $number = filled($ticket->ticket_number) ? $ticket->ticket_number : null;
   $reference = $number ?? ($booking->order_reference . '-' . $ticket->sequence);
   $seating = array_filter([
@@ -48,10 +48,7 @@
       <td class="admission-ticket__stub">
         <div class="admission-ticket__entry">
           <div class="admission-ticket__pass">
-            <p class="admission-ticket__label">{{ __('Admit one') }}</p>
-            @if ($groupSize > 1)
-              <p class="admission-ticket__group">{{ __('Group ticket · admits :count total', ['count' => $groupSize]) }}</p>
-            @endif
+            <p class="admission-ticket__label">{{ $admissionCount === 1 ? __('Admit one') : __('Admit :count', ['count' => $admissionCount]) }}</p>
             @if ($show('status'))
               <p @class(['admission-ticket__status', 'admission-ticket__status--active' => $ticket->status === 'issued'])>{{ $status }}</p>
             @endif
@@ -75,7 +72,7 @@
           <div class="admission-ticket__scan">
             @if ($ticket->qr_data_uri)
               <img class="admission-ticket__qr" src="{{ $ticket->qr_data_uri }}" width="146" height="146" alt="{{ __('Ticket QR code') }}">
-              <p class="admission-ticket__hint">{{ $groupSize > 1 ? __('One QR per guest') : __('Show this QR code at entry') }}</p>
+              <p class="admission-ticket__hint">{{ $admissionCount > 1 ? __('Arrive together and show this QR code once.') : __('Show this QR code at entry') }}</p>
             @elseif (!$show('status'))
               <p class="admission-ticket__hint">{{ $status }}</p>
             @endif

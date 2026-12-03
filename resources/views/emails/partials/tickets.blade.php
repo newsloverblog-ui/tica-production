@@ -5,6 +5,9 @@
       <tr>
         <td style="padding:12px;color:#0B2447;font-size:14px;overflow-wrap:anywhere">
           <strong style="font-weight:{{ empty($isConfirmation) ? 700 : 600 }}">{{ $ticket['label'] ?? ('Ticket '.$loop->iteration) }}</strong>
+          @if(($ticket['admissions'] ?? 1) > 1)
+            <div style="color:#526079;font-size:12px">{{ __('Admit :count', ['count' => $ticket['admissions']]) }}</div>
+          @endif
           @if(!empty($ticket['holder']))<div style="color:#526079;font-size:12px">{{ $ticket['holder'] }}</div>@endif
           @if(!empty($ticket['reference']))<div style="color:#526079;font-size:12px">{{ $ticket['reference'] }}</div>@endif
         </td>

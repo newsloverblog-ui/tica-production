@@ -107,6 +107,8 @@ class EventRegistrationInvoiceService
                     'title' => $variationName ? $ticket->title.' — '.$variationName : $ticket->title,
                     'variation_name' => $variationName,
                     'quantity' => (int) $quantity, 'unit_price' => $unitPrice, 'amount' => $amount,
+                    'admissions_per_ticket' => $ticket->event_type === 'online' || $ticket->seating_mode === 'reserved'
+                        ? 1 : $ticket->admitsPerTicket(),
                 ];
                 $selections[] = [
                     'ticket_id' => $ticket->id,
@@ -199,19 +201,21 @@ class EventRegistrationInvoiceService
             );
 
             $nameParts = preg_split('/\s+/', trim((string) $submission->primary_name), 2) ?: [];
+            $selections = array_map(fn (array $item): array => [
+                'ticket_id' => $item['ticket_id'], 'name' => $item['variation_name'],
+                'qty' => $item['quantity'], 'price' => $item['unit_price'],
+                'admissions_per_ticket' => $item['admissions_per_ticket'] ?? null,
+            ], $locked->line_items);
             $booking = Booking::create([
                 'customer_id' => $submission->customer_id, 'booking_id' => (string) Str::uuid(),
                 'event_id' => $locked->event_id, 'organizer_id' => $organizerId,
                 'ticket_id' => count($locked->line_items) === 1 ? $locked->line_items[0]['ticket_id'] : null,
                 'fname' => $nameParts[0] ?? 'Registrant', 'lname' => $nameParts[1] ?? '',
                 'email' => $submission->primary_email, 'phone' => '',
-                'variation' => json_encode(array_map(fn (array $item): array => [
-                    'ticket_id' => $item['ticket_id'], 'name' => $item['variation_name'],
-                    'qty' => $item['quantity'], 'price' => $item['unit_price'],
-                ], $locked->line_items)),
+                'variation' => json_encode($selections),
                 'price' => $locked->total, 'tax' => $locked->tax, 'commission' => $locked->commission,
                 'tax_percentage' => 0, 'commission_percentage' => 0,
-                'quantity' => TicketIssuanceService::peopleFor(array_map(fn (array $item): array => ['ticket_id' => $item['ticket_id'], 'qty' => $item['quantity']], $locked->line_items), (int) $submission->attendee_count),
+                'quantity' => TicketIssuanceService::peopleFor($selections, (int) $submission->attendee_count),
                 'discount' => 0, 'early_bird_discount' => 0,
                 'currencyText' => $locked->currency, 'currencyTextPosition' => 'right',
                 'currencySymbol' => $locked->currency_symbol, 'currencySymbolPosition' => 'left',

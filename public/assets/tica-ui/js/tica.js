@@ -540,7 +540,7 @@ function renderCheckout(e){
   if(pend&&(!HOLD||HOLD.slug!==e.slug||HOLD.end<Date.now()))HOLD={slug:e.slug,end:Date.now()+600000};
   var guestOk=!!(TICA_DATA.currency&&TICA_DATA.currency.guestCheckout);
   var S={login:(!guestOk&&!(window.TICA_USER&&TICA_USER.email))?'id':null,loginId:'',stage:pend?'details':'choose',qty:pend?pend.qty.slice():e.tiers.map(function(){return 0}),people:pend?pend.people.slice():[],open:0,err:{},disc:pend?pend.disc:null,date:pend&&pend.date||(e.dates&&e.dates[0]?e.dates[0].value:''),submission:checkoutSubmissionId(e.slug,pend&&pend.submission),seats:[],seatData:null,seatLoading:false,seatError:''};
-  if(pend){var _n=pend.qty.reduce(function(a,b,i){return a+b*Math.max(1,+(((e.tierInfo||[])[i]||{}).admits)||1)},0);S.people=S.people.slice(0,_n);S.open=S.people.filter(function(p){return p.done}).length;if(S.open>=_n)S.open=_n-1}
+  if(pend){var _n=pend.qty.reduce(function(a,b){return a+b},0);S.people=S.people.slice(0,_n);S.open=S.people.filter(function(p){return p.done}).length;if(S.open>=_n)S.open=_n-1}
   var view=$('checkout-view');
   /* Tica: free means the chosen tickets cost nothing, not that every ticket type is free. */
   function seatById(id){return (S.seatData||[]).filter(function(s){return +s.id===+id})[0]}
@@ -549,7 +549,7 @@ function renderCheckout(e){
   function isFree(){return count()>0?total()<=0:e.tiers.every(function(t,i){return tierPrice(e,i)===0})}
   /* One slot per person: a group ticket (a table for 10) gives 10 slots, each with its own pass. */
   function admitsOf(i){return Math.max(1,+(tierInfo(i).admits)||1)}
-  function slotMeta(){var a=[];S.qty.forEach(function(q,i){var n=admitsOf(i);for(var k=0;k<q;k++)for(var m=0;m<n;m++)a.push({tier:e.tiers[i][0],ticketId:tierInfo(i).ticketId,size:n,member:m,group:k})});return a}
+  function slotMeta(){var a=[];S.qty.forEach(function(q,i){var n=admitsOf(i);for(var k=0;k<q;k++)a.push({tier:e.tiers[i][0],ticketId:tierInfo(i).ticketId,size:n})});return a}
   function slots(){return slotMeta().map(function(s){return s.tier})}
   function persons(){return slotMeta().length}
   function hasGroups(){return S.qty.some(function(q,i){return q>0&&admitsOf(i)>1})}
@@ -679,17 +679,16 @@ function renderCheckout(e){
       '<p class="acct-note">No password needed. Your tickets stay held while you log in.'+(codeStep?'':'')+'</p></div></form>';
   }
   function detailsHtml(){
-    var sl=slots(),meta=slotMeta(),grp=hasGroups(),word=grp?'Person':'Ticket';
-    return '<button class="backlink" type="button" id="back-choose">Back to tickets</button><h1 class="display">Who\'s attending?</h1><p class="sub2">'+(grp?'Each person gets their own QR code. Add their name and email, or keep their pass with you. ':'Fill in one form for each ticket. ')+(sl.length>1?'The next form opens when you finish this one.':'')+'</p>'+acctHtml()+(S.mode==='login'&&!(window.TICA_USER&&window.TICA_USER.email)?'':'<div class="stackforms">')+
+    var sl=slots(),meta=slotMeta(),grp=hasGroups(),word='Ticket';
+    return '<button class="backlink" type="button" id="back-choose">Back to tickets</button><h1 class="display">Who\'s attending?</h1><p class="sub2">'+(grp?'Each ticket has one QR code. Guests on a group ticket should arrive together. ':'Fill in one form for each ticket. ')+(sl.length>1?'The next form opens when you finish this one.':'')+'</p>'+acctHtml()+(S.mode==='login'&&!(window.TICA_USER&&window.TICA_USER.email)?'':'<div class="stackforms">')+
     sl.map(function(tier,i){
-      var sm=meta[i],guest=sm.size>1&&sm.member>0,head=word+' '+(i+1)+' of '+sl.length+'<span>'+esc(tier)+(sm.size>1?', person '+(sm.member+1)+' of '+sm.size:'')+(i===0?', buyer':'')+'</span>',p=S.people[i];
+      var sm=meta[i],head=word+' '+(i+1)+' of '+sl.length+'<span>'+esc(tier)+(sm.size>1?' · Admits '+sm.size:'')+(i===0?', buyer':'')+'</span>',p=S.people[i];
       if(i===S.open){
         var next=i<sl.length-1?'Continue to '+word.toLowerCase()+' '+(i+2):RF&&anyQs()?'Continue to registration form':(isFree()?(sl.length===1?'Get my free ticket':'Get my free tickets'):'Continue to secure payment');
         return '<form class="pform open" data-i="'+i+'" novalidate><h3>'+head+'</h3>'+
-        (i===0?'<p class="hint top">We\'ll send all tickets and your receipt to this email.</p>':'')+
-        field(i,'name',guest?'Full name (optional)':'Full name','text',i===0?'name':'off',guest?'Leave blank to keep this pass with you.':'')+
+        (i===0?'<p class="hint top">We\'ll send your ticket and receipt to this email.</p>':'')+
+        field(i,'name','Full name','text',i===0?'name':'off')+
         '<div class="two">'+(i===0?field(i,'email','Email address','email','email')+field(i,'phone','Phone number','tel','tel'):field(i,'email','Email address (optional)','email','off','Leave blank to send this pass to the buyer.')+'<div></div>')+'</div>'+
-        (guest&&sm.member<sm.size-1?'<button class="lk-btn pv-keep" type="button" data-keep="'+i+'">Keep the remaining passes for this '+esc(tier)+' with me</button>':'')+
         (e.question?field(i,'answer',esc(e.question),'text','off'):'')+
         '<button class="btn btn-hot" type="submit">'+next+'</button>'+
         (i===sl.length-1&&!(RF&&anyQs())?'<p class="paylegal">By continuing, you agree to TICA\'s <a href="/policies/tickets">terms</a> and <a href="/policies/refunds">refund policy</a>.</p><p class="hint checkout-status" id="pay-msg" role="status"></p>':'')+'</form>';
@@ -766,22 +765,13 @@ function renderCheckout(e){
 
     var bc=$('back-choose');if(bc)bc.addEventListener('click',function(){PENDING={slug:e.slug,qty:S.qty.slice(),disc:S.disc,date:S.date,people:S.people.slice(),submission:S.submission};go(eventPath(e))});
     view.querySelectorAll('[data-edit]').forEach(function(b){b.addEventListener('click',function(){S.open=+b.dataset.edit;S.err={};draw('.pform.open input')})});
-    /* A group ticket: keep the remaining passes with the buyer in one tap. */
-    view.querySelectorAll('[data-keep]').forEach(function(b){b.addEventListener('click',function(){var i=+b.dataset.keep,meta=slotMeta(),f=b.closest('form'),me=meta[i],nm=(f.elements.name&&f.elements.name.value.trim())||'',em=(f.elements.email&&f.elements.email.value.trim())||'';
-      if(nm&&nm.length<2){S.err={};S.err[i]={name:'Enter this person\'s full name, or leave it blank.'};draw('.pform.open [aria-invalid=true]');return}
-      if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){S.err={};S.err[i]={email:'Enter a valid email address, or leave it blank.'};draw('.pform.open [aria-invalid=true]');return}
-      for(var k=i;k<meta.length&&meta[k].group===me.group&&meta[k].tier===me.tier&&meta[k].member>=me.member;k++){var prev=S.people[k]||{};S.people[k]=Object.assign(prev,k===i?{name:nm,email:em}:{name:prev.name||'',email:prev.email||''},{done:true})}
-      S.err={};var nxt=-1;for(var j=0;j<persons();j++){if(!(S.people[j]&&S.people[j].done)){nxt=j;break}}
-      if(nxt===-1){if(RF&&anyQs()){toForm();return}S.open=persons()-1;draw('.pform.open [type=submit]');return}
-      S.open=nxt;draw('.pform.open input')})});
     bindForm();
     view.querySelectorAll('form.pform:not(.rform)').forEach(function(f){f.addEventListener('submit',function(ev){
       ev.preventDefault();
       var i=+f.dataset.i,g=function(k){var x=f.elements[k];return x?x.value.trim():''},p={name:g('name'),email:g('email'),phone:g('phone'),answer:g('answer')},er={};
       if(e.question&&!p.answer)er.answer='Answer the question for this ticket.';
 
-      var gm=slotMeta()[i]||{},optional=gm.size>1&&gm.member>0;
-      if(!(optional&&p.name==='')&&p.name.length<2)er.name='Enter this person\'s full name.';
+      if(p.name.length<2)er.name='Enter this person\'s full name.';
       if((i===0||p.email)&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email))er.email='Enter a valid email address, like name@example.com.';
       if(i===0&&p.phone.replace(/\D/g,'').length<10)er.phone='Enter a phone number with at least 10 digits.';
       var prev=S.people[i]||{};S.people[i]=Object.assign(p,{done:!Object.keys(er).length,answers:prev.answers,fdone:prev.fdone});
@@ -842,13 +832,20 @@ function renderTicket(e){
   var o=real?ORDER:{ref:'TICA-000000',buyer:'you@example.com',tickets:[{name:'Your name',email:'you@example.com',tier:e.tiers[0][0],code:'TICA-000000-1'},{name:'Your guest',email:'guest@example.com',tier:e.tiers[0][0],code:'TICA-000000-2'}]};
   var first=(o.buyerName||o.tickets[0]?.name||'').trim().split(' ')[0];
   var tickets=o.pending?[]:o.tickets;
+  var buyerEmail='<a href="mailto:'+esc(o.buyer)+'">'+esc(o.buyer)+'</a>';
+  var separateRecipients=tickets.some(function(ticket){
+    return ticket.status==='issued'&&ticket.email&&ticket.email.toLowerCase()!==o.buyer.toLowerCase();
+  });
+  var emailNote=separateRecipients
+    ?'We’ll email your receipt to '+buyerEmail+' and send each ticket to the address entered at checkout.'
+    :'We’ll email your tickets to '+buyerEmail+'.';
   var download=o.download?'<a class="btn btn-hot" href="'+esc(o.download)+'">'+ICO.dl+'Download tickets (PDF)</a>':'';
   var eventSummary=tickets.some(function(ticket){return Boolean(ticket.admissionHtml)})?''
     :'<div class="ocevent"><div class="oc-flyer"><div class="flyer" aria-hidden="true">'+e.art+'</div></div><div class="oc-info"><span class="cat">'+esc(CATS[e.cat]||e.label)+'</span><h2>'+esc(e.name)+'</h2><p class="oc-v">'+ICON.pin+esc(e.venue)+(sameCity(e)?'':', '+esc(e.city))+'</p><dl><div><dt>Date</dt><dd>'+esc(o.eventDate||dstr(e))+'</dd></div><div><dt>Time</dt><dd>'+esc(o.eventTime||e.time)+'</dd></div></dl></div></div>';
 
   $('ticket-view').innerHTML=stepsBar(3)+'<div class="thanks">'+(real&&!o.pending?'<div class="tickok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>':'')+
   '<h1>'+(real?(o.pending?'Payment pending':'Thank you'+(first?', '+esc(first):'')+'.<br>Your order is confirmed.'):'This is how an order confirmation looks.')+'</h1>'+
-  '<p>'+(real?(o.pending?'Your tickets will be available once payment is confirmed.':'We’ll email your tickets to <a href="mailto:'+esc(o.buyer)+'">'+esc(o.buyer)+'</a>.'):'Buy a ticket from any event page to see it with your own details.')+'</p>'+
+  '<p>'+(real?(o.pending?'Your tickets will be available once payment is confirmed.':emailNote):'Buy a ticket from any event page to see it with your own details.')+'</p>'+
   (real?'<dl class="thx-meta"><div><dt>Order</dt><dd>#'+esc(o.ref)+'</dd></div><div><dt>'+(o.pending?'Total':o.free?'Price':'Total paid')+'</dt><dd>'+(o.free?'Free':esc(o.total))+'</dd></div><div><dt>Tickets</dt><dd>'+tickets.length+'</dd></div></dl>':'')+(real&&tickets.length&&o.guest&&!o.known?'<div class="savecard" id="savecard"><div><b>Save these tickets to an account</b><span>Find every ticket in one place and check out faster next time. We\'ll send a link to '+esc(o.buyer)+' to finish, no password needed now.</span></div><button class="btn btn-line" type="button" id="save-acct">Save to an account</button></div>':'')+'</div>'+
   '<div class="ordercard">'+eventSummary+'<div class="tixlist">'+tickets.map(function(t,i){return tixHtml(e,t,i,o)}).join('')+'</div></div>'+
   '<div class="oc-btns">'+download+'<button class="btn btn-line" type="button" id="oc-cal">'+ICO.cal+'Add to calendar</button><button class="btn btn-line" type="button" id="oc-share">'+ICO.sh+'Share event</button></div>'+
@@ -2754,7 +2751,7 @@ function tierOptions(n){
   var k=n>1?n:'';
   return '<div class="ce-x">'+
   '<section class="ce-ticket-option ce-early"><label class="ce-choice-row"><input class="ce-early-on" type="checkbox" aria-expanded="false"><span><b>Offer an early-bird price</b><small>Set a lower price that ends automatically on a date you choose.</small></span></label><div class="two ce-option-fields ce-early-fields" hidden><div class="inp"><label for="c-teb'+k+'">Early-bird price ('+esc(CUR)+')</label><input id="c-teb'+k+'" class="ce-teb" type="number" min="0" step="0.01" placeholder="e.g. 4000" aria-describedby="c-teb'+k+'-error"><small id="c-teb'+k+'-error" class="ce-field-error" aria-live="polite" hidden></small></div><div class="inp"><label for="c-tebe'+k+'">Early bird ends</label><input id="c-tebe'+k+'" class="ce-tebe" type="datetime-local"></div></div></section>'+
-  '<section class="ce-ticket-option ce-group"><label class="ce-choice-row"><input class="ce-group-on" type="checkbox" aria-expanded="false"><span><b>Sell as a group ticket</b><small>One ticket lets in several people, like a couple pass or a table for 10. Each person gets their own QR code.</small></span></label><div class="two ce-option-fields ce-group-fields" hidden><div class="inp"><label for="c-tadm'+k+'">People per ticket</label><input id="c-tadm'+k+'" class="ce-tadm" type="number" min="2" max="100" step="1" value="2" inputmode="numeric" aria-describedby="c-tadm'+k+'-hint"><small id="c-tadm'+k+'-hint">The price is for the whole ticket, not per person.</small></div></div></section>'+
+  '<section class="ce-ticket-option ce-group"><label class="ce-choice-row"><input class="ce-group-on" type="checkbox" aria-expanded="false"><span><b>Sell as a group ticket</b><small>One ticket lets in several people, like a couple pass or a table for 10. One QR code admits the whole group.</small></span></label><div class="two ce-option-fields ce-group-fields" hidden><div class="inp"><label for="c-tadm'+k+'">People per ticket</label><input id="c-tadm'+k+'" class="ce-tadm" type="number" min="2" max="100" step="1" value="2" inputmode="numeric" aria-describedby="c-tadm'+k+'-hint"><small id="c-tadm'+k+'-hint">The price is for the whole ticket, not per person.</small></div></div></section>'+
   '<section class="ce-ticket-option ce-seating"><label class="ce-choice-row"><input class="ce-seat-on" type="checkbox" aria-expanded="false"><span><b>Use assigned seat numbers</b><small>Organize buyers by numbered seat. Every seat uses this ticket price.</small></span></label><input class="ce-seat-mode" type="hidden" value="general_admission"><div class="ce-seat-editor" hidden><div class="ce-seat-legend"><span><i class="available"></i>Available</span><span><i class="accessible"></i>Accessible</span><span><i class="unavailable"></i>Unavailable</span></div><div class="ce-seat-sections"></div><button class="ce-add ce-add-section" type="button">+ Add seating section</button><p class="hint">Click a seat to mark it unavailable; click again for accessible seating.</p></div></section>'+
   '<ul class="od-sw ce-more-ticket"><li><span><b>More ticket settings</b><small>Sales window, inventory, numbering and ticket appearance</small></span><input class="ck-sw ce-xsw" type="checkbox" aria-label="More settings for this ticket" aria-expanded="false"></li></ul>'+
   '<div class="ce-xo" hidden><div class="inp"><label for="c-tdesc'+k+'">What\'s included</label><input id="c-tdesc'+k+'" class="ce-tdesc" type="text" maxlength="300" placeholder="Fast-track entry and the VIP area"></div>'+

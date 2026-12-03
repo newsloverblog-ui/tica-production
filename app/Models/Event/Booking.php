@@ -60,7 +60,10 @@ class Booking extends Model
   protected $hidden = [
     'checkout_submission_hash', 'buyer_email_hash', 'buyer_email_hash_version',
     'ticket_reservation_token',
+    'pending_ticket_holders',
   ];
+
+  protected $casts = ['pending_ticket_holders' => 'encrypted:array'];
 
   /** The short order number buyers see on screen and in email, e.g. TICA-000123. */
   public function getOrderReferenceAttribute(): string

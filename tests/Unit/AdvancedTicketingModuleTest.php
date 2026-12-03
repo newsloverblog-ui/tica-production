@@ -80,17 +80,18 @@ class AdvancedTicketingModuleTest extends TestCase
         $this->assertDatabaseCount('ticket_number_allocations', 0);
     }
 
-    public function test_combo_documents_show_total_admissions_and_one_qr_per_guest(): void
+    public function test_combo_issues_one_qr_for_the_whole_group(): void
     {
         $combo = $this->ticket('Couple pass', 'PAIR', 10);
         $combo->update(['admits' => 2, 'design_settings' => ['show_logo' => false]]);
         $booking = $this->booking([
-            ['ticket_id' => $combo->id, 'name' => 'Couple pass', 'qty' => 1],
+            ['ticket_id' => $combo->id, 'name' => 'Couple pass', 'qty' => 1, 'admissions_per_ticket' => 2],
         ], 2);
 
         $units = app(TicketDocumentService::class)->generateQrCodes($booking);
-        $this->assertCount(2, $units);
-        $this->assertCount(2, $units->pluck('qr_data_uri')->unique());
+        $this->assertCount(1, $units);
+        $this->assertSame([], app(TicketIssuanceService::class)->integrityIssues($booking, $units));
+        $this->assertSame($units->first()->id, app(TicketIssuanceService::class)->issueForBooking($booking)->first()->id);
         foreach ($units as $ticket) {
             $html = view('frontend.event.partials.admission-ticket', [
                 'booking' => $booking, 'ticket' => $ticket,
@@ -100,8 +101,8 @@ class AdvancedTicketingModuleTest extends TestCase
                     'venue' => 'Main Hall', 'artwork' => '/flyer.jpg',
                 ],
             ])->render();
-            $this->assertStringContainsString('Admit one', $html);
-            $this->assertStringContainsString('admits 2 total', $html);
+            $this->assertStringContainsString('Admit 2', $html);
+            $this->assertSame(1, substr_count($html, 'Ticket QR code'));
             $this->assertStringContainsString('/flyer.jpg', $html);
             foreach (['Concerts', 'Active', '<dd>Ada Okafor</dd>', '<dd>Couple pass</dd>', '<dd>Sat, 5 Dec 2026</dd>', '<dd>6:00 AM</dd>', '<dd>Main Hall</dd>'] as $detail) {
                 $this->assertStringContainsString($detail, $html);
@@ -109,6 +110,11 @@ class AdvancedTicketingModuleTest extends TestCase
             $this->assertStringNotContainsString('<dt>Seat</dt>', $html);
             $this->assertStringNotContainsString('<dt>Row</dt>', $html);
         }
+
+        $legacy = $this->booking([['ticket_id' => $combo->id, 'name' => 'Couple pass', 'qty' => 1]], 2);
+        $oldPasses = app(TicketDocumentService::class)->generateQrCodes($legacy);
+        $this->assertCount(2, $oldPasses->pluck('qr_data_uri')->unique());
+        $this->assertSame(1, $oldPasses->first()->admissionCount($legacy));
     }
 
     public function test_database_scope_prevents_duplicate_visible_numbers_without_reusing_history(): void

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Event\Booking;
 use App\Models\Event\BookingTicket;
+use App\Models\Event\Ticket;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -43,7 +44,7 @@ class TicketIssuanceService
 
             $allocations = $this->expectedAllocations($booking);
             $expectedQuantity = (int) $booking->quantity;
-            if ($expectedQuantity < 1 || count($allocations) !== $expectedQuantity) {
+            if ($expectedQuantity < 1 || array_sum(array_column($allocations, 'admissions')) !== $expectedQuantity) {
                 throw new RuntimeException('Booking ticket quantity does not match its ticket allocation.');
             }
             $ticketIds = collect($allocations)->pluck('ticket_id')->filter()->unique();
@@ -60,8 +61,12 @@ class TicketIssuanceService
             }
 
             $initialStatus = (int) $booking->scan_status === 1 ? 'checked_in' : 'issued';
+            $pendingHolders = $booking->pending_ticket_holders ?? [];
             $issued = collect();
             foreach ($allocations as $index => $allocation) {
+                $holder = $pendingHolders[$index] ?? [];
+                $name = trim((string) ($holder['name'] ?? ''));
+                $email = mb_strtolower(trim((string) ($holder['email'] ?? '')));
                 $unit = BookingTicket::create([
                     'public_id' => (string) Str::uuid(),
                     'booking_id' => $booking->id,
@@ -70,8 +75,8 @@ class TicketIssuanceService
                     'ticket_id' => $allocation['ticket_id'],
                     'sequence' => $index + 1,
                     'variation_name' => $allocation['variation_name'],
-                    'holder_name' => trim((string) $booking->fname . ' ' . (string) $booking->lname),
-                    'holder_email' => $booking->email,
+                    'holder_name' => $name !== '' ? mb_substr($name, 0, 255) : trim((string) $booking->fname . ' ' . (string) $booking->lname),
+                    'holder_email' => filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : $booking->email,
                     'status' => $initialStatus,
                     'checked_in_at' => $initialStatus === 'checked_in' ? ($booking->updated_at ?: now()) : null,
                 ]);
@@ -79,6 +84,9 @@ class TicketIssuanceService
                     app(TicketNumberAllocator::class)->allocate($unit);
                 }
                 $issued->push($unit->fresh());
+            }
+            if ($pendingHolders !== []) {
+                $booking->forceFill(['pending_ticket_holders' => null])->save();
             }
 
             if ($reservationToken) {
@@ -95,45 +103,47 @@ class TicketIssuanceService
         }, 3);
     }
 
-    /**
-     * Return immutable ticket/allocation snapshots in their expected unit order.
-     *
-     * @return array<int, array{ticket_id: int|null, variation_name: string|null}>
-     */
     /** People covered by a ticket selection: tickets × people each ticket admits. */
     public static function peopleFor(?array $selections, int $fallback): int
     {
         if (!is_array($selections) || $selections === []) {
             return $fallback;
         }
-        $admits = \App\Models\Event\Ticket::admitsFor(array_column($selections, 'ticket_id'));
+        $admits = self::legacyAdmissions($selections);
         $people = 0;
         foreach ($selections as $selection) {
-            $people += max(0, (int) ($selection['qty'] ?? 0)) * ($admits[(int) ($selection['ticket_id'] ?? 0)] ?? 1);
+            $people += max(0, (int) ($selection['qty'] ?? 0))
+                * ($selection['admissions_per_ticket'] ?? $admits[(int) ($selection['ticket_id'] ?? 0)] ?? 1);
         }
 
         return $people > 0 ? $people : $fallback;
     }
 
+    /** @return array<int, array{ticket_id: int|null, variation_name: string|null, admissions: int}> */
     public function expectedAllocations(Booking $booking): array
     {
         $selections = json_decode((string) $booking->variation, true);
         $allocations = [];
 
         if (is_array($selections) && $selections !== []) {
-            // A group ticket (a couple pass, a table for 10) issues one pass per person.
-            $admits = \App\Models\Event\Ticket::admitsFor(array_column($selections, 'ticket_id'));
+            // Previously issued selections had one pass per admission. A
+            // snapshotted selection issues one pass per purchased ticket.
+            $admits = self::legacyAdmissions($selections);
             foreach ($selections as $selection) {
                 $quantity = (int) ($selection['qty'] ?? 0);
                 if ($quantity < 1) {
                     throw new RuntimeException('Booking contains an invalid ticket allocation.');
                 }
-                $quantity *= $admits[(int) ($selection['ticket_id'] ?? 0)] ?? 1;
+                $perTicket = (int) ($selection['admissions_per_ticket'] ?? 1);
+                if (!isset($selection['admissions_per_ticket'])) {
+                    $quantity *= $admits[(int) ($selection['ticket_id'] ?? 0)] ?? 1;
+                }
 
                 for ($i = 0; $i < $quantity; $i++) {
                     $allocations[] = [
                         'ticket_id' => isset($selection['ticket_id']) ? (int) $selection['ticket_id'] : null,
                         'variation_name' => isset($selection['name']) ? (string) $selection['name'] : null,
+                        'admissions' => $perTicket,
                     ];
                 }
             }
@@ -145,10 +155,18 @@ class TicketIssuanceService
             $allocations[] = [
                 'ticket_id' => $booking->ticket_id ? (int) $booking->ticket_id : null,
                 'variation_name' => null,
+                'admissions' => 1,
             ];
         }
 
         return $allocations;
+    }
+
+    public static function legacyAdmissions(array $selections): array
+    {
+        $legacy = array_filter($selections, fn ($selection) => !isset($selection['admissions_per_ticket']));
+
+        return Ticket::admitsFor(array_column($legacy, 'ticket_id'));
     }
 
     /**
@@ -175,7 +193,8 @@ class TicketIssuanceService
             $issues[] = 'invalid_allocation';
         }
 
-        if ($quantity >= 1 && count($allocations) !== $quantity) {
+        $passCount = count($allocations);
+        if ($quantity >= 1 && array_sum(array_column($allocations, 'admissions')) !== $quantity) {
             $issues[] = 'allocation_quantity_mismatch';
         }
 
@@ -185,11 +204,11 @@ class TicketIssuanceService
             return array_values(array_unique($issues));
         }
 
-        if ($units->count() !== $quantity) {
+        if ($units->count() !== $passCount) {
             $issues[] = 'unit_count_mismatch';
         }
 
-        $expectedSequences = $quantity >= 1 ? range(1, $quantity) : [];
+        $expectedSequences = $passCount >= 1 ? range(1, $passCount) : [];
         $actualSequences = $units->pluck('sequence')
             ->map(static fn ($sequence): int => (int) $sequence)
             ->values()
@@ -215,8 +234,7 @@ class TicketIssuanceService
 
         if (
             $quantity >= 1
-            && count($allocations) === $quantity
-            && $units->count() === $quantity
+            && $units->count() === $passCount
             && $actualSequences === $expectedSequences
         ) {
             foreach ($units->values() as $index => $unit) {

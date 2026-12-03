@@ -17,7 +17,7 @@ class GroupTicketTest extends TestCase
         $this->assertStringContainsString('private function admitsColumn(array $tier, bool $online)', $controller);
     }
 
-    public function test_each_person_on_a_group_ticket_gets_a_pass(): void
+    public function test_checkout_collects_one_holder_per_group_ticket(): void
     {
         $issuance = file_get_contents(app_path('Services/TicketIssuanceService.php'));
         $booking = file_get_contents(app_path('Http/Controllers/FrontEnd/Event/BookingController.php'));
@@ -26,9 +26,10 @@ class GroupTicketTest extends TestCase
         $this->assertStringContainsString('$quantity *= $admits[', $issuance);
         $this->assertStringContainsString('public static function peopleFor(', $issuance);
         $this->assertStringContainsString('TicketIssuanceService::peopleFor(', $booking);
-        // Checkout asks one form per person, and spare passes can stay with the buyer.
+        // Checkout collects one ticket holder per purchased pass.
         $this->assertStringContainsString('function slotMeta()', $client);
-        $this->assertStringContainsString('data-keep', $client);
+        $this->assertStringContainsString('Guests on a group ticket should arrive together.', $client);
+        $this->assertStringNotContainsString('data-keep', $client);
     }
 
     public function test_sold_counts_tickets_not_people(): void

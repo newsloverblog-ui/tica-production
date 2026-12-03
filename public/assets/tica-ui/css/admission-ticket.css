@@ -81,7 +81,6 @@
 }
 .ticket-viewer .admission-ticket__type { color: #2c55d3; }
 .ticket-viewer .admission-ticket__label { font-size: .875rem; }
-.ticket-viewer .admission-ticket__group { color: #465065; font-size: .8125rem; font-weight: 500; line-height: 1.5; }
 .ticket-viewer .admission-ticket__stub {
   position: relative;
   width: clamp(182px, 22vw, 220px);

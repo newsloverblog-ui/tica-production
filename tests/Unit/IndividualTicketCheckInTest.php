@@ -74,6 +74,27 @@ class IndividualTicketCheckInTest extends TestCase
         $this->assertSame('issued', $unit->fresh()->status);
     }
 
+    public function test_one_combo_scan_admits_two_and_cannot_be_reused(): void
+    {
+        $organizer = $this->organizer();
+        Auth::guard('organizer')->login($organizer);
+        $booking = $this->booking($organizer->id);
+        $booking->update(['variation' => json_encode([
+            ['name' => 'Couple pass', 'qty' => 1, 'admissions_per_ticket' => 2],
+        ])]);
+        $unit = $this->unit($booking, 1);
+        $unit->update(['variation_name' => 'Couple pass']);
+        $controller = new OrganizerController();
+
+        $response = $controller->check_qrcode($this->scanRequest($unit));
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame(2, $response->getData(true)['admission_count']);
+        $this->assertStringContainsString('Admit 2', $response->getData(true)['message']);
+        $this->assertSame(1, (int) $booking->fresh()->scan_status);
+        $this->assertSame(409, $controller->check_qrcode($this->scanRequest($unit))->getStatusCode());
+    }
+
     public function test_organizer_can_check_in_tickets_from_two_owned_events_without_an_enrolled_device(): void
     {
         $owner = $this->organizer();
@@ -472,6 +493,7 @@ class IndividualTicketCheckInTest extends TestCase
         Schema::create('bookings', function (Blueprint $table) {
             $table->id(); $table->string('booking_id'); $table->unsignedBigInteger('event_id');
             $table->unsignedBigInteger('organizer_id')->nullable(); $table->string('fname')->nullable();
+            $table->text('variation')->nullable();
             $table->string('lname')->nullable(); $table->string('email')->nullable(); $table->unsignedInteger('quantity');
             $table->integer('scan_status')->default(0); $table->string('paymentStatus')->nullable();
             $table->string('refund_status')->nullable(); $table->timestamps();

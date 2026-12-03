@@ -10,6 +10,7 @@ var scannerStarted = false;
 var offlineDbPromise = null;
 var activeOfflineManifest = null;
 var offlineAdmissionHashes = new Set();
+var offlineGroupAdmissions = {};
 var offlineSyncRunning = false;
 var scannerMetricsTimer = null;
 var scannerMetricsEventId = '';
@@ -555,6 +556,7 @@ function loadOfflineEvents() {
 function activateOfflineManifest(stored) {
   activeOfflineManifest = stored.manifest;
   offlineAdmissionHashes = new Set(stored.admissions || []);
+  offlineGroupAdmissions = stored.group_admissions || {};
   var expires = new Date(activeOfflineManifest.expires_at);
   var expired = expires.getTime() <= Date.now();
   $('#offline-manifest-status')
@@ -629,7 +631,7 @@ $('#offline-prepare').on('click', function () {
   $.ajax({
     type: 'POST', url: scannerOfflineManifestUrl, headers: credentialHeaders(), data: { event_id: eventId }
   }).done(function (data) {
-    var stored = { device_id: scannerDeviceId, manifest: data.manifest, admissions: data.admissions };
+    var stored = { device_id: scannerDeviceId, manifest: data.manifest, admissions: data.admissions, group_admissions: data.group_admissions };
     offlinePutManifest(stored).then(function () {
       activateOfflineManifest(stored);
       $('#offline-sync-status').text('Offline access prepared. Keep this page open and synchronize as soon as connectivity returns.');
@@ -671,7 +673,7 @@ function queueOfflineScan(payload) {
         refreshOfflineQueue();
         return {
           accepted: true,
-          message: 'Provisional offline admission recorded',
+          message: 'Provisional offline admission recorded' + (offlineGroupAdmissions[hash] > 1 ? ' · Admit ' + offlineGroupAdmissions[hash] : ''),
           detail: 'Synchronize this device as soon as it reconnects. The server remains authoritative.'
         };
       });

@@ -70,6 +70,19 @@ class BookingTicket extends Model
         return $this->seat?->section?->name;
     }
 
+    public function admissionCount(Booking $booking): int
+    {
+        $selections = json_decode((string) $booking->variation, true);
+        foreach (is_array($selections) ? $selections : [] as $selection) {
+            if ((int) ($selection['ticket_id'] ?? 0) === (int) $this->ticket_id
+                && (string) ($selection['name'] ?? '') === (string) $this->variation_name) {
+                return max(1, (int) ($selection['admissions_per_ticket'] ?? 1));
+            }
+        }
+
+        return 1;
+    }
+
     public function ticket()
     {
         return $this->belongsTo(Ticket::class, 'ticket_id');

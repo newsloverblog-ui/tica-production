@@ -701,6 +701,7 @@ class OrganizerController extends Controller
           $booking->update(['scan_status' => 1]);
         }
 
+        $admissionCount = $unit->admissionCount($booking);
         AuditLogger::record(
           'ticket_unit.checked_in',
           $unit,
@@ -710,6 +711,7 @@ class OrganizerController extends Controller
             'event_id' => $booking->event_id,
             'booking_id' => $booking->booking_id,
             'sequence' => $unit->sequence,
+            'admission_count' => $admissionCount,
             'ticket_count' => (int) $booking->quantity,
             'remaining' => $remaining,
             'source' => $checkInSource,
@@ -734,7 +736,9 @@ class OrganizerController extends Controller
 
         return response()->json([
           'alert_type' => 'success',
-          'message' => ($unit->ticket_number ?: 'Ticket ' . $unit->sequence . ' of ' . $booking->quantity) . ' verified',
+          'message' => ($unit->ticket_number ?: 'Ticket ' . $unit->sequence) . ' verified'
+            . ($admissionCount > 1 ? ' · Admit ' . $admissionCount : ''),
+          'admission_count' => $admissionCount,
           'booking_id' => $booking->booking_id,
           'ticket_unit_id' => $unit->public_id,
           'attendee' => $unit->holder_name ?: trim($booking->fname . ' ' . $booking->lname),

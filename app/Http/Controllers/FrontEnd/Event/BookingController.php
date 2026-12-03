@@ -39,6 +39,7 @@ use App\Services\SeatReservationService;
 use App\Services\TicketIssuanceService;
 use App\Services\BookingCompletionUrlService;
 use App\Services\BookingTicketDeliveryService;
+use App\Services\BookingTicketRecipientMailService;
 use App\Services\EventBookingInvoiceService;
 use App\Services\ConfiguredMailer;
 use App\Services\LifecycleMailService;
@@ -451,7 +452,7 @@ class BookingController extends Controller
         'commission'             => round($info['commission'], 2),
         'tax_percentage'         => $organizerPaysFee ? 0 : $feePercentage,
         'commission_percentage'  => $organizerPaysFee ? $feePercentage : 0,
-        // Booking quantity counts people: a table for 10 is 10 passes.
+        // Booking quantity counts admissions, including every place in a group ticket.
         'quantity'               => TicketIssuanceService::peopleFor(is_array($selectedTickets) ? $selectedTickets : null, (int) $info['quantity']),
         'discount'               => round($info['discount'], 2),
         'early_bird_discount'    => round($info['total_early_bird_dicount'], 2),
@@ -478,7 +479,14 @@ class BookingController extends Controller
       if (Schema::hasColumn('bookings', 'ticket_reservation_token')) {
         $bookingAttributes['ticket_reservation_token'] = $reservationToken ?: null;
       }
-      $booking = Booking::create($bookingAttributes);
+      $booking = new Booking($bookingAttributes);
+      if (strtolower((string) $booking->paymentStatus) === 'pending' && !empty($info['attendees'])) {
+        $booking->pending_ticket_holders = array_map(
+          fn (array $attendee) => array_intersect_key($attendee, ['name' => true, 'email' => true]),
+          array_filter((array) $info['attendees'], 'is_array')
+        );
+      }
+      $booking->save();
 
       if ($reservationToken
           && strtolower((string) $booking->paymentStatus) === 'pending'
@@ -657,10 +665,18 @@ class BookingController extends Controller
       'location' => $venue,
     ]);
     $units = app(TicketDocumentService::class)->generateQrCodes($bookingInfo, true);
-    $tickets = $units->map(fn ($unit) => [
+    $buyerEmail = mb_strtolower(trim($bookingInfo->email));
+    [$guestUnits, $buyerUnits] = $units->partition(function ($unit) use ($buyerEmail) {
+      $email = mb_strtolower(trim((string) $unit->holder_email));
+
+      return filter_var($email, FILTER_VALIDATE_EMAIL) && $email !== $buyerEmail;
+    });
+    $buyerUnits = $buyerUnits->filter(fn ($unit) => $unit->qr_data_uri)->values();
+    $tickets = $buyerUnits->map(fn ($unit) => [
       'label' => $unit->variation_name ?: 'Event access',
       'holder' => $unit->holder_name ?: $customerName,
-      'reference' => $unit->public_id,
+      'reference' => $unit->ticket_number ?: $bookingInfo->order_reference . '-' . $unit->sequence,
+      'admissions' => $unit->admissionCount($bookingInfo),
       'qr' => $unit->qr_data_uri,
     ])->values()->all();
     $ticketsUrl = $bookingInfo->customer_id
@@ -689,9 +705,10 @@ class BookingController extends Controller
 
     try {
       $pdfAttachments = [];
-      if ($units->contains(fn ($unit) => $unit->qr_data_uri !== null)) {
+      app(BookingTicketRecipientMailService::class)->send($bookingInfo, $guestUnits, $eventTitle);
+      if ($buyerUnits->isNotEmpty()) {
         $documents = app(EventBookingInvoiceService::class);
-        $pdfAttachments[$documents->ticketFilename($bookingInfo)] = $documents->renderCurrentTickets($bookingInfo);
+        $pdfAttachments[$documents->ticketFilename($bookingInfo)] = $documents->renderTicketUnits($bookingInfo, $buyerUnits);
       }
       app(ConfiguredMailer::class)->sendHtml(
         $bookingInfo->email,

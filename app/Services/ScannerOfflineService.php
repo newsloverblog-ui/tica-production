@@ -72,7 +72,8 @@ class ScannerOfflineService
             })
             ->orderBy('id')
             ->limit($max + 1)
-            ->get(['id', 'public_id', 'event_id']);
+            ->with('booking:id,variation')
+            ->get(['id', 'public_id', 'event_id', 'booking_id', 'ticket_id', 'variation_name']);
 
         if ($tickets->count() > $max) {
             throw ValidationException::withMessages([
@@ -87,6 +88,14 @@ class ScannerOfflineService
             ];
         })->values();
         $hashes = $items->pluck('payload_hash')->sort()->values();
+        $groupAdmissions = $tickets->reduce(function (array $groups, BookingTicket $ticket): array {
+            $count = $ticket->booking ? $ticket->admissionCount($ticket->booking) : 1;
+            if ($count > 1) {
+                $groups[hash('sha256', signedTicketUnitPayload($ticket->public_id, $ticket->event_id))] = $count;
+            }
+
+            return $groups;
+        }, []);
         $snapshotHash = hash('sha256', $hashes->implode("\n"));
         $now = now();
 
@@ -138,6 +147,7 @@ class ScannerOfflineService
         return [
             'manifest' => $this->manifestPayload($manifest, optional($event->information)->title),
             'admissions' => $hashes->all(),
+            'group_admissions' => $groupAdmissions,
         ];
     }
 

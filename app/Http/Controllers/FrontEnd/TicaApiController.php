@@ -214,10 +214,16 @@ class TicaApiController extends Controller
     // order whose details we cannot accept.
     $registration = app(\App\Services\CheckoutRegistrationService::class);
     try {
+      $ticketOrder = $registration->ticketOrder(Session::get('selTickets', []) ?: [], (int) $event->id);
+      if (count($attendees) > count($ticketOrder)) {
+        throw \Illuminate\Validation\ValidationException::withMessages([
+          'attendees' => 'Enter one ticket holder per ticket. Refresh checkout to update the ticket forms.',
+        ]);
+      }
       $attendees = $registration->check(
         $event,
         $attendees,
-        $registration->ticketOrder(Session::get('selTickets', []) ?: [], (int) $event->id),
+        $ticketOrder,
         (bool) ($validated['consent'] ?? false),
       );
     } catch (\Illuminate\Validation\ValidationException $exception) {

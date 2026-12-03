@@ -1,7 +1,8 @@
 @php
   $details = $message['details'];
   $ticketLabels = array_unique(array_filter(array_column($message['tickets'], 'label')));
-  $admission = count($ticketLabels) === 1 ? reset($ticketLabels) : null;
+  $admission = count($ticketLabels) === 1 && count($message['tickets']) === (int) ($details['Tickets'] ?? 0)
+    ? reset($ticketLabels) : null;
   $calendar = $message['secondary_action'];
   $receipt = [];
   if (isset($details['Subtotal'])) {

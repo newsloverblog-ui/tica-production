@@ -62,15 +62,7 @@ class TicketDocumentService
     {
         $units->loadMissing('ticket');
         $units->filter(fn ($unit) => $unit->seat_id && blank($unit->section_label))->loadMissing('seat.section');
-        $selections = json_decode((string) $booking->variation, true);
-        $selectedTiers = array_fill_keys(array_column(is_array($selections) ? $selections : [], 'ticket_id'), true);
-
         foreach ($units as $unit) {
-            // Group products are fulfilled as one independently scannable pass per person.
-            $tier = $unit->ticket;
-            $unit->setAttribute('admission_group_size', $tier && $tier->event_type !== 'online' && isset($selectedTiers[$tier->id])
-                ? $tier->admitsPerTicket()
-                : 1);
             if ($allowQr && $unit->status === 'issued') {
                 $svg = QrCode::format('svg')->size(240)->margin(2)->generate(
                     signedTicketUnitPayload($unit->public_id, $unit->event_id)

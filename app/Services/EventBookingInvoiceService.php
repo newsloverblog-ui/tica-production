@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Event\Booking;
 use App\Models\Event\EventContent;
 use App\Models\Language;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Session;
 use PDF;
 use RuntimeException;
@@ -38,6 +39,12 @@ class EventBookingInvoiceService
         $ticketUnits = $this->tickets->generateQrCodes($booking, true)
             ->filter(fn ($ticket) => $ticket->qr_data_uri && ($sequence === null || (int) $ticket->sequence === $sequence))
             ->values();
+
+        return $this->renderTicketUnits($booking, $ticketUnits);
+    }
+
+    public function renderTicketUnits(Booking $booking, Collection $ticketUnits): string
+    {
         if ($ticketUnits->isEmpty()) {
             throw new \DomainException('This booking has no active tickets available for download.');
         }

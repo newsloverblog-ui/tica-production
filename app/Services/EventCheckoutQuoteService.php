@@ -168,6 +168,8 @@ final class EventCheckoutQuoteService
                 'early_bird_dicount' => round($lineEarlyBird, 2),
                 'name' => $name,
                 'qty' => (int) $selectedQuantity,
+                'admissions_per_ticket' => $ticket->event_type === 'online' || $ticket->seating_mode === 'reserved'
+                    ? 1 : $ticket->admitsPerTicket(),
                 'price' => $selectedQuantity > 0 ? round($lineSubtotal / $selectedQuantity, 2) : 0,
                 'unit_prices' => $unitPrices,
             ];
