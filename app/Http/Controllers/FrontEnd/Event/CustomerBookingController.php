@@ -8,7 +8,6 @@ use App\Models\Event\BookingTicket;
 use App\Models\Event\BookingTicketTransfer;
 use App\Services\AuditLogger;
 use App\Services\BookingTicketDeliveryService;
-use App\Services\EventBookingDocumentStorage;
 use App\Services\EventBookingInvoiceService;
 use App\Services\TicketDocumentService;
 use App\Services\TicketLifecycleService;
@@ -73,30 +72,34 @@ class CustomerBookingController extends Controller
     return back()->with('success', 'Your ticket email has been queued for delivery to the booking email address.');
   }
 
-  public function invoice($id, EventBookingDocumentStorage $documents, EventBookingInvoiceService $invoices)
+  public function legacyTicketDownload($id)
   {
     $booking = $this->customerBooking($id);
 
-    if (in_array(strtolower((string) $booking->paymentStatus), ['completed', 'paid', 'free', '1'], true)) {
-      $invoices->ensureAvailable($booking, bookingRecipientOnly: true);
-    }
+    return redirect()->route('customer.booking.current-tickets', $booking->id)
+      ->header('Cache-Control', 'private, no-store, max-age=0');
+  }
+
+  public function invoice($id, EventBookingInvoiceService $invoices)
+  {
+    $booking = $this->customerBooking($id);
+    $pdf = $invoices->renderInvoice($booking);
 
     AuditLogger::record('event_booking.invoice_downloaded', $booking);
 
-    return $documents->response($booking, 'invoice', 'attachment');
+    return $invoices->download($pdf, $invoices->receiptFilename($booking));
   }
 
   public function currentTickets(
     $id,
     BookingTicketDeliveryService $deliveries,
-    EventBookingInvoiceService $invoices,
-    EventBookingDocumentStorage $documents
+    EventBookingInvoiceService $invoices
   ) {
     $booking = $this->customerBooking($id);
 
     try {
       $deliveries->assertDownloadable($booking);
-      $invoices->generateCurrentTickets($booking);
+      $pdf = $invoices->renderCurrentTickets($booking);
     } catch (DomainException $exception) {
       return back()->with('error', $exception->getMessage());
     } catch (RuntimeException $exception) {
@@ -106,7 +109,7 @@ class CustomerBookingController extends Controller
 
     AuditLogger::record('event_booking.current_tickets_downloaded', $booking);
 
-    return $documents->response($booking, 'tickets', 'attachment');
+    return $invoices->download($pdf, $invoices->ticketFilename($booking));
   }
 
   public function transferTicket(Request $request, $id, TicketLifecycleService $tickets)

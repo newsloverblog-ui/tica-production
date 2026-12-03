@@ -6,7 +6,7 @@
 @endsection
 
 @section('content')
-  <div class="tica-promotion-center promotion-offers">
+  <div @class(['tica-promotion-center promotion-offers', 'promotion-offers--catalog' => $section !== 'editor'])>
     @if ($errors->any())
       <div class="promotion-alert" role="alert">
         <i class="fas fa-exclamation-circle" aria-hidden="true"></i>

@@ -208,7 +208,8 @@ Route::prefix('/customer')->middleware('auth:customer', 'Deactive:customer', 'ch
   Route::get('/my-bookings', 'FrontEnd\Event\CustomerBookingController@my_booking')->name('customer.booking.my_booking');
   Route::get('/booking/details/{id}', 'FrontEnd\Event\CustomerBookingController@details')->name('customer.booking_details');
   Route::get('/booking/{id}/manage', 'FrontEnd\Event\CustomerBookingController@manage')->name('customer.booking.manage');
-  Route::get('/booking/{id}/invoice', 'FrontEnd\Event\CustomerBookingController@invoice')->name('customer.booking_invoice');
+  Route::get('/booking/{id}/invoice', 'FrontEnd\Event\CustomerBookingController@legacyTicketDownload');
+  Route::get('/booking/{id}/receipt', 'FrontEnd\Event\CustomerBookingController@invoice')->name('customer.booking_invoice');
   Route::get('/booking/{id}/tickets.pdf', 'FrontEnd\Event\CustomerBookingController@currentTickets')
     ->middleware('throttle:6,1')->name('customer.booking.current-tickets');
   Route::post('/booking/{id}/resend-tickets', 'FrontEnd\Event\CustomerBookingController@resendTickets')

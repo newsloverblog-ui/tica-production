@@ -30,17 +30,19 @@
             <h3>{{ $package->name }}</h3>
             <span class="po-status-pill po-status-pill--{{ $tone }}">{{ $status }}</span>
           </div>
-          <div class="po-plan-price">
-            <strong>{{ $package->currency }} {{ number_format((float) $package->price, 2) }}</strong>
-            <small>{{ __('one-time, per event') }}</small>
-          </div>
           @if ($package->description)<p>{{ $package->description }}</p>@endif
-          <p class="po-plan-duration"><i class="far fa-calendar" aria-hidden="true"></i>{{ trans_choice(':count day|:count days', $package->duration_days) }}</p>
-          <ul class="po-plan-placements">
-            @foreach ($package->includedPlacements() as $surface)
-              <li>{{ \App\Models\TicaPromotionPlan::placementLabel($surface) }}</li>
-            @endforeach
-          </ul>
+          <div class="po-plan-price">
+            <strong><span>{{ $package->currency }}</span> {{ number_format((float) $package->price, 2) }}</strong>
+            <small>{{ __('One-time, per event') }}</small>
+          </div>
+          <div class="po-plan-inclusions">
+            <p class="po-plan-duration"><i class="far fa-calendar" aria-hidden="true"></i>{{ trans_choice(':count day|:count days', $package->duration_days) }}</p>
+            <ul class="po-plan-placements" role="list">
+              @foreach ($package->includedPlacements() as $surface)
+                <li><i class="fas fa-check" aria-hidden="true"></i>{{ \App\Models\TicaPromotionPlan::placementLabel($surface) }}</li>
+              @endforeach
+            </ul>
+          </div>
           <footer class="po-plan-footer">
             <span>{{ trans_choice(':count paid purchase|:count paid purchases', $package->purchases_count) }}</span>
             <a class="po-button" href="{{ route('admin.advertise.tica_promotions', ['section' => 'editor', 'plan' => $package->id]) }}" aria-label="{{ __('Edit :name', ['name' => $package->name]) }}">{{ __('Edit plan') }}</a>

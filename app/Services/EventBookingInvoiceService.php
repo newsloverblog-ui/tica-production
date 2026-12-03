@@ -9,6 +9,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Session;
 use PDF;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\Response;
 
 class EventBookingInvoiceService
 {
@@ -18,20 +19,9 @@ class EventBookingInvoiceService
     ) {
     }
 
-    /**
-     * Build a private PDF from the booking's current ticket state.
-     *
-     * When $bookingRecipientOnly is true, accepted transfers are omitted and
-     * inactive ticket units are rendered without reusable admission QR codes.
-     */
-    public function generate(Booking $booking, bool $bookingRecipientOnly = false): string
+    public function generate(Booking $booking): string
     {
-        return $this->renderAndStore($booking, $bookingRecipientOnly);
-    }
-
-    public function generateCurrentTickets(Booking $booking): string
-    {
-        return $this->documents->storeCurrentTickets($booking, $this->renderCurrentTickets($booking));
+        return $this->documents->storeInvoice($booking, $this->renderInvoice($booking));
     }
 
     public function renderCurrentTickets(Booking $booking, ?int $sequence = null): string
@@ -64,6 +54,21 @@ class EventBookingInvoiceService
         return $reference . ($sequence === null ? '-tickets.pdf' : '-ticket-' . $sequence . '.pdf');
     }
 
+    public function receiptFilename(Booking $booking): string
+    {
+        return preg_replace('/[^a-zA-Z0-9_-]/', '-', $booking->order_reference) . '-receipt.pdf';
+    }
+
+    public function download(string $pdf, string $filename): Response
+    {
+        return response($pdf, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Cache-Control' => 'private, no-store, max-age=0',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
     /**
      * Ensure the booking has a readable private invoice.
      *
@@ -72,7 +77,7 @@ class EventBookingInvoiceService
      * queue is still catching up, and also repairs legacy records whose file
      * reference no longer resolves.
      */
-    public function ensureAvailable(Booking $booking, bool $bookingRecipientOnly = false): string
+    public function ensureAvailable(Booking $booking): string
     {
         if ((string) $booking->invoice !== '') {
             try {
@@ -84,34 +89,24 @@ class EventBookingInvoiceService
             }
         }
 
-        $path = $this->generate($booking, $bookingRecipientOnly);
+        $path = $this->generate($booking);
         $booking->forceFill(['invoice' => $path])->save();
 
         return $path;
     }
 
-    private function renderAndStore(Booking $booking, bool $bookingRecipientOnly): string
+    public function renderInvoice(Booking $bookingInfo): string
     {
-        $this->tickets->generateQrCodes($booking, $bookingRecipientOnly);
-
         $language = $this->language();
         $eventInfo = EventContent::query()
-            ->where('event_id', $booking->event_id)
+            ->where('event_id', $bookingInfo->event_id)
             ->where('language_id', $language->id)
             ->first();
 
-        $bookingInfo = $booking;
-        $width = '50%';
-        $float = 'right';
-        $mb = '35px';
-        $ml = '18px';
-
-        $document = PDF::loadView(
-            'frontend.event.invoice',
-            compact('bookingInfo', 'eventInfo', 'width', 'float', 'mb', 'ml')
-        );
+        $document = PDF::loadView('frontend.event.invoice', compact('bookingInfo', 'eventInfo'));
         $document->getDomPDF()->setHttpContext(stream_context_create(['http' => ['timeout' => 3]]));
-        return $this->documents->storeInvoice($booking, $document->output());
+
+        return $document->output();
     }
 
     private function language(): Language

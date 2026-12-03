@@ -30,7 +30,6 @@
     h1, h2, p { margin: 0; }
     h1 { font-size: 24pt; line-height: 1.2; }
     h2 { font-size: 13pt; line-height: 1.3; margin-bottom: 9pt; }
-    .muted { color: #4e5e75; }
     .receipt-reference { color: #4e5e75; margin-top: 5pt; }
     .receipt-pay { background: #f1f5ff; border: 1px solid #d3dff5; border-radius: 8pt; padding: 12pt 14pt; margin-bottom: 18pt; }
     .receipt-pay strong { font-size: 18pt; }
@@ -44,14 +43,6 @@
     .receipt-lines th { text-align: start; background: #eef3fc; }
     .receipt-lines th, .receipt-lines td { border-bottom: 1px solid #dce4ef; padding: 7pt; }
     .receipt-lines td + td, .receipt-lines th + th { text-align: end; }
-    .receipt-appendix { page-break-before: always; }
-    .tica-ticket { border: 1px solid #dce4ef; border-radius: 9pt; padding: 14pt; margin: 12pt 0; text-align: center; page-break-inside: avoid; }
-    .tica-ticket p { margin-bottom: 4pt; }
-    .tica-ticket__event { font-size: 15pt; }
-    .tica-ticket__number { font-size: 13pt; color: #2f5bd8; }
-    .tica-ticket__logo { width: 36pt; height: 36pt; margin-bottom: 6pt; }
-    .tica-ticket__meta { color: #4e5e75; font-size: 9pt; }
-    .tica-ticket__id { color: #4e5e75; font-size: 8pt; overflow-wrap: break-word; }
   </style>
 </head>
 <body>
@@ -79,7 +70,6 @@
         'rejected' => __('Rejected'),
         default => '—',
     };
-    $ticketUnits = $bookingInfo->ticketUnits;
     $variations = json_decode((string) $bookingInfo->variation, true);
     $variations = is_array($variations) ? array_filter($variations, 'is_array') : [];
     $bookingRows = [
@@ -158,62 +148,5 @@
     </tbody>
   </table>
 
-  @foreach ($ticketUnits->chunk(2) as $pageTickets)
-    <section class="receipt-appendix">
-      <h2>{{ __('Admission tickets') }}</h2>
-      <p class="muted">{{ $bookingInfo->order_reference }}</p>
-      @foreach ($pageTickets as $ticketUnit)
-        @php
-          $design = (array) optional($ticketUnit->ticket)->design_settings;
-          $show = static fn ($field) => !array_key_exists('show_'.$field, $design) || filter_var($design['show_'.$field], FILTER_VALIDATE_BOOLEAN);
-          $accent = preg_match('/\A#[0-9A-Fa-f]{6}\z/', (string) ($design['accent'] ?? '')) ? $design['accent'] : '#2f5bd8';
-          $category = $ticketUnit->variation_name ?: optional($ticketUnit->ticket)->title;
-          $venue = collect([optional($eventInfo)->address, optional($eventInfo)->city])->filter()->join(', ');
-          $eventLogoName = basename((string) optional($eventInfo)->thumbnail);
-          $eventLogoUrl = \App\Support\PublicImage::flyer($eventLogoName);
-          $eventLogo = $eventLogoUrl ? $invoiceAsset('assets/admin/img/event/thumbnail/' . $eventLogoName, $eventLogoUrl) : null;
-        @endphp
-        <div class="tica-ticket" style="border-top: 3pt solid {{ $accent }};">
-          @if ($show('logo') && $eventLogo)
-            <img class="tica-ticket__logo" src="{{ $eventLogo }}" alt="{{ __('Event logo') }}">
-          @endif
-          <p class="tica-ticket__event"><strong>{{ @$eventInfo->title }}</strong></p>
-          @if ($show('number'))
-            <p class="tica-ticket__number"><strong>{{ $ticketUnit->ticket_number ?: __('Ticket').' '.$ticketUnit->sequence.' '.__('of').' '.$ticketUnits->count() }}</strong></p>
-          @endif
-          @if ($show('attendee') && $ticketUnit->holder_name)
-            <p class="tica-ticket__meta">{{ $ticketUnit->holder_name }}</p>
-          @endif
-          @if ($show('category') && $category)
-            <p class="tica-ticket__meta">{{ $category }}</p>
-          @endif
-          @if ($show('date'))
-            <p class="tica-ticket__meta">{{ FullDateTimeInvoice($bookingInfo->event_date) }}</p>
-          @endif
-          @if ($show('venue') && $venue)
-            <p class="tica-ticket__meta">{{ $venue }}</p>
-          @endif
-          @php
-            $seatParts = collect([
-              $show('section') ? $ticketUnit->assignedSectionName() : null,
-              $show('row') && $ticketUnit->row_label ? __('Row').' '.$ticketUnit->row_label : null,
-              $show('seat') && $ticketUnit->seat_label ? __('Seat').' '.$ticketUnit->seat_label : null,
-            ])->filter();
-          @endphp
-          @if ($seatParts->isNotEmpty())<p class="tica-ticket__meta">{{ $seatParts->join(' · ') }}</p>@endif
-          @if ($ticketUnit->status === 'issued' && $ticketUnit->qr_data_uri)
-            <img style="width: 105pt; height: 105pt;"
-              src="{{ $ticketUnit->qr_data_uri }}"
-              alt="{{ __('Ticket QR code') }}">
-          @else
-            <p><strong>{{ __(ucfirst(str_replace('_', ' ', $ticketUnit->status))) }}</strong></p>
-            <p class="muted" style="font-size: 10px;">{{ __('This admission credential is no longer active and its QR code is intentionally omitted.') }}</p>
-          @endif
-          @if ($show('status'))<p class="tica-ticket__meta">{{ __('Status') }}: {{ __(ucfirst(str_replace('_', ' ', $ticketUnit->status))) }}</p>@endif
-          <p class="tica-ticket__id">{{ __('Secure ticket ID') }}: {{ $ticketUnit->public_id }}</p>
-        </div>
-      @endforeach
-    </section>
-  @endforeach
 </body>
 </html>

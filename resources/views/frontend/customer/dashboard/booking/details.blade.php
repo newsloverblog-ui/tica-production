@@ -84,10 +84,6 @@
                         </div>
                         <div class="col-lg-3">
                           <div class="prinit">
-                            @if (!empty($booking->invoice))
-                              <a href="{{ route('customer.booking_invoice', $booking->id) }}"
-                                class="btn"><i class="fas fa-download"></i>{{ __('Download') }}</a>
-                            @endif
                             @php
                               $customerId = (int) auth('customer')->id();
                               $hasActiveTicket = $booking->ticketUnits->isEmpty() || $booking->ticketUnits->contains(function ($ticket) use ($customerId) {
@@ -103,7 +99,7 @@
                             @endphp
                             @if ($canResendTickets)
                               <a href="{{ route('customer.booking.current-tickets', $booking->id) }}" class="btn mt-2">
-                                <i class="fas fa-ticket-alt"></i> {{ __('Download current tickets') }}
+                                <i class="fas fa-ticket-alt"></i> {{ __('Download tickets (PDF)') }}
                               </a>
                               <form method="post" action="{{ route('customer.booking.resend-tickets', $booking->id) }}" class="mt-2">
                                 @csrf
@@ -111,6 +107,11 @@
                                   <i class="fas fa-envelope"></i> {{ __('Resend tickets') }}
                                 </button>
                               </form>
+                            @endif
+                            @if (!empty($booking->invoice) || in_array(strtolower((string) $booking->paymentStatus), ['completed', 'paid', 'free', '1'], true))
+                              <a href="{{ route('customer.booking_invoice', $booking->id) }}" class="btn mt-2">
+                                <i class="fas fa-file-invoice" aria-hidden="true"></i> {{ __('Download receipt') }}
+                              </a>
                             @endif
                             @if ($lastTicketDelivery)
                               <small class="d-block mt-2 text-muted">

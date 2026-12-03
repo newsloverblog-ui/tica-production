@@ -42,7 +42,7 @@ class EventBookingDocumentAccessTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_customer_can_download_only_their_own_private_invoice(): void
+    public function test_customer_can_download_only_their_own_receipt(): void
     {
         $customer = Customer::create([
             'email' => 'owner@example.com', 'password' => bcrypt('secret'),
@@ -55,13 +55,17 @@ class EventBookingDocumentAccessTest extends TestCase
         $owned = $this->booking(['customer_id' => $customer->id, 'booking_id' => 'OWN-1']);
         $foreign = $this->booking(['customer_id' => $other->id, 'booking_id' => 'OTHER-1']);
         $documents = app(EventBookingDocumentStorage::class);
-        $invoices = app(EventBookingInvoiceService::class);
+        $invoices = \Mockery::mock(EventBookingInvoiceService::class)->makePartial();
+        $invoices->shouldReceive('renderInvoice')->once()->withArgs(fn (Booking $booking) => $booking->is($owned))
+            ->andReturn('%PDF-current-receipt');
         $owned->forceFill(['invoice' => $documents->storeInvoice($owned, '%PDF-owned')])->save();
         $foreign->forceFill(['invoice' => $documents->storeInvoice($foreign, '%PDF-other')])->save();
         Auth::guard('customer')->login($customer);
 
-        $response = app(CustomerBookingController::class)->invoice($owned->id, $documents, $invoices);
+        $response = app(CustomerBookingController::class)->invoice($owned->id, $invoices);
         $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame('%PDF-current-receipt', $response->getContent());
+        $this->assertStringEndsWith('-receipt.pdf"', $response->headers->get('Content-Disposition'));
         $cacheControl = (string) $response->headers->get('Cache-Control');
         $this->assertStringContainsString('private', $cacheControl);
         $this->assertStringContainsString('no-store', $cacheControl);
@@ -74,32 +78,25 @@ class EventBookingDocumentAccessTest extends TestCase
         ]);
 
         $this->expectException(ModelNotFoundException::class);
-        app(CustomerBookingController::class)->invoice($foreign->id, $documents, $invoices);
+        app(CustomerBookingController::class)->invoice($foreign->id, $invoices);
     }
 
-    public function test_customer_receipt_link_repairs_a_missing_paid_invoice(): void
+    public function test_legacy_customer_download_redirects_to_current_tickets_and_checks_ownership(): void
     {
         $customer = Customer::create([
             'email' => 'receipt-repair@example.com', 'password' => bcrypt('secret'),
             'status' => 1, 'email_verified_at' => now(),
         ]);
-        $booking = $this->booking(['customer_id' => $customer->id, 'paymentStatus' => 'completed']);
-        $documents = app(EventBookingDocumentStorage::class);
-        $invoices = \Mockery::mock(EventBookingInvoiceService::class);
-        $invoices->shouldReceive('ensureAvailable')->once()
-            ->withArgs(fn (Booking $owned, bool $recipientOnly) => $owned->is($booking) && $recipientOnly)
-            ->andReturnUsing(function (Booking $owned) use ($documents): string {
-                $path = $documents->storeInvoice($owned, '%PDF-customer-receipt');
-                $owned->forceFill(['invoice' => $path])->save();
-
-                return $path;
-            });
+        $booking = $this->booking(['customer_id' => $customer->id, 'paymentStatus' => 'completed', 'invoice' => 'legacy.pdf']);
+        $foreign = $this->booking(['customer_id' => $customer->id + 1]);
         Auth::guard('customer')->login($customer);
 
-        $response = app(CustomerBookingController::class)->invoice($booking->id, $documents, $invoices);
+        $controller = app(CustomerBookingController::class);
+        $response = $controller->legacyTicketDownload($booking->id);
 
-        $this->assertSame(200, $response->getStatusCode());
-        $this->assertSame('%PDF-customer-receipt', Storage::disk('local')->get($booking->fresh()->invoice));
+        $this->assertSame(route('customer.booking.current-tickets', $booking->id), $response->getTargetUrl());
+        $this->expectException(ModelNotFoundException::class);
+        $controller->legacyTicketDownload($foreign->id);
     }
 
     public function test_organizer_invoice_and_evidence_access_is_owner_scoped(): void

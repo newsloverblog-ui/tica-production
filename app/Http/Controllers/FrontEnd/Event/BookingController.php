@@ -615,12 +615,7 @@ class BookingController extends Controller
       abort(404, $exception->getMessage());
     }
 
-    return response($pdf, 200, [
-      'Content-Type' => 'application/pdf',
-      'Content-Disposition' => 'attachment; filename="' . $documents->ticketFilename($booking, $sequence) . '"',
-      'Cache-Control' => 'private, no-store, max-age=0',
-      'X-Content-Type-Options' => 'nosniff',
-    ]);
+    return $documents->download($pdf, $documents->ticketFilename($booking, $sequence));
   }
 
   public function cancel($id, Request $request)
@@ -744,7 +739,7 @@ class BookingController extends Controller
     }
   }
 
-  public function generateInvoice($bookingInfo, $eventId, bool $bookingRecipientOnly = false)
+  public function generateInvoice($bookingInfo, $eventId)
   {
     /*
      | FIX: Removed the silent try-catch that was swallowing PDF generation
@@ -752,6 +747,6 @@ class BookingController extends Controller
      | attachment line and silently drop the entire email.
      | Errors will now bubble up so they are visible and debuggable.
      */
-    return app(EventBookingInvoiceService::class)->generate($bookingInfo, $bookingRecipientOnly);
+    return app(EventBookingInvoiceService::class)->generate($bookingInfo);
   }
 }
