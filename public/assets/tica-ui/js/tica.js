@@ -2101,7 +2101,18 @@ function renderDash(){
 window.TICA_renderDash=renderDash;
 
 /* events */
-function evRows(){var q=($('ev-q')&&$('ev-q').value||'').trim().toLowerCase();return D.events.filter(function(r){return r.state===OD.ef&&(!q||(r.name+' '+(r.city||'')+' '+(r.venue||'')).toLowerCase().indexOf(q)>-1)}).sort(function(a,b){return OD.ef==='past'?b.ts-a.ts:a.ts-b.ts})}
+function eventMatchesTab(event, tab) {
+  return tab === 'cancelled' ? event.state === 'past' && event.isCancelled : event.state === tab;
+}
+function evRows() {
+  var query = ($('ev-q') && $('ev-q').value || '').trim().toLowerCase();
+  return D.events.filter(function(event) {
+    var searchText = event.name + ' ' + (event.city || '') + ' ' + (event.venue || '');
+    return eventMatchesTab(event, OD.ef) && searchText.toLowerCase().includes(query);
+  }).sort(function(a, b) {
+    return OD.ef === 'past' || OD.ef === 'cancelled' ? b.ts - a.ts : a.ts - b.ts;
+  });
+}
 OD.evPage=0;var EV_PER=10;
 function evStatus(r){var cls=r.status==='On sale'?'green':r.status==='Sales paused'||r.status==='Cancelling'?'orange':r.status==='Cancelled'?'red':r.state==='draft'?'':'blue';return '<span class="t-badge'+(cls?' t-badge--'+cls:'')+'">'+esc(r.status)+'</span>'}
 var floatingRowMenu=null;
@@ -2142,12 +2153,12 @@ function bindRowMenus(root){
 function drawEvents(){
   closeRowMenu();
   [].forEach.call(document.querySelectorAll('[data-ef]'),function(b){b.setAttribute('aria-selected',b.dataset.ef===OD.ef?'true':'false')});
-  ['up','draft','past','archived'].forEach(function(k){var c=document.querySelector('[data-efc='+k+']');if(c)c.textContent=D.events.filter(function(r){return r.state===k}).length});
+  ['up','draft','past','cancelled','archived'].forEach(function(k){var c=document.querySelector('[data-efc='+k+']');if(c)c.textContent=D.events.filter(function(r){return eventMatchesTab(r,k)}).length});
   var create=document.querySelector('.od-events-create');if(create)create.hidden=!CAN.events;
   var all=evRows(),pages=Math.max(1,Math.ceil(all.length/EV_PER));OD.evPage=Math.min(OD.evPage,pages-1);
   var rows=all.slice(OD.evPage*EV_PER,OD.evPage*EV_PER+EV_PER),q=$('ev-q')&&$('ev-q').value.trim();
   if(!rows.length){
-    var empty={up:['No upcoming events','Create your next event and it shows here with its sales.'],draft:['No drafts','Events you save without publishing wait here.'],past:['No past events yet','Finished events move here, with their final sales.'],archived:['No archived events','Deleted events and their records appear here.']}[OD.ef];
+    var empty={up:['No upcoming events','Create your next event and it shows here with its sales.'],draft:['No drafts','Events you save without publishing wait here.'],past:['No past events yet','Finished events move here, with their final sales.'],cancelled:['No cancelled events','Cancelled events and their booking records appear here.'],archived:['No archived events','Deleted events and their records appear here.']}[OD.ef];
     $('od-evlist').innerHTML='<div class="t-card"><div class="t-empty"><span class="t-empty__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><h3>'+(q?'No events match "'+esc(q)+'"':empty[0])+'</h3><p>'+(q?'Try another name or city.':empty[1])+'</p>'+(!q&&CAN.events&&(OD.ef==='up'||OD.ef==='draft')?'<a class="t-btn t-btn--primary" href="/create">Create an event</a>':'')+'</div></div>';return}
   $('od-evlist').innerHTML='<div class="t-table-wrap"><table class="t-table t-table--cards ev-table"><thead><tr><th scope="col">Event</th><th scope="col">Date</th><th scope="col">Sold</th><th scope="col" class="t-num">Revenue</th><th scope="col">Status</th><th scope="col"><span class="t-sr">Actions</span></th></tr></thead><tbody>'+rows.map(function(r){
     var pct=r.cap?Math.min(100,Math.round(r.sold/r.cap*100)):0,menu=[];
