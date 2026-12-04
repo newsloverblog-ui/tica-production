@@ -38,7 +38,7 @@
                             <div class="col-lg-10">
                                 <div class="card-title">{{ __('Page metadata') }}</div>
                                 <p class="mt-2 mb-0">
-                                    {{ __('Separate keywords with commas.') }}
+                                    {{ __('Separate keywords with commas. Leave a description blank to use the page default.') }}
                                     <a href="{{ route('admin.tica.website', ['tab' => 'seo']) }}">{{ __('Edit the homepage title and share image') }}</a>
                                 </p>
                             </div>
