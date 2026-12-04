@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\FrontEnd;
 
 use App\Http\Controllers\Controller;
+use App\Models\BasicSettings\SEO;
 use App\Models\Event;
 use App\Models\Event\Booking;
 use App\Models\Organizer;
@@ -41,6 +42,12 @@ class TicaUiController extends Controller
     'how' => 'See how TICA works for event organisers and ticket buyers, from setting ticket prices to scanning e-tickets at the gate.',
     'pricing' => 'See the booking fee for paid tickets and estimate what buyers pay and organisers receive with the TICA fee calculator.',
     'contact' => 'Contact TICA for help finding your tickets, getting started as an organiser or running a larger event.',
+  ];
+
+  private const SEO_PAGES = [
+    'home' => 'home', 'discover' => 'event', 'about' => 'about', 'contact' => 'contact',
+    'how' => 'faq', 'login' => 'customer_login', 'signup' => 'customer_signup',
+    'forgot' => 'customer_forget_password', 'join' => 'organizer',
   ];
 
   public function page(Request $request, TicaUiPayload $payload, string $page = 'home', ?string $section = null)
@@ -201,6 +208,7 @@ class TicaUiController extends Controller
       ->when($category, fn ($query) => $query->where('blog_categories.slug', $category->slug))
       ->orderBy('blogs.serial_number')
       ->get(['blogs.image', 'blogs.created_at', 'blog_informations.title', 'blog_informations.slug', 'blog_informations.content', 'blog_categories.name as category']);
+    $seo = $language->seoInfo()->first();
 
     return $this->renderContent($request, $payload, 'blog', [
       'kind' => 'blog',
@@ -209,7 +217,7 @@ class TicaUiController extends Controller
       'posts' => $posts,
       'categories' => $categories,
       'category' => $category,
-    ], 'Stories, tips and news from TICA.');
+    ], $seo?->descriptionFor('blog') ?? 'Stories, tips and news from TICA.', keywords: $seo?->meta_keyword_blog);
   }
 
   public function blogPost(Request $request, TicaUiPayload $payload, string $slug)
@@ -260,11 +268,11 @@ class TicaUiController extends Controller
   }
 
   /** Blog, posts and pages share one server-rendered page in the design shell. */
-  private function renderContent(Request $request, TicaUiPayload $payload, string $path, array $content, string $description, ?string $image = null)
+  private function renderContent(Request $request, TicaUiPayload $payload, string $path, array $content, string $description, ?string $image = null, ?string $keywords = null)
   {
     return $this->render($request, $payload, 'content', $path, 200, null, ['content' => ['title' => $content['title']]], [
       'content' => $content,
-      'meta' => ['title' => $content['title'] . ' | TICA', 'description' => $description, 'ogTitle' => $content['title'] . ' | TICA', 'ogDescription' => $description, 'image' => $image],
+      'meta' => ['title' => $content['title'] . ' | TICA', 'description' => $description, 'ogTitle' => $content['title'] . ' | TICA', 'ogDescription' => $description, 'image' => $image, 'keywords' => trim(strip_tags((string) $keywords))],
     ]);
   }
 
@@ -310,15 +318,25 @@ class TicaUiController extends Controller
     }
     $data = $payload->build($language, $path, $event, $extra);
     $siteSeo = TicaSite::get('seo');
-    $title = $event ? $event['name'] : (self::TITLES[$page] ?? 'TICA');
-    $pageTitle = $page === 'home' ? $siteSeo['title'] : $title . ' | TICA';
+    $pages = $this->pageMetadata($siteSeo, $language->id);
+    $pageTitle = $event ? $event['name'] . ' | TICA' : ($pages[$page]['title'] ?? 'TICA');
     $description = $event
       ? Str::limit(trim(strip_tags($event['desc'])) ?: $event['name'] . ', ' . $event['label'], 158)
-      : ($page === 'home' ? $siteSeo['description'] : ($this->seo($page, $language->id) ?: (self::PUBLIC_DESCRIPTIONS[$page] ?? $siteSeo['description'])));
+      : ($pages[$page]['description'] ?? $siteSeo['description']);
     $shareImage = $siteSeo['og_image'] ?: (TicaSite::get('home')['hero_images'][0] ?? '');
     $meta = $view['meta'] ?? [];
     $image = ($meta['image'] ?? $event['image'] ?? null) ?: (filled($shareImage) ? TicaSite::imageUrl($shareImage) : null);
     $meta['image'] = $image ? url($image) : null;
+    $meta += [
+      'title' => $pageTitle,
+      'description' => $description,
+      'keywords' => $event ? '' : ($pages[$page]['keywords'] ?? ''),
+      'ogTitle' => $pageTitle,
+      'ogDescription' => $description,
+      'robots' => in_array($page, ['checkout', 'login', 'signup', 'forgot', 'account', 'tickets', 'dashboard', 'create', 'checkin', 'missing'], true) ? 'noindex,follow' : (($siteSeo['index_site'] ?? true) ? 'index,follow' : 'noindex,follow'),
+    ];
+    $data['pageMetadata'] = $pages;
+    $data['initialMetadata'] = ['page' => $page] + array_intersect_key($meta, array_flip(['title', 'description', 'keywords', 'ogTitle', 'ogDescription']));
     $structuredData = $event ? $this->eventSchema($event) : null;
     if ($page === 'about') {
       $brand = TicaSite::get('branding');
@@ -340,37 +358,27 @@ class TicaUiController extends Controller
       'initialPage' => $page,
       'payload' => $data,
       'assetVersion' => $this->assetVersion(),
-      'meta' => $meta + [
-        'title' => $pageTitle,
-        'description' => $description,
-        'ogTitle' => $pageTitle,
-        'ogDescription' => $description,
-        'robots' => in_array($page, ['checkout', 'login', 'signup', 'forgot', 'account', 'tickets', 'dashboard', 'create', 'checkin', 'missing'], true) ? 'noindex,follow' : (($siteSeo['index_site'] ?? true) ? 'index,follow' : 'noindex,follow'),
-      ],
+      'meta' => $meta,
       'structuredData' => $structuredData,
       'content' => $view['content'] ?? null,
     ], $status);
   }
 
-  /** Admin > SEO descriptions, for the design pages that have one. */
-  private function seo(string $page, int $languageId): ?string
+  private function pageMetadata(array $siteSeo, int $languageId): array
   {
-    $field = [
-      'home' => 'meta_description_home', 'discover' => 'meta_description_event', 'about' => 'meta_description_about',
-      'contact' => 'meta_description_contact', 'how' => 'meta_description_faq', 'login' => 'meta_description_customer_login',
-      'signup' => 'meta_description_customer_signup', 'forgot' => 'meta_description_customer_forget_password', 'join' => 'meta_description_organizer',
-    ][$page] ?? null;
-    if (!$field) {
-      return null;
-    }
-    $value = trim((string) DB::table('seos')->where('language_id', $languageId)->value($field));
-
-    // The template shipped placeholders such as "Home Description"; those are not real descriptions.
-    if ($value === '' || preg_match('/^[\w\s]{0,40}\bdescription$/i', $value)) {
-      return null;
+    $seo = SEO::where('language_id', $languageId)->first();
+    $pages = [];
+    foreach (self::TITLES as $page => $title) {
+      $field = self::SEO_PAGES[$page] ?? null;
+      $description = $field ? $seo?->descriptionFor($field) : null;
+      $pages[$page] = [
+        'title' => $page === 'home' ? $siteSeo['title'] : $title . ' | TICA',
+        'description' => $description ?? self::PUBLIC_DESCRIPTIONS[$page] ?? $siteSeo['description'],
+        'keywords' => $field ? trim(strip_tags((string) $seo?->getAttribute('meta_keyword_' . $field))) : '',
+      ];
     }
 
-    return Str::limit($value, 300);
+    return $pages;
   }
 
   /** Count one click per visitor session for an organiser's tracking link (?ref=CODE). */

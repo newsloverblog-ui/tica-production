@@ -11,8 +11,9 @@ class SEOController extends Controller
 {
   public function index(Request $request)
   {
-    // first, get the language info from db
-    $language = Language::where('code', $request->language)->firstOrFail();
+    $language = $request->filled('language')
+      ? Language::where('code', $request->query('language'))->firstOrFail()
+      : Language::where('is_default', 1)->firstOrFail();
     $information['language'] = $language;
 
     // then, get the seo info of that language from db
@@ -26,24 +27,14 @@ class SEOController extends Controller
 
   public function update(Request $request)
   {
-    // first, get the language info from db
-    $language = Language::where('code', $request->language)->first();
+    $validated = $request->validate(['language' => ['required', 'string', 'exists:languages,code']]);
+    $language = Language::where('code', $validated['language'])->firstOrFail();
+    $fields = array_diff((new SEO())->getFillable(), ['language_id']);
+    $metadata = $request->validate(array_fill_keys($fields, ['sometimes', 'nullable', 'string', 'max:2000']));
 
-    // then, get the seo info of that language from db
-    $seoInfo = SEO::where('language_id', $language->id)->first();
+    SEO::updateOrCreate(['language_id' => $language->id], $metadata);
 
-    if ($seoInfo == null) {
-      // if seo info of that language does not exist then create a new one
-      SEO::create($request->except('language_id') + [
-        'language_id' => $language->id
-      ]);
-    } else {
-      // else update the existing seo info of that language
-      $seoInfo->update($request->all());
-    }
-
-    $request->session()->flash('success', 'Updated Successfully');
-
-    return redirect()->back();
+    return redirect()->route('admin.basic_settings.seo', ['language' => $language->code])
+      ->with('success', __('SEO settings saved.'));
   }
 }

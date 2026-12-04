@@ -1358,6 +1358,29 @@ function reveal(root){
   });
 }
 window.TICA_go=go;
+function updatePageMetadata(page, event) {
+  var initial = TICA_DATA.initialMetadata;
+  var pages = TICA_DATA.pageMetadata || {};
+  var eventPage = event && ['event', 'checkout', 'ticket'].includes(page);
+  var metadata = initial && initial.page === page && cur === TICA_DATA.path
+    ? initial
+    : pages[page] || pages.home || {};
+  var title = eventPage ? event.name + ' | TICA' : metadata.title || TITLES[page] + ' | TICA';
+  var description = eventPage && metadata !== initial ? event.name + (event.label ? ', ' + event.label : '') : metadata.description || '';
+  document.title = title;
+  var values = {
+    'meta[name="description"]': description,
+    'meta[name="keywords"]': metadata.keywords || '',
+    'meta[property="og:title"]': metadata.ogTitle || title,
+    'meta[property="og:description"]': metadata.ogDescription || description,
+    'meta[name="twitter:title"]': metadata.ogTitle || title,
+    'meta[name="twitter:description"]': metadata.ogDescription || description
+  };
+  Object.keys(values).forEach(function(selector) {
+    var tag = document.querySelector(selector);
+    if (tag) tag.content = values[selector];
+  });
+}
 function route(){
   var c0=cur.split('/')[0];
   if(c0==='account'&&!window.TICA_USER){cur='login';[].forEach.call(document.querySelectorAll('.au'),function(a){a.dataset.role='att'});[].forEach.call(document.querySelectorAll('.au-seg button'),function(b){b.setAttribute('aria-pressed',b.dataset.role==='att'?'true':'false')});try{history.replaceState(null,'','/login')}catch(err){}}
@@ -1387,7 +1410,7 @@ function route(){
   document.body.classList.toggle('authmode',p==='login'||p==='signup'||p==='forgot');
   [].forEach.call(document.querySelectorAll('.pagebar a'),function(a){var h=a.getAttribute('href').slice(1).split('/')[0]||'home';if(h===p)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   [].forEach.call(document.querySelectorAll('[data-nav]'),function(a){if(a.dataset.nav===p)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  document.title=(e&&['event','checkout','ticket'].indexOf(p)!==-1?e.name:p==='content'?TICA_DATA.content.title:TITLES[p])+' | TICA';
+  updatePageMetadata(p,e);
   window.scrollTo({top:0,behavior:'instant'});
   var pg=document.querySelector('.page[data-page="'+p+'"]');pg.classList.remove('enter');void pg.offsetWidth;pg.classList.add('enter');
   reveal(pg);cdTick();refreshStock();

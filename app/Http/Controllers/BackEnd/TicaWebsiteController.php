@@ -4,14 +4,17 @@ namespace App\Http\Controllers\BackEnd;
 
 use App\Http\Controllers\Controller;
 use App\Http\Helpers\UploadFile;
+use App\Models\BasicSettings\SEO;
 use App\Models\CustomPage\Page;
 use App\Models\FAQ;
 use App\Models\Journal\Blog;
+use App\Models\Language;
 use App\Rules\ImageMimeTypeRule;
 use App\Support\TicaSite;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -38,7 +41,11 @@ class TicaWebsiteController extends Controller
     abort_if($tabs === [], 403);
     $tab = array_key_exists($request->query('tab'), $tabs) ? $request->query('tab') : array_key_first($tabs);
     $admin = Auth::guard('admin')->user();
-    $lang = \App\Models\Language::query()->where('is_default', 1)->first();
+    $lang = Language::query()->where('is_default', 1)->first();
+    $site = TicaSite::all();
+    if ($tab === 'seo' && $lang) {
+      $site['seo']['description'] = $lang->seoInfo()->first()?->descriptionFor('home') ?? $site['seo']['description'];
+    }
     $pages = $tab === 'pages' && $lang
       ? Page::query()->with(['content' => fn ($query) => $query->where('language_id', $lang->id)])->latest()->get()
       : collect();
@@ -46,7 +53,7 @@ class TicaWebsiteController extends Controller
     return view('backend.tica.website', [
       'tab' => $tab,
       'tabs' => $tabs,
-      'site' => TicaSite::all(),
+      'site' => $site,
       'sections' => TicaSite::SECTIONS,
       'networks' => TicaSite::NETWORKS,
       'counts' => [
@@ -73,7 +80,17 @@ class TicaWebsiteController extends Controller
       'footer' => $this->footer($request),
       'contact' => $this->contact($request),
     };
-    TicaSite::save($tab, $value);
+    if ($tab === 'seo') {
+      DB::transaction(function () use ($value) {
+        $defaultLanguage = Language::query()->where('is_default', 1)->first();
+        if ($defaultLanguage) {
+          SEO::updateOrCreate(['language_id' => $defaultLanguage->id], ['meta_description_home' => $value['description']]);
+        }
+        TicaSite::save('seo', $value);
+      });
+    } else {
+      TicaSite::save($tab, $value);
+    }
 
     return redirect()->route('admin.tica.website', ['tab' => $tab])->with('success', __('Saved. The website shows the change now.'));
   }
@@ -185,7 +202,7 @@ class TicaWebsiteController extends Controller
   {
     $request->validate([
       'title' => ['required', 'string', 'max:70'],
-      'description' => ['required', 'string', 'max:180'],
+      'description' => ['required', 'string', 'max:300'],
       'og_image_upload' => ['nullable', 'file', 'max:4096', new ImageMimeTypeRule()],
     ]);
     $current = TicaSite::get('seo');

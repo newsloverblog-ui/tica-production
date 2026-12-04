@@ -5,12 +5,27 @@ namespace App\Models\BasicSettings;
 use App\Models\Language;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class SEO extends Model
 {
   use HasFactory;
 
   protected $table = 'seos';
+
+  public function descriptionFor(string $page): ?string
+  {
+    $value = trim(strip_tags((string) $this->getAttribute('meta_description_' . $page)));
+    $placeholder = Str::lower(preg_replace('/\s+/u', ' ', $value));
+    $placeholders = [
+      'home description', 'event description', 'organizer description', 'shop description',
+      'blog description', 'faq description', 'contact description', 'about us descriptions',
+      'login description', 'signup description', 'organizer login description',
+      'organizer signup page', 'forget password description', 'organizer forget password',
+    ];
+
+    return $value === '' || in_array($placeholder, $placeholders, true) ? null : Str::limit($value, 300);
+  }
 
   /**
    * The attributes that are mass assignable.
