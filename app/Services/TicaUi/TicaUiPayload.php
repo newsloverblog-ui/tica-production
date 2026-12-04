@@ -109,11 +109,12 @@ class TicaUiPayload
     }
     $slugOf = fn (int $id) => ($known->get($id) ?? $other[$id] ?? null)['slug'] ?? null;
     $urls = app(BookingCompletionUrlService::class);
+    $paymentStatus = $customerOrders->getQuery()->getGrammar()->wrap('paymentStatus');
     $orderTotals = (clone $customerOrders)
       ->select('currencyText')
       ->selectRaw('COUNT(*) as orders')
-      ->selectRaw("SUM(CASE WHEN paymentStatus = 'free' OR COALESCE(price, 0) + COALESCE(tax, 0) <= COALESCE(refunded_amount, 0)
-        THEN 0 ELSE COALESCE(price, 0) + COALESCE(tax, 0) - COALESCE(refunded_amount, 0) END) as spent")
+      ->selectRaw("SUM(CASE WHEN {$paymentStatus} = ? OR COALESCE(price, 0) + COALESCE(tax, 0) <= COALESCE(refunded_amount, 0)
+        THEN 0 ELSE COALESCE(price, 0) + COALESCE(tax, 0) - COALESCE(refunded_amount, 0) END) as spent", ['free'])
       ->groupBy('currencyText')
       ->get();
     $spent = $orderTotals->groupBy(fn ($order) => TicaCurrency::normalize($order->currencyText))
