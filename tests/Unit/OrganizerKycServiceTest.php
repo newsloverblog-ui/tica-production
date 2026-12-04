@@ -2,10 +2,12 @@
 
 namespace Tests\Unit;
 
+use App\Http\Controllers\BackEnd\Organizer\OrganizerKycReviewController;
 use App\Models\Organizer;
 use App\Models\OrganizerKycSubmission;
 use App\Services\OrganizerKycService;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -79,6 +81,29 @@ class OrganizerKycServiceTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Only pending');
         $service->review($submission->id, 'verified', null, 44);
+    }
+
+    public function test_pending_documents_can_be_previewed_or_downloaded_privately(): void
+    {
+        $service = new OrganizerKycService();
+        $submission = $service->submit($this->organizer()->id, $this->individualData(), [
+            'identity' => UploadedFile::fake()->createWithContent('passport.pdf', "%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\n%%EOF\n"),
+            'address' => UploadedFile::fake()->image('address.png'),
+        ]);
+        $controller = new OrganizerKycReviewController();
+
+        foreach ($submission->documents as $document) {
+            $preview = $controller->download(Request::create('/document?preview=1'), $document);
+            $download = $controller->download(Request::create('/document'), $document);
+
+            $this->assertStringStartsWith('inline;', $preview->headers->get('Content-Disposition'));
+            $this->assertStringStartsWith('attachment;', $download->headers->get('Content-Disposition'));
+            $this->assertSame($document->mime_type, $preview->headers->get('Content-Type'));
+            $this->assertStringContainsString('no-store', $preview->headers->get('Cache-Control'));
+            $this->assertSame('nosniff', $preview->headers->get('X-Content-Type-Options'));
+        }
+
+        $this->assertSame('pending', $submission->fresh()->status);
     }
 
     public function test_rejection_requires_a_reason_and_allows_a_new_submission(): void

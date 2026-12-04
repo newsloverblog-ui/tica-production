@@ -56,9 +56,25 @@ class OrganizerKycReviewController extends Controller
         return redirect()->route('admin.organizer_kyc.show', $submission)->with('success', 'KYC review saved.');
     }
 
-    public function download(OrganizerKycDocument $document)
+    public function download(Request $request, OrganizerKycDocument $document)
     {
-        abort_unless(Storage::disk($document->disk)->exists($document->path), 404);
-        return Storage::disk($document->disk)->download($document->path, $document->original_name);
+        $disk = Storage::disk($document->disk);
+        abort_unless($disk->exists($document->path), 404, __('The original document is unavailable.'));
+
+        $mime = match ($document->mime_type) {
+            'application/pdf', 'application/x-pdf' => 'application/pdf',
+            'image/jpeg', 'image/png' => $document->mime_type,
+            default => 'application/octet-stream',
+        };
+        $disposition = $request->boolean('preview') && $mime !== 'application/octet-stream'
+            ? 'inline'
+            : 'attachment';
+
+        return $disk->response($document->path, $document->original_name, [
+            'Content-Type' => $mime,
+            'Cache-Control' => 'private, no-store, max-age=0',
+            'X-Content-Type-Options' => 'nosniff',
+            'X-Frame-Options' => 'DENY',
+        ], $disposition);
     }
 }
