@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Models\Event\Booking;
 use App\Models\Event\EventContent;
 use App\Models\Language;
+use Dompdf\Adapter\CPDF;
+use Dompdf\Canvas;
 use Dompdf\Frame;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Session;
@@ -41,40 +43,38 @@ class EventBookingInvoiceService
         }
 
         $event = $this->tickets->eventDetails($booking, pdf: true);
-        $html = view('frontend.event.tickets-pdf', compact('booking', 'ticketUnits', 'event'))->render();
-        $makeDocument = static function (float $height) use ($html) {
-            $document = PDF::loadHTML($html)->setPaper([0, 0, 764, $height]);
-            $document->getDomPDF()->setHttpContext(stream_context_create(['http' => ['timeout' => 3]]));
-
-            return $document;
-        };
-
-        // Measure the rendered ticket so long names, venues and seating details
-        // can wrap without being cut off by a fixed-height PDF page.
-        $layout = $makeDocument(596);
-        $ticketBottom = 0;
-        $layout->getDomPDF()->setCallbacks([[
+        $document = PDF::loadView('frontend.event.tickets-pdf', compact('booking', 'ticketUnits', 'event'))
+            ->setPaper([0, 0, 760, 596]);
+        $pdf = $document->getDomPDF();
+        $pdf->setHttpContext(stream_context_create(['http' => ['timeout' => 3]]));
+        $ticketBottoms = [];
+        $pdf->setCallbacks([[
             'event' => 'end_frame',
-            'f' => static function (Frame $frame) use (&$ticketBottom): void {
+            'f' => static function (Frame $frame, Canvas $canvas) use (&$ticketBottoms): void {
                 $node = $frame->get_node();
-                if ($node instanceof \DOMElement && $node->getAttribute('class') === 'admission-ticket') {
+                if ($canvas instanceof CPDF && $node instanceof \DOMElement && $node->getAttribute('class') === 'admission-ticket') {
                     [, $top, , $height] = $frame->get_border_box();
-                    $ticketBottom = max($ticketBottom, $top + $height);
+                    $ticketBottoms[$canvas->get_cpdf()->currentPage] = $top + $height;
                 }
             },
         ]]);
-        $layout->render();
-        $height = ceil($ticketBottom) + 3;
-        if ($height >= 596 || $ticketBottom <= 0 || $layout->getDomPDF()->getCanvas()->get_page_count() !== $ticketUnits->count()) {
-            return $layout->output();
-        }
-
-        $document = $makeDocument($height);
         $document->render();
 
-        return $document->getDomPDF()->getCanvas()->get_page_count() === $ticketUnits->count()
-            ? $document->output()
-            : $layout->output();
+        // PDF coordinates start at the bottom. Set each page's lower edge to
+        // the outside of its ticket border, preserving the rendered layout.
+        $canvas = $pdf->getCanvas();
+        if ($canvas instanceof CPDF && count($ticketBottoms) === $canvas->get_page_count()) {
+            $cpdf = $canvas->get_cpdf();
+            foreach ($ticketBottoms as $pageId => $bottom) {
+                if ($bottom > 0 && $bottom <= $canvas->get_height()) {
+                    $cpdf->objects[$pageId]['info']['mediaBox'] = [
+                        0, $canvas->get_height() - $bottom, $canvas->get_width(), $canvas->get_height(),
+                    ];
+                }
+            }
+        }
+
+        return $document->output();
     }
 
     public function ticketFilename(Booking $booking, ?int $sequence = null): string
