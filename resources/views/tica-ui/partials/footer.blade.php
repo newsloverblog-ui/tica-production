@@ -39,7 +39,6 @@
   $tsContact = \App\Support\TicaSite::get('contact');
 @endphp
       <div class="ft-lead">
-        @include('tica-ui.partials.footer-logo')
         <p class="ft-line">{!! nl2br(e($tsFooter['tagline'])) !!}</p>
         <div class="ft-cta"><a class="ft-go" href="/discover">Discover events<i aria-hidden="true"></i></a><a class="ft-go alt" href="/create">Create an event<i aria-hidden="true"></i></a></div>
         <form class="ft-newsletter" action="{{ route('store_subscriber') }}" method="POST" data-newsletter-form>

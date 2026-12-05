@@ -1,6 +1,6 @@
 <footer class="ft">
   <div class="wrap ft-grid">
-    <div>@include('tica-ui.partials.footer-logo')<p class="ft-copy">{{ __('The home of live experiences, built for the people creating culture across Nigeria.') }}</p></div>
+    <div><p class="ft-copy">{{ __('The home of live experiences, built for the people creating culture across Nigeria.') }}</p></div>
     <div><h2>{{ __('Explore') }}</h2><ul><li><a href="{{ route('events') }}">{{ __('Discover events') }}</a></li><li><a href="{{ Auth::guard('customer')->check() ? url('/account#tickets') : route('customer.login') }}">{{ __('My tickets') }}</a></li><li><a href="{{ route('about') }}">{{ __('How it works') }}</a></li></ul></div>
     <div><h2>{{ __('Organisers') }}</h2><ul><li><a href="{{ route('organizer.signup') }}">{{ __('Create an event') }}</a></li><li><a href="{{ route('pricing') }}">{{ __('Pricing') }}</a></li><li><a href="{{ Auth::guard('organizer')->check() ? route('organizer.dashboard') : route('organizer.login') }}">{{ __('Dashboard') }}</a></li></ul></div>
     <div><h2>{{ __('TICA') }}</h2><ul><li><a href="{{ route('about') }}">{{ __('About') }}</a></li><li><a href="{{ route('contact') }}">{{ __('Contact') }}</a></li>@foreach($quickLinkInfos->take(1) as $quickLinkInfo)<li><a href="{{ $quickLinkInfo->url }}">{{ __('Terms and policies') }}</a></li>@endforeach</ul></div>
