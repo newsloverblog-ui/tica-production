@@ -200,13 +200,15 @@ class EventCancellationServiceTest extends TestCase
         [$otherIntent] = $this->paidBooking($otherEvent, 'paystack', 'other-event-payment');
         $service = app(EventCancellationService::class);
 
-        $cancellation = $service->cancelByOrganizer($event->id, 7);
-        $duplicate = $service->cancelByOrganizer($event->id, 7);
+        $reason = 'The venue is unavailable after storm damage.';
+        $cancellation = $service->cancelByOrganizer($event->id, 7, $reason);
+        $duplicate = $service->cancelByOrganizer($event->id, 7, 'Duplicate request');
 
         $this->assertSame($cancellation->id, $duplicate->id);
         $this->assertSame('approved', $cancellation->status);
         $this->assertNull($cancellation->reviewed_by_admin_id);
         $this->assertSame('cancelled', $event->fresh()->lifecycle_status);
+        $this->assertSame($reason, $event->fresh()->cancellation_reason);
         $this->assertSame(0, (int) $event->fresh()->status);
         $this->assertSame('scheduled', $otherEvent->fresh()->lifecycle_status);
         $this->assertSame(1, (int) $otherEvent->fresh()->status);
@@ -218,6 +220,9 @@ class EventCancellationServiceTest extends TestCase
         ]);
         $this->assertDatabaseMissing('payment_refunds', ['payment_intent_id' => $otherIntent->id]);
         Queue::assertPushed(SendEventCancellationNotice::class, 1);
+        Mail::fake();
+        (new SendEventCancellationNotice(EventCancellationNotification::firstOrFail()->id))->handle();
+        Mail::assertSent(EventCancellationNoticeMail::class, fn ($mail) => $mail->hasTo('buyer@example.com') && $mail->reason === $reason);
     }
 
     public function test_admin_can_cancel_an_event_with_an_older_pending_request(): void
@@ -226,10 +231,11 @@ class EventCancellationServiceTest extends TestCase
         $service = app(EventCancellationService::class);
         $pending = $service->requestByOrganizer($event->id, 7, 'Older organizer cancellation request.');
 
-        $cancelled = $service->cancelByAdmin($event->id, 19);
+        $cancelled = $service->cancelByAdmin($event->id, 19, 'The venue is no longer available.');
 
         $this->assertSame($pending->id, $cancelled->id);
         $this->assertSame(19, $cancelled->reviewed_by_admin_id);
+        $this->assertSame('The venue is no longer available.', $cancelled->customer_message);
         $this->assertSame('cancelled', $event->fresh()->lifecycle_status);
         $this->assertDatabaseCount('event_cancellation_requests', 1);
     }

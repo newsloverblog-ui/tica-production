@@ -80,6 +80,9 @@ class SendEventRegistrationNotification implements ShouldQueue, ShouldBeEncrypte
                 throw new RuntimeException('The registration does not have a deliverable email address.');
             }
             [$label, $message] = $this->copyFor($notification->kind);
+            if ($notification->kind === 'cancelled' && filled($submission->event?->cancellation_reason)) {
+                $message .= "\n\n" . $submission->event->cancellation_reason;
+            }
             [$answerSummary, $omittedAnswerCount] = in_array($notification->kind, ['submitted', 'approved'], true)
                 ? $this->answerSummary($submission)
                 : [[], 0];

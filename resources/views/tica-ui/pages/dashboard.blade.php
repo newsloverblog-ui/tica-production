@@ -392,6 +392,11 @@
   </div>
   <form class="od-form" id="od-event-action-form">
     <p id="od-event-action-note"></p>
+    <div class="inp" id="od-event-cancel-reason-field" hidden>
+      <label for="od-event-cancel-reason">Why is this event being cancelled?</label>
+      <textarea id="od-event-cancel-reason" name="reason" rows="4" maxlength="2000" aria-describedby="od-event-cancel-reason-help" disabled></textarea>
+      <p class="hint" id="od-event-cancel-reason-help">Customers will see this reason in their cancellation email.</p>
+    </div>
     <p class="hint" id="od-event-action-status" role="status"></p>
     <div class="od-dlgb">
       <button class="btn btn-line" type="button" data-close>Back</button>

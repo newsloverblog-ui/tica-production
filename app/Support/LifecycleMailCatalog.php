@@ -132,13 +132,13 @@ final class LifecycleMailCatalog
             ],
             self::BUYER_EVENT_CANCELLED => [
                 'subject' => "{$event} has been cancelled",
-                'preheader' => 'Your full refund includes the booking fee.',
+                'preheader' => 'See the cancellation reason and what happens to your order.',
                 'title' => 'Event cancelled.',
-                'body' => [$data['reason'] ?? 'The organiser has cancelled this event.', 'A full refund, including the booking fee, will return to your original payment method.'],
+                'body' => [$data['reason'] ?? 'The organiser has cancelled this event.'],
                 'details' => array_filter([
                     'Order' => $data['order_reference'] ?? null,
                     'Refund amount' => $data['refund_amount'] ?? null,
-                    'Expected timing' => $data['refund_timing'] ?? 'Usually 5–10 business days after processing.',
+                    'Refund update' => $data['refund_info'] ?? $data['refund_timing'] ?? null,
                 ]),
                 'primary_action' => self::action('View refund status', $data['refund_url'] ?? null),
                 'tone' => 'critical',

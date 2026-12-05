@@ -27,10 +27,11 @@ class EventCancellationController extends Controller
         return view('backend.event.cancellations', compact('requests'));
     }
 
-    public function store(int $event, EventCancellationService $service)
+    public function store(Request $request, int $event, EventCancellationService $service)
     {
+        $validated = $request->validate(['reason' => ['required', 'string', 'max:2000']]);
         try {
-            $service->cancelByAdmin($event, (int) Auth::guard('admin')->id());
+            $service->cancelByAdmin($event, (int) Auth::guard('admin')->id(), $validated['reason']);
         } catch (RuntimeException $exception) {
             return back()->with('warning', $exception->getMessage());
         }

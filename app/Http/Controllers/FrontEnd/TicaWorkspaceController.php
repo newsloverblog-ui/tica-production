@@ -207,12 +207,13 @@ class TicaWorkspaceController extends Controller
     return response()->json(['message' => 'New date saved.']);
   }
 
-  public function cancel(int $id, EventCancellationService $cancellations): JsonResponse
+  public function cancel(Request $request, int $id, EventCancellationService $cancellations): JsonResponse
   {
     $this->allow('events.manage');
     $event = $this->ownedEvent($id);
+    $validated = $request->validate(['reason' => ['required', 'string', 'max:2000']]);
     try {
-      $cancellations->cancelByOrganizer($event->id, $this->organizerId());
+      $cancellations->cancelByOrganizer($event->id, $this->organizerId(), $validated['reason']);
     } catch (RuntimeException $exception) {
       throw ValidationException::withMessages(['event' => $exception->getMessage()]);
     }

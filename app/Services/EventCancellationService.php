@@ -56,19 +56,19 @@ class EventCancellationService
         }, 3);
     }
 
-    public function cancelByOrganizer(int $eventId, int $organizerId): EventCancellationRequest
+    public function cancelByOrganizer(int $eventId, int $organizerId, ?string $reason = null): EventCancellationRequest
     {
-        return $this->cancelEvent($eventId, $organizerId, null);
+        return $this->cancelEvent($eventId, $organizerId, null, $reason);
     }
 
-    public function cancelByAdmin(int $eventId, int $adminId): EventCancellationRequest
+    public function cancelByAdmin(int $eventId, int $adminId, ?string $reason = null): EventCancellationRequest
     {
-        return $this->cancelEvent($eventId, null, $adminId);
+        return $this->cancelEvent($eventId, null, $adminId, $reason);
     }
 
-    private function cancelEvent(int $eventId, ?int $organizerId, ?int $adminId): EventCancellationRequest
+    private function cancelEvent(int $eventId, ?int $organizerId, ?int $adminId, ?string $reason): EventCancellationRequest
     {
-        return DB::transaction(function () use ($eventId, $organizerId, $adminId) {
+        return DB::transaction(function () use ($eventId, $organizerId, $adminId, $reason) {
             $event = Event::whereKey($eventId)->lockForUpdate()->firstOrFail();
             if ($organizerId !== null && (int) $event->organizer_id !== $organizerId) {
                 throw new RuntimeException('The organizer does not own this event.');
@@ -82,8 +82,10 @@ class EventCancellationService
                 ->lockForUpdate()
                 ->first();
             if (!$request) {
-                $request = $this->createRequest($event->id, 'This event has been cancelled.', null, $organizerId, $adminId);
+                $request = $this->createRequest($event->id, $reason ?? 'This event has been cancelled.', null, $organizerId, $adminId);
                 $event->refresh();
+            } elseif ($reason !== null && $request->status === 'approval_pending') {
+                $request->forceFill(['customer_message' => $reason])->save();
             }
 
             return $this->completeCancellation($event, $request, $adminId);
@@ -107,7 +109,7 @@ class EventCancellationService
             'lifecycle_status' => 'cancelled',
             'sales_closed_at' => $event->sales_closed_at ?: now(),
             'cancelled_at' => now(),
-            'cancellation_reason' => $request->reason,
+            'cancellation_reason' => $request->customer_message ?: $request->reason,
         ])->save();
 
         $cancelledGuestInvitations = 0;

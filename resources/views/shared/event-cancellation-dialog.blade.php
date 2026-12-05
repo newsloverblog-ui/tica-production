@@ -10,7 +10,12 @@
         </div>
         <div class="modal-body">
           <p class="font-weight-bold">{{ $event->title }}</p>
-          <p class="mb-0">{{ __('This immediately closes ticket sales and queues attendee notices and eligible refunds.') }}</p>
+          <p>{{ __('This immediately closes ticket sales and queues attendee notices and eligible refunds.') }}</p>
+          <div class="form-group mb-0">
+            <label for="cancelEventReason-{{ $event->id }}">{{ __('Why is this event being cancelled?') }}</label>
+            <textarea class="form-control" name="reason" id="cancelEventReason-{{ $event->id }}" rows="4" maxlength="2000" required aria-describedby="cancelEventReasonHelp-{{ $event->id }}"></textarea>
+            <small class="form-text" id="cancelEventReasonHelp-{{ $event->id }}">{{ __('Customers will see this reason in their cancellation email.') }}</small>
+          </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-dismiss="modal">{{ __('Keep event') }}</button>

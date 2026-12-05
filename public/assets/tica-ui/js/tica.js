@@ -2259,6 +2259,10 @@ function openEventAction(action,event){
   var dialog=$('od-event-action'),form=$('od-event-action-form');
   pendingEventAction={event:event.id,action:action};
   form.reset();
+  var reason=$('od-event-cancel-reason'),isCancellation=action==='cancel';
+  $('od-event-cancel-reason-field').hidden=!isCancellation;
+  reason.disabled=!isCancellation;
+  reason.required=isCancellation;
   $('od-event-action-title').textContent=copy[0];
   $('od-event-action-submit').textContent=copy[0];
   $('od-event-action-submit').className=action==='restore'?'btn btn-hot':'btn od-red';
@@ -2274,7 +2278,8 @@ $('od-event-action-form').addEventListener('submit',function(e){
   var submission=pendingEventAction,button=$('od-event-action-submit'),status=$('od-event-action-status');
   if(!submission||button.disabled)return;
   button.disabled=true;status.textContent='';
-  api('/tica-api/organizer/events/'+submission.event+'/'+submission.action,{}).then(function(r){reload(r.message)},function(error){
+  var payload=submission.action==='cancel'?{reason:$('od-event-cancel-reason').value.trim()}:{};
+  api('/tica-api/organizer/events/'+submission.event+'/'+submission.action,payload).then(function(r){reload(r.message)},function(error){
     if(pendingEventAction===submission){button.disabled=false;status.textContent=errText(error)}
   });
 });
