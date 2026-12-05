@@ -121,11 +121,14 @@ final class TicaSite
     }
 
     $stored = [];
+    $websiteTitle = '';
     $databaseAvailable = true;
 
     try {
       if (Schema::hasColumn('basic_settings', 'tica_site')) {
-        $stored = json_decode((string) Basic::query()->value('tica_site'), true) ?: [];
+        $settings = Basic::query()->first(['tica_site', 'website_title']);
+        $stored = json_decode((string) $settings?->tica_site, true) ?: [];
+        $websiteTitle = trim((string) $settings?->website_title);
       }
     } catch (Throwable) {
       // Error pages also use this class. If the database is unavailable, the
@@ -142,6 +145,8 @@ final class TicaSite
       // Lists replace the default list; keyed groups merge key by key.
       $site[$area] = array_is_list($value) ? $stored[$area] : array_replace($value, $stored[$area]);
     }
+    $site['seo']['title'] = trim((string) ($stored['seo']['title'] ?? ''))
+      ?: ($websiteTitle ?: self::defaults()['seo']['title']);
     $site['home']['sections'] = array_replace(array_map(fn () => true, self::SECTIONS), array_map('boolval', (array) $site['home']['sections']));
     $site['footer']['copyright'] = str_replace(
       'TICA Technologies Limited',

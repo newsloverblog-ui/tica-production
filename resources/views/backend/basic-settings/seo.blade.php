@@ -39,7 +39,7 @@
                                 <div class="card-title">{{ __('Page metadata') }}</div>
                                 <p class="mt-2 mb-0">
                                     {{ __('Separate keywords with commas. Leave a description blank to use the page default.') }}
-                                    <a href="{{ route('admin.tica.website', ['tab' => 'seo']) }}">{{ __('Edit the homepage title and share image') }}</a>
+                                    <a href="{{ route('admin.tica.website', ['tab' => 'seo']) }}">{{ __('Edit social sharing and indexing settings') }}</a>
                                 </p>
                             </div>
 
@@ -50,6 +50,14 @@
                     </div>
 
                     <div class="card-body">
+                        @if ($language->is_default)
+                            <div class="form-group">
+                                <label for="seo-homepage-title">{{ __('Homepage title') }}</label>
+                                <input class="form-control" id="seo-homepage-title" name="homepage_title" value="{{ old('homepage_title', $homepageTitle) }}" maxlength="70" required aria-describedby="seo-title-help">
+                                <small id="seo-title-help" class="form-text">{{ __('Used in the browser tab and homepage link previews.') }}</small>
+                                @error('homepage_title')<p class="text-danger mt-2">{{ $message }}</p>@enderror
+                            </div>
+                        @endif
                         <div class="row">
                             <div class="col-lg-6">
                                 <div class="form-group">
