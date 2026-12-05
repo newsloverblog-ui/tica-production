@@ -5,8 +5,8 @@
   <title>{{ __('Event tickets') }}</title>
   <style>
     @include('frontend.documents.fonts')
-    @page { margin: 28mm 14mm; }
-    body { margin: 0;  }
+    @page { margin: 2pt; }
+    body { margin: 0; }
     .admission-ticket { border: .75pt solid #bac5d5; border-radius: 13pt; page-break-inside: avoid; }
     .admission-ticket + .admission-ticket { page-break-before: always; }
     .admission-ticket__layout { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }

@@ -789,7 +789,7 @@ class TicaApiController extends Controller
       ->whereIn('paymentStatus', ['completed', 'free'])
       ->first();
     if (!$booking || !hash_equals(mb_strtolower(trim((string) $booking->email)), mb_strtolower(trim($validated['email'])))) {
-      return response()->json(['message' => "We couldn't find an order with those details. Check them against your confirmation email."], 404);
+      return response()->json(['message' => "We couldn't find a matching order. Enter the exact email address shown on your checkout confirmation, including the part after @, and copy the order number from the same confirmation."], 404);
     }
 
     return response()->json(['redirect' => app(BookingCompletionUrlService::class)->make((int) $booking->event_id, (int) $booking->id)]);

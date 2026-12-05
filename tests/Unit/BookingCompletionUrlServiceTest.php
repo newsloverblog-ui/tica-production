@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Http\Controllers\FrontEnd\TicaApiController;
 use App\Models\Event\Booking;
 use App\Services\BookingCompletionUrlService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -33,6 +34,8 @@ class BookingCompletionUrlServiceTest extends TestCase
             $table->id();
             $table->unsignedBigInteger('event_id');
             $table->string('booking_id')->nullable();
+            $table->string('email')->nullable();
+            $table->string('paymentStatus')->nullable();
             $table->timestamps();
         });
     }
@@ -54,6 +57,30 @@ class BookingCompletionUrlServiceTest extends TestCase
 
         $this->assertNotNull($route);
         $this->assertContains('signed:relative', $route->gatherMiddleware());
+    }
+
+    public function test_lookup_accepts_the_displayed_order_number_and_requires_the_checkout_email(): void
+    {
+        $booking = Booking::query()->create([
+            'event_id' => 42,
+            'email' => 'buyer@example.com',
+            'paymentStatus' => 'completed',
+        ]);
+        $controller = app(TicaApiController::class);
+        $reference = '#'.$booking->order_reference;
+        $match = $controller->orderLookup(Request::create('/tica-api/order-lookup', 'POST', [
+            'email' => 'Buyer@EXAMPLE.com',
+            'ref' => $reference,
+        ]));
+        $mismatch = $controller->orderLookup(Request::create('/tica-api/order-lookup', 'POST', [
+            'email' => 'buyer@example.net',
+            'ref' => $reference,
+        ]));
+
+        $this->assertSame(200, $match->getStatusCode());
+        $this->assertTrue(Request::create($match->getData()->redirect)->hasValidRelativeSignature());
+        $this->assertSame(404, $mismatch->getStatusCode());
+        $this->assertObjectNotHasProperty('redirect', $mismatch->getData());
     }
 
     public function test_ticket_download_signature_binds_the_booking_and_ticket_sequence(): void

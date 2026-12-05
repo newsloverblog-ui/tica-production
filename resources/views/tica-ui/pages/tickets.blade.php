@@ -12,8 +12,8 @@
     </div>
     <form class="au-card mt-card" id="mt-form" novalidate>
       <h2>Look up an order</h2>
-      <div class="au-f"><label for="mt-email">Email address</label><input id="mt-email" type="email" autocomplete="off"><p class="au-err" id="mt-email-e" hidden></p></div>
-      <div class="au-f"><label for="mt-ref">Order number</label><input id="mt-ref" type="text" autocomplete="off" placeholder="TICA-123456"><p class="au-err" id="mt-ref-e" hidden></p></div>
+      <div class="au-f"><label for="mt-email">Email used at checkout</label><input id="mt-email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" aria-describedby="mt-email-e"><p class="au-err" id="mt-email-e" hidden></p></div>
+      <div class="au-f"><label for="mt-ref">Order number</label><input id="mt-ref" type="text" autocomplete="off" spellcheck="false" placeholder="#TICA-123456" aria-describedby="mt-ref-e"><p class="au-err" id="mt-ref-e" hidden></p></div>
       <button class="btn btn-hot au-go" type="submit">Find my tickets</button>
       <p class="au-done" id="mt-msg" role="status" hidden></p>
     </form>

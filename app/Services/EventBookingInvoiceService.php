@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Event\Booking;
 use App\Models\Event\EventContent;
 use App\Models\Language;
+use Dompdf\Frame;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Session;
 use PDF;
@@ -40,11 +41,40 @@ class EventBookingInvoiceService
         }
 
         $event = $this->tickets->eventDetails($booking, pdf: true);
-        $document = PDF::loadView('frontend.event.tickets-pdf', compact('booking', 'ticketUnits', 'event'))
-            ->setPaper('a4', 'landscape');
-        $document->getDomPDF()->setHttpContext(stream_context_create(['http' => ['timeout' => 3]]));
+        $html = view('frontend.event.tickets-pdf', compact('booking', 'ticketUnits', 'event'))->render();
+        $makeDocument = static function (float $height) use ($html) {
+            $document = PDF::loadHTML($html)->setPaper([0, 0, 764, $height]);
+            $document->getDomPDF()->setHttpContext(stream_context_create(['http' => ['timeout' => 3]]));
 
-        return $document->output();
+            return $document;
+        };
+
+        // Measure the rendered ticket so long names, venues and seating details
+        // can wrap without being cut off by a fixed-height PDF page.
+        $layout = $makeDocument(596);
+        $ticketBottom = 0;
+        $layout->getDomPDF()->setCallbacks([[
+            'event' => 'end_frame',
+            'f' => static function (Frame $frame) use (&$ticketBottom): void {
+                $node = $frame->get_node();
+                if ($node instanceof \DOMElement && $node->getAttribute('class') === 'admission-ticket') {
+                    [, $top, , $height] = $frame->get_border_box();
+                    $ticketBottom = max($ticketBottom, $top + $height);
+                }
+            },
+        ]]);
+        $layout->render();
+        $height = ceil($ticketBottom) + 3;
+        if ($height >= 596 || $ticketBottom <= 0 || $layout->getDomPDF()->getCanvas()->get_page_count() !== $ticketUnits->count()) {
+            return $layout->output();
+        }
+
+        $document = $makeDocument($height);
+        $document->render();
+
+        return $document->getDomPDF()->getCanvas()->get_page_count() === $ticketUnits->count()
+            ? $document->output()
+            : $layout->output();
     }
 
     public function ticketFilename(Booking $booking, ?int $sequence = null): string
