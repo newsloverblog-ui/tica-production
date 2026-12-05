@@ -32,7 +32,7 @@
       @endif
 @verbatim
 
-      <div class="h-shade"></div><div class="h-light" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="h-shade" aria-hidden="true"></div>
       <div class="h-in">
 @endverbatim
         <h1>{!! nl2br(e($tsHome['hero_title']), false) !!}</h1>
