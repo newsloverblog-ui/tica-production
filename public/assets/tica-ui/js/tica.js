@@ -1337,6 +1337,7 @@ var SPA=['','how','pricing','about','contact','join','policies','tickets','accou
 function pathOf(u){return u.pathname.replace(/^\/+|\/+$/g,'')}
 function isSpa(path){var p=path.split('/')[0];
   if(p===''&&TICA_DATA.hasCatalog===false)return false;
+  if(TICA_DATA.checkoutOnly&&(p==='event'||p==='account'))return false;
   if(path==='tickets'&&window.TICA_USER)return false;
   /* Editing an event (/create/12) needs the saved event from the server, and the
      blank builder must never inherit an event being edited: both load as pages. */

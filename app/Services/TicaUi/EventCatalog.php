@@ -63,7 +63,7 @@ class EventCatalog
   }
 
   /** One event by id, including past and cancelled events that stay public. */
-  public function find(int $eventId, bool $preview = false): ?array
+  public function find(int $eventId, bool $preview = false, bool $forCheckout = false): ?array
   {
     $content = EventContent::query()
       ->join('events', 'events.id', '=', 'event_contents.event_id')
@@ -73,7 +73,7 @@ class EventCatalog
       ->select('event_contents.*', 'events.*', 'events.id as id', 'event_contents.id as content_id')
       ->first();
 
-    return $content ? $this->present(collect([$content]))->first() : null;
+    return $content ? $this->present(collect([$content]), includePublicDetails: !$forCheckout, forCheckout: $forCheckout)->first() : null;
   }
 
   public function findByPublicPath(string $category, string $slug): ?array
@@ -163,7 +163,7 @@ class EventCatalog
       ->all();
   }
 
-  public function currency(): array
+  public function currency(bool $forCheckout = false): array
   {
     $basic = $this->basic();
 
@@ -175,15 +175,16 @@ class EventCatalog
       'feeFlat' => Basic::fixedBookingFee($basic),
       'guestCheckout' => (int) ($basic->event_guest_checkout_status ?? 0) === 1,
       'code' => TicaCurrency::base(),
+      'paystack' => TicaCurrency::PAYSTACK,
+      'gateways' => \App\Support\TicaPayments::forCheckout(),
+    ] + ($forCheckout ? [] : [
       'options' => TicaCurrency::options(),
       'countries' => array_filter(TicaCurrency::COUNTRIES, fn ($code) => in_array($code, \App\Support\TicaPlatform::currencies(), true)),
       'platform' => \App\Support\TicaPlatform::forOrganizers(),
-      'paystack' => TicaCurrency::PAYSTACK,
-      'gateways' => \App\Support\TicaPayments::forCheckout(),
-    ];
+    ]);
   }
 
-  private function present(Collection $contents, bool $includePublicDetails = true): Collection
+  private function present(Collection $contents, bool $includePublicDetails = true, bool $forCheckout = false): Collection
   {
     if ($contents->isEmpty()) {
       return collect();
@@ -195,8 +196,13 @@ class EventCatalog
       ->whereIn('ticket_id', $tickets->flatten()->pluck('id'))
       ->get()
       ->groupBy('ticket_id');
-    $dates = EventDates::query()->whereIn('event_id', $eventIds)->orderBy('start_date_time')->get()->groupBy('event_id');
-    $sold = $this->soldCounts($eventIds);
+    $datedEventIds = $contents->where('date_type', 'multiple')->pluck('id');
+    $dates = $datedEventIds->isEmpty()
+      ? collect()
+      : EventDates::query()->whereIn('event_id', $datedEventIds)->orderBy('start_date_time')->get()->groupBy('event_id');
+    // Checkout uses remaining stock from the ticket rows. Historical sales
+    // counts are for the public event page and organizer reporting.
+    $sold = $forCheckout ? [] : $this->soldCounts($eventIds);
     $categories = EventCategory::query()->whereIn('id', $contents->pluck('event_category_id'))->get()->keyBy('id');
     $organizers = Organizer::query()->whereIn('id', $contents->pluck('organizer_id')->filter())->get()->keyBy('id');
     $organizerNames = OrganizerInfo::query()
@@ -214,7 +220,9 @@ class EventCatalog
         ->forPlacement('sponsored_event')->pluck('id', 'event_id')
       : collect();
 
-    $checkoutForms = $includePublicDetails ? app(\App\Services\CheckoutRegistrationService::class)->payloads($eventIds) : collect();
+    $checkoutForms = ($includePublicDetails || $forCheckout)
+      ? app(\App\Services\CheckoutRegistrationService::class)->payloads($eventIds)
+      : collect();
 
     return $contents->map(function ($content) use ($tickets, $ticketContents, $dates, $sold, $categories, $organizers, $organizerNames, $programmePeople, $agendaItems, $sponsored, $checkoutForms) {
       $eventId = (int) $content->id;

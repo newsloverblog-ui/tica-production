@@ -52,7 +52,8 @@ class AppServiceProvider extends ServiceProvider
 
       $data = DB::table('basic_settings')->select('favicon', 'website_title', 'logo', 'timezone', 'preloader', 'event_guest_checkout_status')->first();
 
-      app(RuntimeConfigurationService::class)->hydrate();
+      $checkoutPage = request()->isMethodSafe() && request()->is('checkout/*/*');
+      app(RuntimeConfigurationService::class)->hydrate(loadGatewaySdkSettings: !$checkoutPage);
       if ($data) {
         $data->website_title = app(PublicContentPolicy::class)->publicBrandName($data->website_title);
       }

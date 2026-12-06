@@ -28,14 +28,15 @@ class TicaUiPayload
   {
     $catalog = new EventCatalog($language);
     $section = explode('/', $path)[0];
-    $hasCatalog = in_array($section, ['', 'discover', 'event', 'account'], true)
-      || Auth::guard('customer')->check();
+    $checkoutOnly = $section === 'checkout';
+    $hasCatalog = !$checkoutOnly && (in_array($section, ['', 'discover', 'event', 'account'], true)
+      || Auth::guard('customer')->check());
     $events = $hasCatalog ? $catalog->upcoming() : collect();
     if ($event && !$events->contains(fn ($item) => $item['id'] === $event['id'])) {
       $events->push($event);
     }
 
-    $account = $this->account($catalog, $events);
+    $account = $checkoutOnly ? null : $this->account($catalog, $events);
     $organizer = Auth::guard('organizer')->user();
     $dashboard = $organizer && in_array($section, ['dashboard', 'create', 'checkin'], true)
       ? (new OrganizerWorkspace($language))->build($organizer, (string) (Session::get('tica_team_member.role') ?: 'owner'))
@@ -47,9 +48,10 @@ class TicaUiPayload
       'path' => $path,
       'events' => $events->values()->all(),
       'hasCatalog' => $hasCatalog,
+      'checkoutOnly' => $checkoutOnly,
       'account' => $account,
-      'categories' => $catalog->categories(),
-      'currency' => $catalog->currency(),
+      'categories' => $checkoutOnly ? [] : $catalog->categories(),
+      'currency' => $catalog->currency(forCheckout: $checkoutOnly),
       'user' => $this->customer(),
       'organizer' => $this->organizer($language),
       'ticketTypeLimit' => (int) config('tickets.max_types_per_event', 50),

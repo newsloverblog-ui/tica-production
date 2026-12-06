@@ -15,7 +15,7 @@ class RuntimeConfigurationService
      * authoritative settings rows. This deliberately never writes `.env` or
      * clears shared configuration caches from a web request.
      */
-    public function hydrate(): void
+    public function hydrate(bool $loadGatewaySdkSettings = true): void
     {
         $basic = Basic::query()->select([
             'website_title', 'timezone',
@@ -43,6 +43,16 @@ class RuntimeConfigurationService
             Config::set('services.google.redirect', $this->appUrl('login/google/callback'));
         }
 
+        if ($loadGatewaySdkSettings) {
+            $this->hydrateGatewaySdkSettings();
+        }
+
+        // Admin > Integrations: SMS, push, storage, payout extras and SMTP.
+        \App\Support\Integrations\Integrations::hydrate();
+    }
+
+    private function hydrateGatewaySdkSettings(): void
+    {
         $gateways = OnlineGateway::query()
             ->whereIn('keyword', ['flutterwave', 'mollie', 'stripe', 'paytm', 'xendit', 'myfatoorah'])
             ->get(['keyword', 'information']);
@@ -68,8 +78,6 @@ class RuntimeConfigurationService
             };
         }
 
-        // Admin > Integrations: SMS, push, storage, payout extras and SMTP.
-        \App\Support\Integrations\Integrations::hydrate();
     }
 
     private function hydrateFlutterwave(array $information): void

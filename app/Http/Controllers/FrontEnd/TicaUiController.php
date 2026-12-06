@@ -278,7 +278,7 @@ class TicaUiController extends Controller
 
   private function eventPage(Request $request, TicaUiPayload $payload, string $page, string $slug, int $id)
   {
-    $event = (new EventCatalog($this->getLanguage()))->find($id);
+    $event = (new EventCatalog($this->getLanguage()))->find($id, forCheckout: $page === 'checkout');
     if (!$event) {
       return $this->render($request, $payload, 'missing', $page . '/' . $slug . '/' . $id, 404);
     }
