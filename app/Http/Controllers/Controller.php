@@ -40,7 +40,7 @@ class Controller extends BaseController
       $locale = Session::get('lang');
     }
     if (empty($locale)) {
-      $language = Language::where('is_default', 1)->first();
+      $language = request()->attributes->get(Language::class) ?? Language::where('is_default', 1)->first();
     } else {
       $language = Language::where('code', $locale)->first();
       if (empty($language)) {

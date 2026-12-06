@@ -31,7 +31,7 @@ function hydrateImages(root){
   var page=root.closest&&root.closest('.page');if(page&&page.hidden)return;
   var images=[];if(root.matches&&root.matches('img[data-src]'))images.push(root);
   if(root.querySelectorAll)images=images.concat([].slice.call(root.querySelectorAll('img[data-src]')));
-  images.forEach(function(img){var src=img.dataset.src;if(!src)return;img.src=src;img.removeAttribute('data-src')});
+  images.forEach(function(img){var src=img.dataset.src;if(!src||img.closest('.cfs[data-pos="x"]'))return;img.src=src;img.removeAttribute('data-src')});
 }
 var imageRoot=document.getElementById('main');if(imageRoot&&'MutationObserver' in window)new MutationObserver(function(records){records.forEach(function(record){[].forEach.call(record.addedNodes,function(node){if(node.nodeType===1)hydrateImages(node)})})}).observe(imageRoot,{childList:true,subtree:true});
 function naira(n){return n===0?'Free':window.TICA_MONEY(n)}
@@ -275,8 +275,10 @@ if(homeCityPool.length>cityCards.length)rotateOnHome(cityTiles,3800,function(can
   },280);
 });
 /* featured coverflow */
-(function(){
-  var list=EV.filter(function(e){return !e.sold}),i=Math.floor(list.length/2),n=list.length,stage=$('cf-stage');
+function renderDiscoverFeatured(){
+  var stage=$('cf-stage');
+  if(stage.hasChildNodes())return;
+  var list=EV.filter(function(e){return !e.sold}),i=Math.floor(list.length/2),n=list.length;
   if(!n){$('cf').hidden=true;return}
   stage.innerHTML=list.map(function(e,k){
     return '<a class="cfs" href="'+esc(eventPath(e))+'" data-k="'+k+'"><div class="flyer" aria-hidden="true">'+e.art+'</div><div class="cf-cap"><b>'+esc(e.name)+'</b><span>'+dstr(e)+', '+e.time+'</span><span class="cf-v">'+ICON.pin+esc(sameCity(e)?e.city:e.venue+', '+e.city)+'</span>'+cdMini(e)+'</div></a>';
@@ -288,6 +290,7 @@ if(homeCityPool.length>cityCards.length)rotateOnHome(cityTiles,3800,function(can
       var a=Math.abs(o);
       s.style.setProperty('--o',o);
       s.dataset.pos=a===0?'c':a===1?'s':a===2?'f':'x';
+      if(a<=2)hydrateImages(s);
       s.setAttribute('tabindex',a===0?'0':'-1');
       s.setAttribute('aria-hidden',a===0?'false':'true');
     });
@@ -310,20 +313,26 @@ if(homeCityPool.length>cityCards.length)rotateOnHome(cityTiles,3800,function(can
     if(fromSlide)slides[i].focus({preventScroll:true});
   });
   draw();
-})();
-
-$('rows').innerHTML=EV.map(row).join('');
+}
 
 /* discover filter */
 function filter(){
+  if(document.querySelector('.page[data-page="discover"]').hidden)return;
+  var box=$('rows');
+  if(!box.hasChildNodes())box.innerHTML=EV.map(row).join('');
+  var rows=new Map(Array.from(box.children,function(node){return [node.dataset.slug,node]}));
   var q=$('d-q').value.trim().toLowerCase(),country=$('d-country').value,w=$('d-where').value,c=$('d-cat').value,p=$('d-price').value,date=$('d-date').value,n=0;
   EV.forEach(function(e){
     var countryOk=e.mode==='online'||!e.country||e.country.toLowerCase()===country.toLowerCase();
     var ok=(!q||(e.name+' '+e.label+' '+e.by+' '+e.city).toLowerCase().indexOf(q)!==-1)&&countryOk&&(w==='all'||e.city===w)&&(c==='all'||e.cat===c||!CATS[c]&&iconKey(e.cat)===c)&&(!date||eventDate(e)===date)&&(p==='all'||(p==='free'&&e.n===0)||(p==='low'&&e.n>0&&e.n<5000)||(p==='high'&&e.n>=5000));
-    document.querySelector('.row[data-slug="'+e.slug+'"]').hidden=!ok;if(ok)n++;
+    rows.get(e.slug).hidden=!ok;if(ok)n++;
   });
-  var srt=$('d-sort').value,box=$('rows');
-  EV.slice().sort(function(a,b){return srt==='low'?a.n-b.n:srt==='high'?b.n-a.n:eventTime(a)-eventTime(b)}).forEach(function(e){box.appendChild(box.querySelector('.row[data-slug="'+e.slug+'"]'))});
+  var srt=$('d-sort').value;
+  var sorted=EV.slice().sort(function(a,b){return srt==='low'?a.n-b.n:srt==='high'?b.n-a.n:eventTime(a)-eventTime(b)});
+  sorted.forEach(function(e,index){
+    var entry=rows.get(e.slug);
+    if(box.children[index]!==entry)box.insertBefore(entry,box.children[index]||null);
+  });
   $('count').textContent=n===1?'1 event':n+' events';
   $('empty').hidden=n!==0;
 }
@@ -1327,6 +1336,7 @@ var TITLES={home:'Home',discover:'Discover events',how:'How TICA works',pricing:
 var SPA=['','how','pricing','about','contact','join','policies','tickets','account','login','signup','forgot','create','dashboard','checkin','event','checkout','ticket'];
 function pathOf(u){return u.pathname.replace(/^\/+|\/+$/g,'')}
 function isSpa(path){var p=path.split('/')[0];
+  if(p===''&&TICA_DATA.hasCatalog===false)return false;
   if(path==='tickets'&&window.TICA_USER)return false;
   /* Editing an event (/create/12) needs the saved event from the server, and the
      blank builder must never inherit an event being edited: both load as pages. */
@@ -1415,7 +1425,7 @@ function route(){
   var pg=document.querySelector('.page[data-page="'+p+'"]');pg.classList.remove('enter');void pg.offsetWidth;pg.classList.add('enter');
   reveal(pg);cdTick();refreshStock();
   var main=$('main');if(parts[0]!==undefined&&route.ran)main.focus({preventScroll:true});route.ran=true;
-  if(p==='discover')filter();
+  if(p==='discover'){renderDiscoverFeatured();filter()}
   hydrateImages(pg);
   var first=$('tica-first-page');if(first)first.remove();
   try{window.dispatchEvent(new Event('tica:navigate'))}catch(err){}
@@ -1427,7 +1437,7 @@ document.addEventListener('click',function(ev){var b=ev.target.closest('#workspa
 document.addEventListener('keydown',function(ev){if(ev.key==='Escape'){var m=document.querySelector('.menu[open]');if(m){m.removeAttribute('open');m.querySelector('summary').focus()}}});
 document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&document.body.classList.contains('dashnav-open')){document.body.classList.remove('dashnav-open');var b=document.getElementById('workspace-menu');if(b){b.setAttribute('aria-expanded','false');b.focus()}}});
 window.addEventListener('popstate',fromUrl);
-prev();filter();route();
+prev();route();
 /* Tica: log out of an organiser or attendee account. */
 document.addEventListener('click',function(ev){var b=ev.target.closest('[data-logout]');if(!b)return;b.disabled=true;
   var returnToAdmin=b.dataset.logout==='customer'&&document.querySelector('.tica-customer-impersonation form');

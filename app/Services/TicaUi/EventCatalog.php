@@ -44,16 +44,17 @@ class EventCatalog
   /** Upcoming public events, soonest first. */
   public function upcoming(int $limit = 200): Collection
   {
+    $columns = Schema::getColumnListing('events');
     $contents = EventContent::query()
       ->join('events', 'events.id', '=', 'event_contents.event_id')
       ->where('event_contents.language_id', $this->language->id)
       ->where('events.status', 1)
       ->when(
-        Schema::hasColumn('events', 'lifecycle_status'),
+        in_array('lifecycle_status', $columns, true),
         fn ($query) => $query->where('events.lifecycle_status', 'scheduled')
       )
       ->where('events.end_date_time', '>=', now())
-      ->when(Schema::hasColumn('events', 'visibility'), fn ($query) => $query->where('events.visibility', 'public'))
+      ->when(in_array('visibility', $columns, true), fn ($query) => $query->where('events.visibility', 'public'))
       ->select('event_contents.*', 'events.*', 'events.id as id', 'event_contents.id as content_id')
       ->limit($limit)
       ->get();

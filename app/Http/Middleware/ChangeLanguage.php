@@ -25,6 +25,7 @@ class ChangeLanguage
     if (empty($locale)) {
       // set the default language as system locale
       $language = Language::where('is_default', 1)->first();
+      $request->attributes->set(Language::class, $language);
       $languageCode = $language?->code ?: (string) config('app.fallback_locale', 'en');
 
       App::setLocale($languageCode);

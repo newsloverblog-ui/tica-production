@@ -27,14 +27,16 @@ class TicaUiPayload
   public function build(Language $language, string $path, ?array $event = null, array $extra = []): array
   {
     $catalog = new EventCatalog($language);
-    $events = $catalog->upcoming();
+    $section = explode('/', $path)[0];
+    $hasCatalog = in_array($section, ['', 'discover', 'event', 'account'], true)
+      || Auth::guard('customer')->check();
+    $events = $hasCatalog ? $catalog->upcoming() : collect();
     if ($event && !$events->contains(fn ($item) => $item['id'] === $event['id'])) {
       $events->push($event);
     }
 
     $account = $this->account($catalog, $events);
     $organizer = Auth::guard('organizer')->user();
-    $section = explode('/', $path)[0];
     $dashboard = $organizer && in_array($section, ['dashboard', 'create', 'checkin'], true)
       ? (new OrganizerWorkspace($language))->build($organizer, (string) (Session::get('tica_team_member.role') ?: 'owner'))
       : null;
@@ -44,6 +46,7 @@ class TicaUiPayload
       'gate' => $section === 'checkin' ? $this->gate($language) : null,
       'path' => $path,
       'events' => $events->values()->all(),
+      'hasCatalog' => $hasCatalog,
       'account' => $account,
       'categories' => $catalog->categories(),
       'currency' => $catalog->currency(),
