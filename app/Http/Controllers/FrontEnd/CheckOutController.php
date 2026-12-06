@@ -107,8 +107,7 @@ class CheckOutController extends Controller
       }
     }
     $select = false;
-    $event_type = Event::where('id', $request->event_id)->select('event_type')->first();
-    if ($event_type->event_type == 'venue') {
+    if ($checkoutEvent->event_type == 'venue') {
       foreach ($request->quantity as $qty) {
         if ($qty > 0) {
           $select = true;
@@ -142,12 +141,11 @@ class CheckOutController extends Controller
     }
     $information = [];
     $information['selTickets'] = '';
-    $event = Event::where('id', $request->event_id)->select('event_type')->first();
 
     $check = false;
 
 
-    if ($event->event_type == 'online') {
+    if ($checkoutEvent->event_type == 'online') {
       //**************** stock check start *************** */
       $stock = StockCheck($request->event_id, $request->quantity);
       if ($stock == 'error') {
@@ -233,7 +231,19 @@ class CheckOutController extends Controller
         ]]);
       }
     } else {
-      $tickets = Ticket::where('event_id', $request->event_id)->select('id', 'title', 'pricing_type', 'price', 'variations', 'early_bird_discount', 'early_bird_discount_amount', 'early_bird_discount_type', 'early_bird_discount_date', 'early_bird_discount_time')->get();
+      $tickets = Ticket::query()->where('event_id', $checkoutEvent->id)->orderBy('id')->get([
+        'id', 'title', 'pricing_type', 'price', 'variations', 'ticket_available_type', 'ticket_available',
+        'early_bird_discount', 'early_bird_discount_amount', 'early_bird_discount_type',
+        'early_bird_discount_date', 'early_bird_discount_time',
+      ])->keyBy('id');
+      $namedTicketIds = $tickets->whereIn('pricing_type', ['normal', 'free'])->keys();
+      $titles = collect();
+      if ($namedTicketIds->isNotEmpty()) {
+        $defaultLanguageId = Language::query()->where('is_default', 1)->value('id');
+        $titles = TicketContent::query()->whereIn('ticket_id', $namedTicketIds)
+          ->orderByRaw('CASE WHEN language_id = ? THEN 0 ELSE 1 END', [$defaultLanguageId])
+          ->orderBy('id')->get(['ticket_id', 'title'])->unique('ticket_id')->pluck('title', 'ticket_id');
+      }
       $ticketArr = [];
 
       foreach ($tickets as $key => $ticket) {
@@ -295,31 +305,18 @@ class CheckOutController extends Controller
             $early_bird_dicount = 0;
           }
 
-          $language = Language::where('is_default', 1)->first();
-
-          $ticketContent = TicketContent::where([['ticket_id', $ticket->id], ['language_id', $language->id]])->first();
-          if (empty($ticketContent)) {
-            $ticketContent = TicketContent::where('ticket_id', $ticket->id)->first();
-          }
-
           $ticketArr[] = [
             'ticket_id' => $ticket->id,
             'early_bird_dicount' => $early_bird_dicount,
-            'name' => $ticketContent?->title ?: ($ticket->title ?: 'General admission'),
+            'name' => $titles->get($ticket->id) ?: ($ticket->title ?: 'General admission'),
             'price' => $ticket->price,
             'type' => $ticket->pricing_type
           ];
         } elseif ($ticket->pricing_type == 'free') {
-          $language = Language::where('is_default', 1)->first();
-          $ticketContent = TicketContent::where([['ticket_id', $ticket->id], ['language_id', $language->id]])->first();
-          if (empty($ticketContent)) {
-            $ticketContent = TicketContent::where('ticket_id', $ticket->id)->first();
-          }
-
           $ticketArr[] = [
             'ticket_id' => $ticket->id,
             'early_bird_dicount' => 0,
-            'name' => $ticketContent?->title ?: ($ticket->title ?: 'General admission'),
+            'name' => $titles->get($ticket->id) ?: ($ticket->title ?: 'General admission'),
             'price' => 0,
             'type' => $ticket->pricing_type
           ];
@@ -363,7 +360,7 @@ class CheckOutController extends Controller
 
       //stock check 
       foreach ($selTickets as $selTicket) {
-        $stock = TicketStockCheck($selTicket['ticket_id'], $selTicket['qty'], $selTicket['name']);
+        $stock = TicketStockCheck($tickets->get($selTicket['ticket_id']), $selTicket['qty'], $selTicket['name']);
 
         if ($stock == 'error') {
           $check = true;

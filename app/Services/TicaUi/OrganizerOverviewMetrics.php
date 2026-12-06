@@ -7,6 +7,7 @@ use App\Models\Event\BookingTicket;
 use App\Support\TicaCurrency;
 use App\Support\EventFinancialBreakdown;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -21,130 +22,57 @@ class OrganizerOverviewMetrics
 {
     public function build(int $organizerId, array $eventIds, float $available): array
     {
-        $fourteenDaysAgo = now()->subDays(13)->startOfDay();
-        $thirtyDaysAgo = now()->subDays(29)->startOfDay();
-
-        $gross = $this->grossSales($organizerId, $fourteenDaysAgo, $thirtyDaysAgo);
-        $tickets = $this->ticketSales($eventIds, $fourteenDaysAgo, $thirtyDaysAgo);
-        $views = $this->pageViews($eventIds, $fourteenDaysAgo, $thirtyDaysAgo);
-        $orders = $this->orderCounts($organizerId, $fourteenDaysAgo, $thirtyDaysAgo);
-        // The window just before each period, so the overview can show change.
-        $previous = [
-            '14' => $this->window($organizerId, $eventIds, now()->subDays(27)->startOfDay(), $fourteenDaysAgo),
-            '30' => $this->window($organizerId, $eventIds, now()->subDays(59)->startOfDay(), $thirtyDaysAgo),
+        $today = today()->toImmutable();
+        $windows = [
+            'd14' => [$today->subDays(13), null],
+            'd30' => [$today->subDays(29), null],
+            'previous14' => [$today->subDays(27), $today->subDays(13)],
+            'previous30' => [$today->subDays(59), $today->subDays(29)],
         ];
 
-        return collect(['14', '30', 'all'])->mapWithKeys(fn (string $range) => [
-            $range => [
-                'gross' => round((float) ($gross[$range] ?? 0), 2),
-                'sold' => (int) ($tickets[$range] ?? 0),
-                'views' => (int) ($views[$range] ?? 0),
-                'orders' => (int) ($orders[$range] ?? 0),
-                'available' => round($available, 2),
-                'prev' => $previous[$range] ?? null,
-            ],
-        ])->all();
-    }
-
-    /** Totals for one closed window [$from, $to). */
-    private function window(int $organizerId, array $eventIds, $from, $to): array
-    {
-        $paid = Booking::query()->where('organizer_id', $organizerId)->where('paymentStatus', 'completed')
-            ->where('created_at', '>=', $from)->where('created_at', '<', $to);
+        $bookings = Booking::query()->where('organizer_id', $organizerId);
+        $paid = (clone $bookings)->where('paymentStatus', 'completed');
         $this->baseCurrencyOnly($paid);
-        $revenueSql = EventFinancialBreakdown::bookingOrganizerRevenueSql();
-        $gross = (float) ((clone $paid)->selectRaw("COALESCE(SUM({$revenueSql}), 0) as total")->value('total') ?? 0);
-        $orders = Booking::query()->where('organizer_id', $organizerId)->whereIn('paymentStatus', ['completed', 'free'])
-            ->where('created_at', '>=', $from)->where('created_at', '<', $to)->count();
-        $sold = $eventIds === [] ? 0 : BookingTicket::query()->whereIn('event_id', $eventIds)->whereNull('revoked_at')
-            ->where('created_at', '>=', $from)->where('created_at', '<', $to)->count();
-        $views = ($eventIds === [] || ! Schema::hasTable('funnel_analytics_events')) ? 0 : DB::table('funnel_analytics_events')
-            ->where('event_name', 'view_event')->whereIn('event_id', $eventIds)
-            ->where('occurred_at', '>=', $from)->where('occurred_at', '<', $to)->count();
+        $gross = $this->periodTotals($paid, 'created_at', EventFinancialBreakdown::bookingOrganizerRevenueSql(), $windows);
+        $orders = $this->periodTotals($bookings->whereIn('paymentStatus', ['completed', 'free']), 'created_at', '1', $windows);
 
-        return ['gross' => round($gross, 2), 'sold' => $sold, 'views' => $views, 'orders' => $orders];
-    }
-
-    private function orderCounts(int $organizerId, $fourteenDaysAgo, $thirtyDaysAgo): array
-    {
-        $row = Booking::query()->where('organizer_id', $organizerId)->whereIn('paymentStatus', ['completed', 'free'])
-            ->selectRaw(
-                'COUNT(*) as all_total, '
-                .'SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) as d14, '
-                .'SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) as d30',
-                [$fourteenDaysAgo, $thirtyDaysAgo]
-            )->first();
-
-        return ['14' => (int) ($row?->d14 ?? 0), '30' => (int) ($row?->d30 ?? 0), 'all' => (int) ($row?->all_total ?? 0)];
-    }
-
-    private function grossSales(int $organizerId, $fourteenDaysAgo, $thirtyDaysAgo): array
-    {
-        $query = Booking::query()
-            ->where('organizer_id', $organizerId)
-            ->where('paymentStatus', 'completed');
-
-        $this->baseCurrencyOnly($query);
-
-        $revenueSql = EventFinancialBreakdown::bookingOrganizerRevenueSql();
-        $row = $query->selectRaw(
-            "COALESCE(SUM({$revenueSql}), 0) as all_total, "
-            ."COALESCE(SUM(CASE WHEN created_at >= ? THEN {$revenueSql} ELSE 0 END), 0) as d14, "
-            ."COALESCE(SUM(CASE WHEN created_at >= ? THEN {$revenueSql} ELSE 0 END), 0) as d30",
-            [$fourteenDaysAgo, $thirtyDaysAgo]
-        )->first();
-
-        return [
-            '14' => (float) ($row?->d14 ?? 0),
-            '30' => (float) ($row?->d30 ?? 0),
-            'all' => (float) ($row?->all_total ?? 0),
-        ];
-    }
-
-    private function ticketSales(array $eventIds, $fourteenDaysAgo, $thirtyDaysAgo): array
-    {
-        if ($eventIds === []) {
-            return [];
+        $tickets = $views = [];
+        if ($eventIds !== []) {
+            $issued = BookingTicket::query()->whereIn('event_id', $eventIds)->whereNull('revoked_at');
+            $tickets = $this->periodTotals($issued, 'created_at', '1', $windows);
+            if (Schema::hasTable('funnel_analytics_events')) {
+                $events = DB::table('funnel_analytics_events')->where('event_name', 'view_event')->whereIn('event_id', $eventIds);
+                $views = $this->periodTotals($events, 'occurred_at', '1', $windows);
+            }
         }
 
-        $row = BookingTicket::query()
-            ->whereIn('event_id', $eventIds)
-            ->whereNull('revoked_at')
-            ->selectRaw(
-                'COUNT(*) as all_total, '
-                .'SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) as d14, '
-                .'SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) as d30',
-                [$fourteenDaysAgo, $thirtyDaysAgo]
-            )->first();
+        $totals = static fn (string $key) => [
+            'gross' => round((float) ($gross[$key] ?? 0), 2),
+            'sold' => (int) ($tickets[$key] ?? 0),
+            'views' => (int) ($views[$key] ?? 0),
+            'orders' => (int) ($orders[$key] ?? 0),
+        ];
 
         return [
-            '14' => (int) ($row?->d14 ?? 0),
-            '30' => (int) ($row?->d30 ?? 0),
-            'all' => (int) ($row?->all_total ?? 0),
+            '14' => $totals('d14') + ['available' => round($available, 2), 'prev' => $totals('previous14')],
+            '30' => $totals('d30') + ['available' => round($available, 2), 'prev' => $totals('previous30')],
+            'all' => $totals('all_total') + ['available' => round($available, 2), 'prev' => null],
         ];
     }
 
-    private function pageViews(array $eventIds, $fourteenDaysAgo, $thirtyDaysAgo): array
+    private function periodTotals(Builder|QueryBuilder $query, string $date, string $amount, array $windows): array
     {
-        if ($eventIds === [] || ! Schema::hasTable('funnel_analytics_events')) {
-            return [];
+        $query->selectRaw("SUM({$amount}) as all_total");
+        foreach ($windows as $key => [$from, $until]) {
+            $query->selectRaw(
+                $until === null
+                    ? "SUM(CASE WHEN {$date} >= ? THEN {$amount} ELSE 0 END) as {$key}"
+                    : "SUM(CASE WHEN {$date} >= ? AND {$date} < ? THEN {$amount} ELSE 0 END) as {$key}",
+                $until === null ? [$from] : [$from, $until]
+            );
         }
 
-        $row = DB::table('funnel_analytics_events')
-            ->where('event_name', 'view_event')
-            ->whereIn('event_id', $eventIds)
-            ->selectRaw(
-                'COUNT(*) as all_total, '
-                .'SUM(CASE WHEN occurred_at >= ? THEN 1 ELSE 0 END) as d14, '
-                .'SUM(CASE WHEN occurred_at >= ? THEN 1 ELSE 0 END) as d30',
-                [$fourteenDaysAgo, $thirtyDaysAgo]
-            )->first();
-
-        return [
-            '14' => (int) ($row?->d14 ?? 0),
-            '30' => (int) ($row?->d30 ?? 0),
-            'all' => (int) ($row?->all_total ?? 0),
-        ];
+        return (array) ($query instanceof Builder ? $query->toBase() : $query)->first();
     }
 
     private function baseCurrencyOnly(Builder $query): void

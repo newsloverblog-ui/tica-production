@@ -55,16 +55,24 @@ class AdminOverview
     $start = $now->copy()->startOfMonth();
     $priorThrough = $now->copy()->subMonthNoOverflow();
     $priorStart = $priorThrough->copy()->startOfMonth();
-    $ticketBookings = Booking::query()->whereIn('paymentStatus', self::COUNTED);
-    $paidPayouts = Withdraw::query()->where('status', Withdraw::STATUS_PAID);
-    $paidOn = DB::raw('COALESCE(paid_at, reviewed_at, updated_at)');
+    $tickets = Booking::query()->whereIn('paymentStatus', self::COUNTED)
+      ->whereBetween('created_at', [$priorStart, $now])
+      ->selectRaw('SUM(CASE WHEN created_at BETWEEN ? AND ? THEN quantity ELSE 0 END) as current_total', [$start, $now])
+      ->selectRaw('SUM(CASE WHEN created_at BETWEEN ? AND ? THEN quantity ELSE 0 END) as prior_total', [$priorStart, $priorThrough])
+      ->first();
+    $paidOn = 'COALESCE(paid_at, reviewed_at, updated_at)';
+    $payouts = Withdraw::query()->where('status', Withdraw::STATUS_PAID)
+      ->whereBetween(DB::raw($paidOn), [$priorStart, $now])
+      ->selectRaw("SUM(CASE WHEN {$paidOn} BETWEEN ? AND ? THEN amount ELSE 0 END) as current_total", [$start, $now])
+      ->selectRaw("SUM(CASE WHEN {$paidOn} BETWEEN ? AND ? THEN amount ELSE 0 END) as prior_total", [$priorStart, $priorThrough])
+      ->first();
 
     return [
       'through' => $now,
-      'tickets' => (int) (clone $ticketBookings)->whereBetween('created_at', [$start, $now])->sum('quantity'),
-      'prior_tickets' => (int) $ticketBookings->whereBetween('created_at', [$priorStart, $priorThrough])->sum('quantity'),
-      'payouts' => round((float) (clone $paidPayouts)->whereBetween($paidOn, [$start, $now])->sum('amount'), 2),
-      'prior_payouts' => round((float) $paidPayouts->whereBetween($paidOn, [$priorStart, $priorThrough])->sum('amount'), 2),
+      'tickets' => (int) $tickets->current_total,
+      'prior_tickets' => (int) $tickets->prior_total,
+      'payouts' => round((float) $payouts->current_total, 2),
+      'prior_payouts' => round((float) $payouts->prior_total, 2),
     ];
   }
 
@@ -82,23 +90,30 @@ class AdminOverview
 
   private function platformCounts(): array
   {
-    return [
-      'events' => Event::query()->count(),
-      'categories' => EventCategory::query()->where('language_id', $this->languageId)->count(),
-      'bookings' => Booking::query()->count(),
-      'transactions' => Transaction::query()->count(),
-      'blogs' => Blog::query()->count(),
-      'organisers' => Organizer::query()->count(),
-      'customers' => Customer::query()->count(),
-      'admins' => Admin::query()->count(),
+    $counts = [
+      'events' => Event::query(),
+      'categories' => EventCategory::query()->where('language_id', $this->languageId),
+      'bookings' => Booking::query(),
+      'transactions' => Transaction::query(),
+      'blogs' => Blog::query(),
+      'organisers' => Organizer::query(),
+      'customers' => Customer::query(),
+      'admins' => Admin::query(),
     ];
+    $summary = DB::query();
+    foreach ($counts as $name => $query) {
+      $summary->selectSub($query->selectRaw('COUNT(*)')->toBase(), $name);
+    }
+
+    return array_map('intval', (array) $summary->first());
   }
 
   private function attention(): array
   {
     return [
       'transfers' => Booking::query()->where('paymentStatus', 'pending')->where('gatewayType', 'offline')->count(),
-      'failed' => PaymentIntent::query()->where('status', 'failed')->whereDate('created_at', today())->count(),
+      'failed' => PaymentIntent::query()->where('status', 'failed')
+        ->where('created_at', '>=', today())->where('created_at', '<', today()->addDay())->count(),
       'incidents' => OperationalIncident::query()->where('status', 'open')->count(),
     ];
   }

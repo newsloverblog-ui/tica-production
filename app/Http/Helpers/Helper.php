@@ -588,7 +588,7 @@ if (!function_exists('StockCheck')) {
 if (!function_exists('TicketStockCheck')) {
   function TicketStockCheck($ticket_id, $quantity, $name)
   {
-    $ticket = Ticket::where('id', $ticket_id)->first();
+    $ticket = $ticket_id instanceof Ticket ? $ticket_id : Ticket::where('id', $ticket_id)->first();
     if ($ticket) {
       if ($ticket->pricing_type == 'normal' && $ticket->ticket_available_type == 'limited') {
         if ($ticket->ticket_available == 0 || $ticket->ticket_available < $quantity) {

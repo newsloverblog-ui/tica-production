@@ -60,44 +60,41 @@ class AppServiceProvider extends ServiceProvider
 
       // send this information to only back-end view files
       View::composer('backend.*', function ($view) {
-        if (Auth::guard('admin')->check() == true) {
-          $authAdmin = Auth::guard('admin')->user();
-          $role = null;
-
-          if (!is_null($authAdmin->role_id)) {
-            $role = $authAdmin->role()->first();
+        $attributes = request()->attributes;
+        $data = $attributes->get('tica.backendViewData');
+        if ($data === null) {
+          $language = Language::where('is_default', 1)->first();
+          $data = [
+            'defaultLang' => $language,
+            'settings' => DB::table('basic_settings')->first(['base_currency_symbol_position', 'base_currency_symbol', 'base_currency_text']),
+            'footerTextInfo' => $language?->footerContent()->first(),
+          ];
+          $admin = Auth::guard('admin')->user();
+          if ($admin !== null) {
+            $data['roleInfo'] = $admin->role_id === null ? null : $admin->role()->first();
           }
+          $attributes->set('tica.backendViewData', $data);
         }
-
-        $language = Language::where('is_default', 1)->first();
-
-        $websiteSettings = DB::table('basic_settings')->select('base_currency_symbol_position', 'base_currency_symbol', 'base_currency_text')->first();
-
-        $footerText = $language->footerContent()->first();
-
-        if (Auth::guard('admin')->check() == true) {
-          $view->with('roleInfo', $role);
-        }
-
-        $view->with('defaultLang', $language);
-        $view->with('settings', $websiteSettings);
-        $view->with('footerTextInfo', $footerText);
+        $view->with($data);
       });
 
       // send this information to only back-end view files
       View::composer('organizer.*', function ($view) {
-
-
-        $language = Language::where('is_default', 1)->first();
-
-        $websiteSettings = DB::table('basic_settings')->select('base_currency_symbol', 'base_currency_symbol_position', 'base_currency_text', 'base_currency_text_position', 'base_currency_rate', 'organizer_email_verification')->first();
-
-        $footerText = $language->footerContent()->first();
-
-
-        $view->with('defaultLang', $language);
-        $view->with('settings', $websiteSettings);
-        $view->with('footerTextInfo', $footerText);
+        $attributes = request()->attributes;
+        $data = $attributes->get('tica.organizerViewData');
+        if ($data === null) {
+          $language = Language::where('is_default', 1)->first();
+          $data = [
+            'defaultLang' => $language,
+            'settings' => DB::table('basic_settings')->first([
+              'base_currency_symbol', 'base_currency_symbol_position', 'base_currency_text',
+              'base_currency_text_position', 'base_currency_rate', 'organizer_email_verification',
+            ]),
+            'footerTextInfo' => $language?->footerContent()->first(),
+          ];
+          $attributes->set('tica.organizerViewData', $data);
+        }
+        $view->with($data);
       });
 
 

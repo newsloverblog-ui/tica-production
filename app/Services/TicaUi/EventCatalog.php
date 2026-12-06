@@ -140,7 +140,7 @@ class EventCatalog
       ->limit(300)
       ->get();
 
-    return $this->present($contents)->values();
+    return $this->present($contents, includePublicDetails: false)->values();
   }
 
   /** Categories shown in Discover filters and the home category rail. */
@@ -183,7 +183,7 @@ class EventCatalog
     ];
   }
 
-  private function present(Collection $contents): Collection
+  private function present(Collection $contents, bool $includePublicDetails = true): Collection
   {
     if ($contents->isEmpty()) {
       return collect();
@@ -203,18 +203,18 @@ class EventCatalog
       ->whereIn('organizer_id', $organizers->keys())
       ->where('language_id', $this->language->id)
       ->pluck('name', 'organizer_id');
-    $programmePeople = Schema::hasTable('event_programme_people')
+    $programmePeople = $includePublicDetails && Schema::hasTable('event_programme_people')
       ? EventProgrammePerson::query()->whereIn('event_id', $eventIds)->where('is_visible', true)->orderBy('sort_order')->get()->groupBy('event_id')
       : collect();
-    $agendaItems = Schema::hasTable('event_agenda_items')
+    $agendaItems = $includePublicDetails && Schema::hasTable('event_agenda_items')
       ? EventAgendaItem::query()->with('person:id,name')->whereIn('event_id', $eventIds)->where('is_visible', true)->orderBy('starts_at')->orderBy('sort_order')->get()->groupBy('event_id')
       : collect();
-    $sponsored = Schema::hasTable('tica_promotion_campaigns')
+    $sponsored = $includePublicDetails && Schema::hasTable('tica_promotion_campaigns')
       ? TicaPromotionCampaign::query()->whereIn('event_id', $eventIds)->where('status', 'active')
         ->forPlacement('sponsored_event')->pluck('id', 'event_id')
       : collect();
 
-    $checkoutForms = app(\App\Services\CheckoutRegistrationService::class)->payloads($eventIds);
+    $checkoutForms = $includePublicDetails ? app(\App\Services\CheckoutRegistrationService::class)->payloads($eventIds) : collect();
 
     return $contents->map(function ($content) use ($tickets, $ticketContents, $dates, $sold, $categories, $organizers, $organizerNames, $programmePeople, $agendaItems, $sponsored, $checkoutForms) {
       $eventId = (int) $content->id;
