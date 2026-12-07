@@ -45,7 +45,7 @@ body.tica-admin-event-builder .page[data-page=create] .wrap.pagehead.creategrid{
 <a class="tica-public-skip" href="#main">{{ __('Skip to main content') }}</a>
 @include('tica-ui.partials.header')
 
-@include('frontend.customer.partials.impersonation')
+@include('shared.customer-impersonation')
 
 @php($orgShell = Auth::guard('organizer')->check() && empty($payload['adminBuilder']))
 @if ($orgShell)

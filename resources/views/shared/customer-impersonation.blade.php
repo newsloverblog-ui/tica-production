@@ -1,5 +1,5 @@
 @php
-  $impersonatedCustomer = Auth::guard('customer')->user();
+  $impersonatedCustomer = session('secret_login') ? Auth::guard('customer')->user() : null;
   $impersonatorId = (int) session('impersonator_admin_id');
   $impersonationTargetId = session('impersonation_customer_id');
 @endphp

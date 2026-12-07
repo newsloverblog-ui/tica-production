@@ -118,12 +118,12 @@ class AdminDirectoryOperationsTest extends TestCase
         $customerController = file_get_contents(app_path('Http/Controllers/BackEnd/Customer/AdminImpersonationController.php'));
         $ticaShell = file_get_contents(resource_path('views/tica-ui/app.blade.php'));
         $frontendLayout = file_get_contents(resource_path('views/frontend/layout.blade.php'));
-        $customerBanner = file_get_contents(resource_path('views/frontend/customer/partials/impersonation.blade.php'));
+        $customerBanner = file_get_contents(resource_path('views/shared/customer-impersonation.blade.php'));
         $this->assertStringContainsString("get('impersonator_admin_id')", $customerController);
         $this->assertStringContainsString("Auth::guard('customer')->logoutCurrentDevice()", $customerController);
         $this->assertStringContainsString("->session()->regenerate(true)", $customerController);
-        $this->assertStringContainsString("@include('frontend.customer.partials.impersonation')", $ticaShell);
-        $this->assertStringContainsString("@include('frontend.customer.partials.impersonation')", $frontendLayout);
+        $this->assertStringContainsString("@include('shared.customer-impersonation')", $ticaShell);
+        $this->assertStringContainsString("@include('shared.customer-impersonation')", $frontendLayout);
         $this->assertStringContainsString("route('customer.impersonation.return', absolute: false)", $customerBanner);
         $this->assertStringContainsString("{{ __('Return to admin') }}", $customerBanner);
     }

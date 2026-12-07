@@ -318,7 +318,7 @@ class TicaUiController extends Controller
     }
     $data = $payload->build($language, $path, $event, $extra);
     $siteSeo = TicaSite::get('seo');
-    $pages = $this->pageMetadata($siteSeo, $language->id);
+    $pages = $page === 'checkout' ? [] : $this->pageMetadata($siteSeo, $language->id);
     $pageTitle = $event ? $event['name'] . ' | TICA' : ($pages[$page]['title'] ?? 'TICA');
     $description = $event
       ? Str::limit(trim(strip_tags($event['desc'])) ?: $event['name'] . ', ' . $event['label'], 158)

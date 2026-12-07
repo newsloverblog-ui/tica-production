@@ -61,7 +61,7 @@
   </div>
 
 @endverbatim
-@php($tsFaqs = \App\Models\FAQ::query()->where('language_id', \App\Models\Language::query()->where('is_default', 1)->value('id'))->orderBy('serial_number')->get(['question', 'answer']))
+@php($tsFaqs = empty($payload['checkoutOnly']) ? \App\Models\FAQ::query()->where('language_id', \App\Models\Language::query()->where('is_default', 1)->value('id'))->orderBy('serial_number')->get(['question', 'answer']) : collect())
   <div class="tint" id="faq"@if ($tsFaqs->isEmpty()) style="display:none"@endif><div class="wrap x-sec x-faq">
     <div class="x-side">
       <h2 class="x-h2">Frequently asked questions</h2>
