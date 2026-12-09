@@ -262,7 +262,7 @@ body.tica-organizer .form-control:focus,body.tica-organizer .custom-select:focus
 @media(max-width:767px){body.tica-organizer .table-responsive{overflow:visible}body.tica-organizer .table-responsive table:not(.dataTable) thead{display:none}body.tica-organizer .table-responsive table:not(.dataTable),body.tica-organizer .table-responsive table:not(.dataTable) tbody,body.tica-organizer .table-responsive table:not(.dataTable) tr,body.tica-organizer .table-responsive table:not(.dataTable) td{display:block;width:100%}body.tica-organizer .table-responsive table:not(.dataTable) tr{padding:10px;border-bottom:1px solid var(--c-line)}body.tica-organizer .table-responsive table:not(.dataTable) td{white-space:normal!important;max-width:none!important;padding:7px 6px!important;border:0!important}}
 
 /* Authoritative organiser system: shared shell, exact muted accent scale. */
-body.tica-organizer{--accent-50:#FEF7EE;--accent-100:#FCEBD7;--accent-300:#F2C594;--accent-500:#E39A55;--accent-700:#B4682E;--c-orange:var(--accent-500);--c-orange-soft:var(--accent-50);--c-amber:var(--accent-700);--c-amber-soft:var(--accent-100)}
+body.tica-organizer{--accent-50:#FEF7EE;--accent-100:#FCEBD7;--accent-300:#F2C594;--accent-500:#E39A55;--accent-700:#A84E0E;--c-orange:var(--accent-500);--c-orange-soft:var(--accent-50);--c-amber:var(--accent-700);--c-amber-soft:var(--accent-100)}
 body.tica-organizer .tica-topbar-kicker{color:var(--c-blue)!important}
 body.tica-organizer .tica-workspace-hero{background:#fff!important;background-image:none!important}
 body.tica-organizer .tica-priority-card:first-child .tica-priority-icon{background:var(--accent-50)!important;border-color:var(--accent-300)!important;color:var(--accent-700)!important}

@@ -7,7 +7,7 @@
   --accent-100:#FCEBD7;
   --accent-300:#F2C594;
   --accent-500:#E39A55;
-  --accent-700:#B4682E;
+  --accent-700:#A84E0E;
   --camwood:var(--accent-500);   /* restrained 10% accent */
   --peach:var(--accent-50);
   --ink:#0B2447;
@@ -4278,7 +4278,7 @@ body.admin-builder footer{display:none}
   --accent-100:#FCEBD7;
   --accent-300:#F2C594;
   --accent-500:#E39A55;
-  --accent-700:#B4682E;
+  --accent-700:#A84E0E;
   --dash-accent:var(--accent-500);
   --dash-accent-soft:var(--accent-50);
   --dash-accent-line:var(--accent-300);

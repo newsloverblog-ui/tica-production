@@ -84,7 +84,7 @@ class OrganizerWorkspaceConsolidationTest extends TestCase
             $this->assertStringContainsString('#FCEBD7', $css);
             $this->assertStringContainsString('#F2C594', $css);
             $this->assertStringContainsString('#E39A55', $css);
-            $this->assertStringContainsString('#B4682E', $css);
+            $this->assertStringContainsString('#A84E0E', $css);
         }
     }
 

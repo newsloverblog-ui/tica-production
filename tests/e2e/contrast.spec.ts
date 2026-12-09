@@ -27,6 +27,42 @@ const ROUTES: Record<Role, string[]> = {
   manager: [], finance: [], gate: [], rich: [],
 };
 
+/**
+ * Every admin screen, for the separate "Readability (all admin pages)" job
+ * (READABILITY_SCOPE=admin). "@first:<list>" opens the first record linked
+ * from that list page, such as one identity check.
+ */
+const ALL_ADMIN = [
+  '/admin/dashboard', '/admin/event-builder', '/admin/choose-event-type', '/admin/event-management/events', '/admin/event-management/categories',
+  '/admin/event-booking', '/admin/event-booking/report', '/admin/event-booking/exports', '/admin/event-cancellations', '/admin/event-cancellation-exports',
+  '/admin/guest-checkout', '/admin/registration-forms', '/admin/ticket-management', '/admin/ticket/setting',
+  '/admin/transcation', '/admin/transcation/exports', '/admin/monthly-earning', '/admin/monthly-profit', '/admin/tax-commission',
+  '/admin/payment-reconciliation', '/admin/settlement-reconciliation', '/admin/reconciliation-exports',
+  '/admin/withdraw/withdraw-request', '/admin/withdraw/withdraw-request/exports', '/admin/withdraw/payment-methods', '/admin/payout-accounts',
+  '/admin/payment-gateways/online-gateways', '/admin/payment-gateways/offline-gateways',
+  '/admin/organizer-management/registered-organizers', '/admin/organizer-management/add-organzer', '/admin/organizer-management/kyc',
+  '/admin/organizer-management/upgrade-requests', '/admin/organizer-management/duplicate-accounts', '/admin/organizer-management/settings',
+  '/admin/customer-management/registered-customer', '/admin/customer-management/add-customer', '/admin/customer-management/privacy-requests',
+  '/admin/admin-management/registered-admins', '/admin/admin-management/role-permissions', '/admin/directory-exports',
+  '/admin/advertise/tica-promotions', '/admin/advertise/advertisements', '/admin/advertise/settings', '/admin/coupons', '/admin/announcement-popups',
+  '/admin/audience', '/admin/subscribers', '/admin/mail-for-subscribers', '/admin/push-notification/settings', '/admin/push-notification/notification-for-visitors',
+  '/admin/analytics/funnel', '/admin/support/tickets', '/admin/operations/audit-logs', '/admin/operations/exports', '/admin/operations/incidents', '/admin/operations/webhooks',
+  '/admin/website?tab=home', '/admin/menu-builder', '/admin/custom-pages', '/admin/faq-management', '/admin/blog-management/blogs', '/admin/blog-management/categories',
+  '/admin/home-page/hero-section', '/admin/home-page/partner', '/admin/home-page/section-customization', '/admin/footer/content', '/admin/footer/quick-links',
+  '/admin/shop-management/products', '/admin/shop-management/orders', '/admin/shop-management/category', '/admin/shop-management/coupon', '/admin/shop-management/shipping',
+  '/admin/shop-management/product-order/report', '/admin/product/setting',
+  '/admin/platform-settings', '/admin/settings', '/admin/integrations', '/admin/basic-settings/general-settings', '/admin/basic-settings/mail-templates',
+  '/admin/basic-settings/mail-from-admin', '/admin/basic-settings/appearance', '/admin/basic-settings/currency', '/admin/basic-settings/seo',
+  '/admin/basic-settings/plugins', '/admin/basic-settings/maintenance-mode', '/admin/basic-settings/social-medias', '/admin/basic-settings/cookie-alert',
+  '/admin/language-management', '/admin/edit-profile', '/admin/change-password',
+  '@first:/admin/organizer-management/kyc', '@first:/admin/organizer-management/registered-organizers', '@first:/admin/customer-management/registered-customer',
+  '@first:/admin/event-management/events', '@first:/admin/event-booking', '@first:/admin/support/tickets', '@first:/admin/withdraw/withdraw-request',
+  '@first:/admin/advertise/tica-promotions',
+];
+if (process.env.READABILITY_SCOPE === 'admin') {
+  for (const role of Object.keys(ROUTES) as Role[]) ROUTES[role] = role === 'admin' ? ALL_ADMIN : [];
+}
+
 type Finding = { sel: string; text: string; fg: string; bg: string; ratio: number; size: number; weight: number; need: number; opacity: number };
 type Report = {
   fonts: { ok: boolean; faces: string[]; rendered: string[] };
@@ -249,6 +285,19 @@ async function audit(page: Page): Promise<Report> {
 }
 
 async function resolve(page: Page, path: string): Promise<string | null> {
+  if (path.startsWith('@first:')) {
+    const list = path.slice(7);
+    await page.goto(list, { waitUntil: 'networkidle' });
+    return page.evaluate((base) => {
+      const section = base.split('/').slice(0, 3).join('/');
+      const a = [...document.querySelectorAll<HTMLAnchorElement>('main a[href], .main-panel a[href], .page-inner a[href]')].find(l => {
+        const u = new URL(l.href, location.href);
+        return u.origin === location.origin && u.pathname.startsWith(section) && /\/\d+(\/[a-z-]+)?$/.test(u.pathname)
+          && !/delete|destroy|remove|logout|export|download|document/.test(u.pathname);
+      });
+      return a ? new URL(a.href).pathname : null;
+    }, list);
+  }
   if (path === '@event' || path === '@checkout') {
     await page.goto('/discover', { waitUntil: 'networkidle' });
     const href = await page.evaluate(() => {
@@ -277,6 +326,7 @@ for (const [role, paths] of Object.entries(ROUTES) as [Role, string[]][]) {
         test.skip(!target, `${path} has no target in the QA data`);
         const res = await page.goto(target!, { waitUntil: 'networkidle' });
         expect(res?.status() ?? 0).toBeLessThan(500);
+        test.skip(res?.status() === 404, `${target} is not a page in this build`);
         const report = await audit(page);
         const project = test.info().project.name;
         console.log(`READABILITY ${JSON.stringify({ role, path, url: new URL(page.url()).pathname, project, ...report })}`);
