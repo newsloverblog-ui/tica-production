@@ -121,7 +121,8 @@ class TransactionalMailTemplateTest extends TestCase
         $this->assertSame('Custom payout PAY-100', $rendered['subject']);
         $this->assertStringContainsString('Hello Ada', $rendered['html']);
         $this->assertStringContainsString('tica-logo.png', $rendered['html']);
-        $this->assertStringContainsString('montserrat-latin.woff2', $rendered['html']);
+        $this->assertStringContainsString('fonts/email/montserrat-latin-400.woff2', $rendered['html']);
+        $this->assertStringNotContainsString('font-weight: 400 800', $rendered['html']);
         $this->assertStringContainsString('Paid out.', $rendered['html']);
         $this->assertStringContainsString('<a href="https://tica.test/finance" style="display:inline-block;', $rendered['html']);
     }

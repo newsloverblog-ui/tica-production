@@ -18,7 +18,7 @@
     .qr { width: 158px; height: 158px; margin: 28px auto 12px; }
     .qr img { width: 100%; height: 100%; }
     .type { display: inline-block; padding: 7px 12px; border-radius: 999px; color: #071224; background: {{ $setting->accent_color }}; font-size: 11px; font-weight: bold; }
-    .ref { margin-top: 13px; color: #98a2b3; font-size: 8px; }
+    .ref { margin-top: 13px; color: #526079; font-size: 8px; }
     .footer { position: absolute; right: 0; bottom: 0; left: 0; padding: 11px; color: #fff; background: #071224; font-size: 10px; text-align: center; }
   </style>
 </head>

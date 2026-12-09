@@ -54,7 +54,7 @@
   position: absolute;
   top: 50%;
   left: 14px;
-  color: #98a2b3;
+  color: var(--tica-fg-icon);
   font-size: 13px;
   transform: translateY(-50%);
   pointer-events: none;
@@ -67,7 +67,7 @@
   border: 1px solid #d7deea;
   border-radius: 11px;
   background: #fff;
-  color: #344054;
+  color: var(--tica-fg);
   font-size: 13px;
   outline: 0;
   transition: border-color .16s ease, box-shadow .16s ease;
@@ -89,7 +89,7 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: #667085;
+  color: var(--tica-fg-tertiary);
   place-items: center;
   transform: translateY(-50%);
 }
@@ -97,7 +97,7 @@
 .mail-template-search button:hover,
 .mail-template-search button:focus-visible {
   background: #f2f4f7;
-  color: #344054;
+  color: var(--tica-fg);
 }
 
 .mail-template-surface {
@@ -121,7 +121,7 @@
   padding: 0 22px;
   border-bottom: 1px solid #e9edf3;
   background: #f8fafc;
-  color: #7a8699;
+  color: var(--tica-fg-tertiary);
   font-size: 11px;
   font-weight: 700;
 }
@@ -203,7 +203,7 @@
   border: 1px solid #d9e0ea;
   border-radius: 9px;
   background: #fff;
-  color: #344054;
+  color: var(--tica-fg);
   font-size: 12px;
   font-weight: 650;
   gap: 7px;
@@ -249,7 +249,7 @@
 }
 
 .mail-template-empty strong {
-  color: #344054;
+  color: var(--tica-fg);
   font-size: 14px;
   font-weight: 680;
 }

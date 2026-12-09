@@ -37,11 +37,11 @@
 .directory-export { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; }
 .directory-filter { flex: 1; }
 .directory-search { position: relative; display: block; flex: 1 1 280px; max-width: 360px; margin: 0; }
-.directory-search i { position: absolute; top: 50%; left: 13px; color: #98a2b3; font-size: 12px; transform: translateY(-50%); }
+.directory-search i { position: absolute; top: 50%; left: 13px; color: var(--tica-fg-icon); font-size: 12px; transform: translateY(-50%); }
 .directory-search input,
 .directory-filter select,
 .directory-export select,
-.directory-state-select { height: 40px; border: 1px solid #d7deea; border-radius: 9px; background: #fff; color: #344054; font-size: 13px; outline: 0; }
+.directory-state-select { height: 40px; border: 1px solid #d7deea; border-radius: 9px; background: #fff; color: var(--tica-fg); font-size: 13px; outline: 0; }
 .directory-search input { width: 100%; padding: 0 14px 0 35px; }
 .directory-filter select,
 .directory-export select { min-width: 134px; padding: 0 30px 0 11px; }
@@ -49,7 +49,7 @@
 .directory-filter select:focus,
 .directory-export select:focus,
 .directory-state-select:focus { border-color: #9ab0e8; box-shadow: 0 0 0 3px rgba(47, 91, 211, .09); }
-.directory-clear { padding: 9px 5px; color: #667085; font-size: 12px; font-weight: 650; }
+.directory-clear { padding: 9px 5px; color: var(--tica-fg-tertiary); font-size: 12px; font-weight: 650; }
 .directory-clear:hover { color: var(--dir-blue); }
 .directory-surface-head { justify-content: space-between; gap: 20px; padding: 22px 24px; border-bottom: 1px solid #edf0f5; }
 .directory-surface-head h2 { margin: 0 0 4px; font-size: 18px; font-weight: 700; }
@@ -59,15 +59,15 @@
 
 .directory-btn { justify-content: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid var(--dir-line); border-radius: 10px; font-size: 13px; font-weight: 650; transition: transform .16s ease, border-color .16s ease, background .16s ease; }
 .directory-btn:hover { text-decoration: none; transform: translateY(-1px); }
-.directory-btn--quiet { background: #fff; color: #344054; }
+.directory-btn--quiet { background: #fff; color: var(--tica-fg); }
 .directory-btn--quiet:hover { border-color: #b7c4dc; color: var(--dir-blue); }
 body.tica-admin .directory-btn--primary { border-color: var(--dir-blue); background: var(--dir-blue); color: #fff; }
 body.tica-admin .directory-btn--primary:hover { background: #244ab7; color: #fff; }
 
 .directory-table-wrap { overflow-x: auto; }
 .directory-table { width: 100%; border-collapse: collapse; }
-.directory-table th { padding: 13px 20px; background: #f7f9fc; color: #667085; font-size: 11px; font-weight: 700; letter-spacing: .045em; text-align: left; text-transform: uppercase; white-space: nowrap; }
-.directory-table td { padding: 18px 20px; border-top: 1px solid #edf0f5; color: #344054; font-size: 13px; vertical-align: middle; }
+.directory-table th { padding: 13px 20px; background: #f7f9fc; color: var(--tica-fg-tertiary); font-size: 11px; font-weight: 700; letter-spacing: .045em; text-align: left; text-transform: uppercase; white-space: nowrap; }
+.directory-table td { padding: 18px 20px; border-top: 1px solid #edf0f5; color: var(--tica-fg); font-size: 13px; vertical-align: middle; }
 .directory-table td strong,
 .directory-table td small { display: block; }
 .directory-table td strong { color: var(--dir-ink); font-weight: 650; }
@@ -85,14 +85,14 @@ body.tica-admin .directory-btn--primary:hover { background: #244ab7; color: #fff
 .directory-more { display: inline-grid; width: 36px; height: 36px; border: 1px solid #dce2ec; border-radius: 9px; background: #fff; color: #475467; place-items: center; }
 .directory-more:hover { border-color: #aab9d3; color: var(--dir-blue); }
 .directory-table .dropdown-menu { min-width: 205px; padding: 7px; border: 1px solid #e1e6ee; border-radius: 11px; box-shadow: 0 16px 32px rgba(18, 33, 58, .12); }
-.directory-table .dropdown-item { width: 100%; padding: 9px 10px; border: 0; border-radius: 7px; background: transparent; color: #344054; font-size: 12px; text-align: left; }
+.directory-table .dropdown-item { width: 100%; padding: 9px 10px; border: 0; border-radius: 7px; background: transparent; color: var(--tica-fg); font-size: 12px; text-align: left; }
 .directory-table .dropdown-item:hover { background: #f3f6fc; color: var(--dir-blue); }
 .directory-status { display: inline-flex; align-items: center; min-height: 27px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
 .directory-status--ready { background: #eaf7ef; color: #18794e; }
 .directory-status--working,
 .directory-status--queued { background: #eef2ff; color: #3158c7; }
 .directory-status--failed { background: #fff0f0; color: #b42318; }
-.directory-status--muted { background: #f2f4f7; color: #667085; }
+.directory-status--muted { background: #f2f4f7; color: var(--tica-fg-tertiary); }
 .directory-pending { color: var(--dir-muted); font-size: 12px; }
 .directory-empty { display: grid; justify-items: center; gap: 7px; padding: 46px 20px; color: var(--dir-muted); text-align: center; }
 .directory-empty i { display: grid; width: 46px; height: 46px; place-items: center; border-radius: 14px; background: var(--dir-blue-soft); color: var(--dir-blue); font-size: 18px; }
@@ -121,7 +121,7 @@ body.tica-admin .directory-btn--primary:hover { background: #244ab7; color: #fff
   .directory-table td { display: block; width: 100%; }
   .directory-table tr { padding: 14px 16px; border-top: 1px solid #edf0f5; }
   .directory-table td { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 7px 0; border: 0; text-align: right; }
-  .directory-table td::before { color: #667085; content: attr(data-label); font-size: 11px; font-weight: 700; text-align: left; text-transform: uppercase; }
+  .directory-table td::before { color: var(--tica-fg-tertiary); content: attr(data-label); font-size: 11px; font-weight: 700; text-align: left; text-transform: uppercase; }
   .directory-table-action { justify-content: flex-end !important; }
   .directory-table-action::before { display: none; }
   .directory-table--people td:first-child { display: none; }
@@ -170,14 +170,14 @@ body.tica-admin .directory-btn--primary:hover { background: #244ab7; color: #fff
 .audience-compose-heading h2{margin:0 0 4px;color:var(--dir-ink);font-size:18px;font-weight:650}
 .audience-compose-heading p{margin:0;color:var(--dir-muted);font-size:12px}
 .audience-compose-fields{padding:24px 22px}
-.audience-compose-fields>label:not(.audience-purpose){display:block;margin:0 0 7px;color:#344054;font-size:12px;font-weight:650}
+.audience-compose-fields>label:not(.audience-purpose){display:block;margin:0 0 7px;color:var(--tica-fg);font-size:12px;font-weight:650}
 .audience-compose-fields>label:not(:first-child):not(.audience-purpose){margin-top:20px}
 .audience-compose-fields>input[type=text]{width:100%;height:46px;padding:0 13px;border:1px solid #d3dbe7;border-radius:8px;background:#fff;color:var(--dir-ink);font:500 14px/1.2 inherit;outline:0}
 .audience-compose-fields>input[type=text]:focus{border-color:#8fa7de;box-shadow:0 0 0 3px rgba(47,91,211,.09)}
 .push-compose-fields>textarea,.push-action-grid input{width:100%;padding:12px 13px;border:1px solid #d3dbe7;border-radius:8px;background:#fff;color:var(--dir-ink);font:500 14px/1.5 inherit;outline:0}
 .push-compose-fields>textarea{min-height:132px;resize:vertical}
 .push-action-grid{display:grid;grid-template-columns:minmax(150px,.65fr) minmax(0,1.35fr);gap:14px;margin-top:20px}
-.push-action-grid label{display:block;margin-bottom:7px;color:#344054;font-size:12px;font-weight:650}
+.push-action-grid label{display:block;margin-bottom:7px;color:var(--tica-fg);font-size:12px;font-weight:650}
 .push-action-grid input{height:46px;padding-block:0}
 .push-compose-fields>textarea:focus,.push-action-grid input:focus{border-color:#8fa7de;box-shadow:0 0 0 3px rgba(47,91,211,.09)}
 .push-scope-note{display:flex;align-items:flex-start;gap:9px;margin:18px 0 0;padding:12px 13px;border-radius:8px;background:#f4f7fc;color:var(--dir-muted);font-size:12px;line-height:1.5}
@@ -287,7 +287,7 @@ body.tica-admin .directory-btn--primary:hover { background: #244ab7; color: #fff
 
 .directory-shortcuts i {
   width: 14px;
-  color: #8793a6;
+  color: var(--tica-fg-icon);
   text-align: center;
 }
 
@@ -468,7 +468,7 @@ body.tica-admin .directory-btn--primary:hover { background: #244ab7; color: #fff
 .tica-directory-page--organizers .directory-table .dropdown-item i {
   width: 15px;
   margin: 0 !important;
-  color: #8793a6;
+  color: var(--tica-fg-icon);
   text-align: center;
 }
 
@@ -491,7 +491,7 @@ body.tica-admin .directory-btn--primary:hover { background: #244ab7; color: #fff
 
 .organizer-message-modal .modal-header { background: #fbfcfe; }
 .organizer-message-modal .modal-title { margin: 0; color: #152238; font-size: 19px; font-weight: 600; }
-.organizer-message-modal .modal-header p { margin: 4px 0 0; color: #78849a; font-size: 12px; }
+.organizer-message-modal .modal-header p { margin: 4px 0 0; color: var(--tica-fg-tertiary); font-size: 12px; }
 .organizer-message-modal .modal-header p strong { color: #46546b; font-weight: 600; }
 .organizer-message-modal .modal-body { padding: 20px; }
 .organizer-message-modal .modal-body label { display: block; margin: 0 0 7px; color: #46546b; font-size: 12px; font-weight: 600; }
@@ -512,7 +512,7 @@ body.tica-admin .directory-btn--primary:hover { background: #244ab7; color: #fff
 .organizer-message-modal .modal-body input:focus,
 .organizer-message-modal .modal-body textarea:focus { border-color: #8fa7de; }
 .organizer-message-modal .modal-footer { justify-content: flex-end; background: #fff; }
-.organizer-message-modal .close { color: #667085; font-weight: 400; opacity: 1; }
+.organizer-message-modal .close { color: var(--tica-fg-tertiary); font-weight: 400; opacity: 1; }
 
 @media (max-width: 1050px) {
   .tica-directory-page--organizers .directory-toolbar {
@@ -643,14 +643,14 @@ body.tica-admin .directory-btn--primary:hover { background: #244ab7; color: #fff
 .tica-directory-page--customers .customer-add-action .directory-btn__label { color: #fff !important; -webkit-text-fill-color: #fff !important; }
 
 .tica-directory-page--customers .dropdown-item{display:flex;align-items:center;gap:10px;min-height:38px;padding:8px 14px;color:#46546b;font-size:13px;font-weight:500}
-.tica-directory-page--customers .dropdown-item i{width:16px;color:#7b8799;text-align:center}
+.tica-directory-page--customers .dropdown-item i{width:16px;color:var(--tica-fg-icon);text-align:center}
 .tica-directory-page--customers .dropdown-item:hover,.tica-directory-page--customers .dropdown-item:focus{background:#f6f8fc;color:#14213a}
 .tica-directory-page--customers .dropdown-item.text-danger,.tica-directory-page--customers .dropdown-item.text-danger i{color:#b42318!important}
 
 .customer-message-modal .modal-content{overflow:hidden;border:1px solid #dce3ed;border-radius:10px;box-shadow:0 18px 44px rgba(18,33,58,.14)}
 .customer-message-modal .modal-header{align-items:flex-start;padding:20px 22px 14px;border-bottom:1px solid #e5eaf1}
 .customer-message-modal .modal-title{margin:0;color:#14213a;font-size:20px;font-weight:600}
-.customer-message-modal .modal-header p{margin:4px 0 0;color:#718096;font-size:13px}
+.customer-message-modal .modal-header p{margin:4px 0 0;color:var(--tica-fg-tertiary);font-size:13px}
 .customer-message-modal .modal-body{display:grid;gap:8px;padding:20px 22px}
 .customer-message-modal .modal-body label{margin:6px 0 0;color:#46546b;font-size:13px;font-weight:600}
 .customer-message-modal .modal-body input,.customer-message-modal .modal-body textarea{width:100%;border:1px solid #d3dbe7;border-radius:7px;background:#fff;color:#14213a;font:inherit}
