@@ -49,23 +49,13 @@ class OrganizerUpgradeController extends Controller
       'organisation' => ['required', 'string', 'min:2', 'max:100'],
       'contact_name' => ['required', 'string', 'min:2', 'max:200'],
       'phone' => ['required', 'string', 'max:20', 'regex:/^[0-9+\s()-]{10,20}$/'],
-      'current_password' => ['nullable', 'string', 'max:255'],
     ], [
       'organisation.required' => __('Enter your organisation or brand name.'),
       'contact_name.required' => __('Enter your full name.'),
       'phone.regex' => __('Enter a phone number with at least 10 digits.'),
     ]);
 
-    if (!$this->reauthenticated($request, (int) $customer->id)) {
-      $password = (string) ($validated['current_password'] ?? '');
-      if ($password === '' || !Hash::check($password, (string) $customer->getAuthPassword())) {
-        throw ValidationException::withMessages([
-          'current_password' => filled($customer->provider)
-            ? __('Enter your password, or confirm with Google instead.')
-            : __('Enter your current password to confirm it\'s you.'),
-        ]);
-      }
-    }
+    // The customer is already signed in; becoming an organiser doesn't ask for their password again.
 
     try {
       $result = $this->upgrades->submit($customer, [
