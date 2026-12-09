@@ -299,7 +299,7 @@
 }
 
 .tica-organizer-create textarea.form-control { min-height: 96px; resize: vertical; }
-.tica-organizer-create .form-control::placeholder { color: #98a2b3; }
+.tica-organizer-create .form-control::placeholder { color: var(--tica-fg-placeholder); }
 .tica-organizer-create .form-control:hover { border-color: #bec9d9; }
 
 .tica-organizer-create .form-control:focus {

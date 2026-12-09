@@ -444,6 +444,7 @@ body :is(.ft-nav :is(a, span), .ft-base, .ft-newsletter p, footer .footer-list) 
      secondary  #46566e   7.5 /  6.9  supporting copy, labels, navigation
      tertiary   #5a6a80   5.5 /  5.1  captions, timestamps, meta
      disabled   #8a96a8   3.0         disabled controls only, never content
+     icon       #738196   4.0         glyphs that sit beside a text label
    ===================================================================== */
 :root {
   --tica-fg-strong: #0b2447;
@@ -451,6 +452,9 @@ body :is(.ft-nav :is(a, span), .ft-base, .ft-newsletter p, footer .footer-list) 
   --tica-fg-secondary: #46566e;
   --tica-fg-tertiary: #5a6a80;
   --tica-fg-disabled: #8a96a8;
+  /* Interface icons beside a label (3.96:1) and input placeholders (4.42:1). */
+  --tica-fg-icon: #738196;
+  --tica-fg-placeholder: #6b798e;
   --tica-fg-on-dark: #ffffff;
   --tica-fg-on-dark-secondary: #cfdaeb;
   --tica-fg-link: var(--tica-primary);
