@@ -36,6 +36,9 @@ type Report = {
   surfaces: { sel: string; bg: string; parent: string; ratio: number; border: string; borderRatio: number }[];
   texts: number;
   pairs: string[];
+  greyCards: string[];
+  paleButtons: string[];
+  buttons: string[];
 };
 
 /** Lets scroll reveals finish and stops motion so every element is measured at rest. */
@@ -204,6 +207,31 @@ async function audit(page: Page): Promise<Report> {
       if (sr < 1.04 && br < 1.25 && !shadow) surfaces.push({ sel: sel(el), bg: hex(c), parent: hex(under), ratio: Math.round(sr * 100) / 100, border: b ? hex(b) : '', borderRatio: Math.round(br * 100) / 100 });
     });
 
+    // Washed-out surfaces: grey-tinted cards and pale or dimmed action buttons.
+    const greyCards: string[] = [];
+    const buttons = new Map<string, number>();
+    const paleButtons: string[] = [];
+    document.querySelectorAll('body *').forEach(el => {
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || cs.visibility !== 'visible') return;
+      const c = parse(cs.backgroundColor);
+      if (!c || c[3] < 0.99) return;
+      const spread = Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]);
+      const L = lum(c);
+      if (r.width >= 160 && r.height >= 60 && parseFloat(cs.borderTopLeftRadius) >= 6 && spread < 14 && L > 0.78 && L < 0.975
+        && (el.textContent || '').trim().length > 20 && !el.closest('input,textarea,select,table,header,nav,aside,.sidebar')) {
+        greyCards.push(`${sel(el)} ${hex(c)}`);
+      }
+      const isBtn = el.matches('button, [role="button"], input[type="submit"], a.btn, a[class*="btn"], a[class*="button"], a[class*="cta"]');
+      if (isBtn && r.height >= 24 && !el.matches(':disabled,[aria-disabled="true"],.disabled')) {
+        const fg = parse(cs.color);
+        if (spread > 40) buttons.set(hex(c), (buttons.get(hex(c)) || 0) + 1);
+        if (fg && lum(fg) > 0.8 && spread > 25 && L > 0.3) paleButtons.push(`${sel(el)} ${hex(c)} "${(el.textContent || '').trim().slice(0, 24)}"`);
+        if (opacityOf(el) < 0.98) paleButtons.push(`${sel(el)} opacity ${opacityOf(el).toFixed(2)}`);
+      }
+    });
+
     const faces = [...document.fonts].filter(f => /montserrat/i.test(f.family)).map(f => `${f.weight} ${f.status}`);
     return {
       fonts: { ok: document.fonts.check('400 16px Montserrat') && document.fonts.check('600 16px Montserrat'), faces, rendered: [...rendered].slice(0, 12) },
@@ -211,6 +239,9 @@ async function audit(page: Page): Promise<Report> {
       findings,
       faded: [...faded].map(([s, o]) => ({ sel: s, opacity: o })).slice(0, 25),
       surfaces: surfaces.slice(0, 25),
+      greyCards: [...new Set(greyCards)].slice(0, 15),
+      paleButtons: [...new Set(paleButtons)].slice(0, 15),
+      buttons: [...buttons].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => `${k} x${n}`),
       texts,
       pairs: [...pairs].sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, n]) => `${k} x${n}`),
     };
@@ -252,6 +283,7 @@ for (const [role, paths] of Object.entries(ROUTES) as [Role, string[]][]) {
         if (!process.env.READABILITY_REPORT_ONLY) {
           expect(report.fonts.ok, 'Montserrat 400 and 600 load').toBe(true);
           expect(report.findings.filter(f => f.ratio < f.need - 0.05), 'text meets WCAG AA contrast').toEqual([]);
+          expect(report.paleButtons, 'action buttons use a solid, full-strength fill').toEqual([]);
         }
       });
     }

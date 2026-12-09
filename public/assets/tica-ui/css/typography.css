@@ -27,7 +27,7 @@
   --tica-primary-soft: #edf2ff;
   --tica-primary-line: #ced9fa;
   --tica-primary-focus: rgba(47, 91, 216, .22);
-  --tica-text-muted: #46566e;
+  --tica-text-muted: #3f4e66;
   --tica-control-line: #8593aa;
   --tica-card-line: #aebdd0;
   --tica-font-brand: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -441,19 +441,19 @@ body :is(.ft-nav :is(a, span), .ft-base, .ft-newsletter p, footer .footer-list) 
    Ink on white / on the canvas:
      strong     #0b2447  15.5 / 14.3  headings, prices, totals, figures
      fg         #24344d  12.6 / 11.6  body copy, table cells, form values
-     secondary  #46566e   7.5 /  6.9  supporting copy, labels, navigation
-     tertiary   #5a6a80   5.5 /  5.1  captions, timestamps, meta
+     secondary  #3f4e66   8.4 /  7.8  supporting copy, labels, navigation
+     tertiary   #4f5e75   6.6 /  6.1  captions, timestamps, meta
      disabled   #8a96a8   3.0         disabled controls only, never content
-     icon       #738196   4.0         glyphs that sit beside a text label
+     icon       #677589   4.7         glyphs that sit beside a text label
    ===================================================================== */
 :root {
   --tica-fg-strong: #0b2447;
   --tica-fg: #24344d;
-  --tica-fg-secondary: #46566e;
-  --tica-fg-tertiary: #5a6a80;
+  --tica-fg-secondary: #3f4e66;
+  --tica-fg-tertiary: #4f5e75;
   --tica-fg-disabled: #8a96a8;
-  /* Interface icons beside a label (3.96:1) and input placeholders (4.42:1). */
-  --tica-fg-icon: #738196;
+  /* Interface icons beside a label (4.7:1) and input placeholders (4.4:1). */
+  --tica-fg-icon: #677589;
   --tica-fg-placeholder: #6b798e;
   --tica-fg-on-dark: #ffffff;
   --tica-fg-on-dark-secondary: #cfdaeb;
