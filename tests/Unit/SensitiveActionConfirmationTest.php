@@ -63,6 +63,28 @@ class SensitiveActionConfirmationTest extends TestCase
     }
   }
 
+  public function test_organisers_confirm_money_changes_without_a_password(): void
+  {
+    // No authenticator app: nothing to enter, so the change goes ahead.
+    app(SensitiveActionConfirmation::class)->confirmCode($this->organizer(), null, 'payout-account');
+    $this->assertTrue(true);
+  }
+
+  public function test_organiser_pages_no_longer_ask_for_a_password(): void
+  {
+    $root = dirname(__DIR__, 2);
+    $workspace = file_get_contents($root . '/app/Http/Controllers/FrontEnd/TicaWorkspaceController.php');
+    $this->assertStringContainsString('->confirmCode($organizer, $validated[\'otp\'] ?? null, \'payout-account\')', $workspace);
+    $this->assertStringNotContainsString("'password' => ['required', 'string', 'max:200']", $workspace);
+    $this->assertStringNotContainsString("'current_password' => \$emailChanged", $workspace);
+
+    $js = file_get_contents($root . '/public/assets/tica-ui/js/tica.js');
+    foreach (['bk-pw', 'od-promo-password', 'od-pcp'] as $field) {
+      $this->assertStringNotContainsString($field, $js);
+    }
+    $this->assertStringNotContainsString('current_password', file_get_contents($root . '/resources/views/auth/become-organizer.blade.php'));
+  }
+
   private function organizer(): Organizer
   {
     $organizer = new Organizer();

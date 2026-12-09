@@ -37,7 +37,7 @@ return [
     /* Organizer guest invitations expire and must be explicitly answered. */
     'guest_invitation_days' => max(1, min(90, (int) env('TICKET_GUEST_INVITATION_DAYS', 14))),
     'guest_invitation_attestation_version' => env('TICKET_GUEST_ATTESTATION_VERSION', 'guest-invite-v1'),
-    'guest_import_disk' => env('TICKET_GUEST_IMPORT_DISK', 'local'),
+    'guest_import_disk' => env('TICKET_GUEST_IMPORT_DISK', 'private'),
     'guest_import_retention_days' => max(1, (int) env('TICKET_GUEST_IMPORT_RETENTION_DAYS', 7)),
     'guest_import_max_file_kb' => max(64, min(10240, (int) env('TICKET_GUEST_IMPORT_MAX_FILE_KB', 2048))),
     'guest_import_max_rows' => max(1, min(25000, (int) env('TICKET_GUEST_IMPORT_MAX_ROWS', 5000))),

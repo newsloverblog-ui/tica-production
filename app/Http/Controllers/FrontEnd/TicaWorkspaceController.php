@@ -221,12 +221,49 @@ class TicaWorkspaceController extends Controller
     return response()->json(['message' => 'Event cancelled. Attendee notices and eligible refunds have been queued.']);
   }
 
+  /** Undoes a cancellation that never reached anyone (no tickets, orders or refunds). */
+  public function uncancel(int $id, EventCancellationService $cancellations): JsonResponse
+  {
+    $this->allow('events.manage');
+    $event = $this->ownedEvent($id);
+    try {
+      $event = $cancellations->undoByOrganizer($event->id, $this->organizerId());
+    } catch (RuntimeException $exception) {
+      throw ValidationException::withMessages(['event' => $exception->getMessage()]);
+    }
+
+    return response()->json(['message' => (int) $event->status === 1 ? 'Cancellation undone. The event is live and selling again.' : 'Cancellation undone. The event is back in Drafts.']);
+  }
+
   public function archiveEvent(int $id, OperationalArchiveService $archive): JsonResponse
   {
     $this->allow('events.manage');
     $archive->archiveEvents([$id], $this->organizerId());
 
     return response()->json(['message' => 'Event deleted. Its records are available under Archived.']);
+  }
+
+  /** Copies an event (content, dates, ticket types, programme, seating) as a new draft. */
+  public function duplicateEvent(int $id, \App\Services\EventDuplicator $duplicator): JsonResponse
+  {
+    $this->allow('events.manage');
+    $source = Event::query()->whereKey($id)->where('organizer_id', $this->organizerId())->firstOrFail();
+    $copy = $duplicator->duplicate($source);
+
+    return response()->json([
+      'message' => 'Copy saved as a draft. Check the date and details, then publish it.',
+      'event_id' => (int) $copy->id,
+      'edit_url' => url('/create/' . $copy->id),
+    ]);
+  }
+
+  /** Takes a live event with no tickets sold back to draft, off the public site. */
+  public function unpublishEvent(int $id, \App\Services\EventDuplicator $duplicator): JsonResponse
+  {
+    $this->allow('events.manage');
+    $duplicator->unpublish($this->ownedEvent($id));
+
+    return response()->json(['message' => 'Moved to Drafts. It\'s off the public site until you publish it again.']);
   }
 
   public function restoreEvent(int $id, OperationalArchiveService $archive): JsonResponse
@@ -440,8 +477,8 @@ class TicaWorkspaceController extends Controller
 
   /** A six-digit code by email confirms a change to where money is sent. */
   /**
-   * Save the payout account. The owner confirms with their password (and their
-   * authenticator code when 2FA is on). A bank name that doesn't match the
+   * Save the payout account. Organisers aren't asked for their password; only
+   * an authenticator code when they turned 2FA on themselves. A bank name that doesn't match the
    * verified identity is kept for TICA to review instead of being used.
    */
   public function saveBank(Request $request, OrganizerPayoutAccountService $accounts): JsonResponse
@@ -450,11 +487,10 @@ class TicaWorkspaceController extends Controller
     $validated = $request->validate([
       'bank_code' => ['required', 'string', 'max:30'],
       'account_number' => ['required', 'regex:/^[0-9]{10}$/'],
-      'password' => ['required', 'string', 'max:200'],
       'otp' => ['nullable', 'string', 'max:20'],
-    ], ['password.required' => 'Enter your password to confirm.']);
+    ]);
     $organizer = $this->organizer();
-    app(\App\Services\SensitiveActionConfirmation::class)->confirm($organizer, $validated['password'], $validated['otp'] ?? null, 'payout-account');
+    app(\App\Services\SensitiveActionConfirmation::class)->confirmCode($organizer, $validated['otp'] ?? null, 'payout-account');
     try {
       $account = $accounts->verify((int) $organizer->id, $validated['bank_code'], $validated['account_number']);
     } catch (\App\Exceptions\PayoutProviderUnavailable $exception) {
@@ -720,10 +756,6 @@ class TicaWorkspaceController extends Controller
   public function payPromotion(Request $request, int $campaign, TicaPromotionService $promotions): JsonResponse
   {
     $this->allow('promote.pay');
-    $validated = $request->validate(['current_password' => ['required', 'string', 'max:255']]);
-    if (!Hash::check($validated['current_password'], (string) $this->organizer()->password)) {
-      throw ValidationException::withMessages(['current_password' => 'Your password is incorrect.']);
-    }
     $paid = $promotions->payFromBalance($campaign, $this->organizerId());
     app(TicaPromotionNotificationService::class)->send($paid, 'payment_confirmed', 'Promotion payment confirmed', 'Your payment was verified on the server. The campaign will not appear publicly until its approval and start conditions are satisfied.');
 
@@ -813,7 +845,6 @@ class TicaWorkspaceController extends Controller
       'about' => ['nullable', 'string', 'max:2000'],
       'email' => ['required', 'email:rfc', 'max:254', Rule::unique('organizers', 'email')->ignore($organizer->id), \App\Rules\AccountTypeEmail::organizer()],
       'username' => ['required', 'string', 'alpha_dash', 'max:100', Rule::unique('organizers', 'username')->ignore($organizer->id), Rule::notIn(Admin::query()->pluck('username')->filter()->all())],
-      'current_password' => $emailChanged ? ['required', 'string'] : ['nullable', 'string'],
       'country' => ['nullable', 'string', 'max:100'],
       'city' => ['nullable', 'string', 'max:100'],
       'state' => ['nullable', 'string', 'max:100'],
@@ -829,9 +860,6 @@ class TicaWorkspaceController extends Controller
       'phone' => ['nullable', 'string', 'max:24', 'regex:/^[0-9+() .-]{7,24}$/'],
       'photo' => ['nullable', 'file', 'max:3072', new ImageMimeTypeRule()],
     ]);
-    if ($emailChanged && !Hash::check((string) ($validated['current_password'] ?? ''), (string) $organizer->password)) {
-      throw ValidationException::withMessages(['current_password' => 'Your current password is incorrect.']);
-    }
     $before = $organizer->only(['photo', 'email', 'username', 'phone', 'facebook', 'twitter', 'linkedin', 'preferences']);
     foreach (Language::all() as $language) {
       OrganizerInfo::query()->updateOrCreate(

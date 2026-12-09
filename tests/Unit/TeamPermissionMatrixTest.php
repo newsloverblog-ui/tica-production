@@ -48,6 +48,9 @@ class TeamPermissionMatrixTest extends TestCase
     ['TicaWorkspaceController@cancel', null, true, false],
     ['TicaWorkspaceController@archiveEvent', null, true, false],
     ['TicaWorkspaceController@restoreEvent', null, true, false],
+    ['TicaWorkspaceController@duplicateEvent', null, true, false],
+    ['TicaWorkspaceController@unpublishEvent', null, true, false],
+    ['TicaWorkspaceController@uncancel', null, true, false],
     ['TicaWorkspaceController@guest', null, true, false],
     // Orders and attendees
     ['TicaWorkspaceController@message', null, true, false],

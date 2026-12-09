@@ -290,6 +290,8 @@ class OrganizerWorkspace
       'canCancel' => !$event['archived'] && ($state === 'up' || $event['lifecycle'] === 'cancellation_pending'),
       'canArchive' => !$event['archived'] && in_array($event['lifecycle'], ['scheduled', 'cancelled'], true),
       'isCancelled' => $event['lifecycle'] === 'cancelled',
+      'canUncancel' => !$event['archived'] && $event['lifecycle'] === 'cancelled' && $sold === 0,
+      'canUnpublish' => !$event['archived'] && $state === 'up' && $event['lifecycle'] === 'scheduled' && $sold === 0,
       'sold' => $sold,
       'cap' => $cap,
       'revenue' => $revenue,

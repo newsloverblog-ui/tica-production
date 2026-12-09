@@ -240,7 +240,6 @@
               </fieldset>
               <fieldset class="od-settings-group"><legend>Sign-in details</legend>
                 <div class="od-row2"><div class="inp"><label for="od-pe">Email</label><input id="od-pe" type="email" autocomplete="email" required><small>Changing this email signs you out and requires verification.</small></div><div class="inp"><label for="od-pu">Username</label><input id="od-pu" type="text" autocomplete="username" required></div></div>
-                <div class="inp" id="od-pcp-row" hidden><label for="od-pcp">Current password</label><input id="od-pcp" type="password" autocomplete="current-password"></div>
               </fieldset>
               <fieldset class="od-settings-group"><legend>Contact and location</legend>
                 <div class="od-row2"><div class="inp"><label for="od-pw">Phone / WhatsApp</label><input id="od-pw" type="tel" autocomplete="tel"></div><div class="inp"><label for="od-paddr">Address</label><input id="od-paddr" type="text" autocomplete="street-address"></div></div>
@@ -377,9 +376,8 @@
   <div class="pr-form__actions"><button class="t-btn t-btn--secondary" type="button" id="pr-qr-dl">Download PNG</button></div>
 </dialog>
 <dialog class="od-dlg pr-dlg" id="pr-pay-dlg" aria-labelledby="pr-pay-h">
-  <div class="sh-head"><div><h2 id="pr-pay-h">Use TICA balance</h2><p>Confirm this promotion payment with your organiser password.</p></div><button class="sh-x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sh-head"><div><h2 id="pr-pay-h">Use TICA balance</h2><p>The promotion price comes out of your available TICA balance.</p></div><button class="sh-x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <form class="pr-form" id="od-promo-pay-f" novalidate>
-    <label class="pr-field"><span>Current password</span><input class="t-input" id="od-promo-password" type="password" autocomplete="current-password" required></label>
     <p class="pr-msg" id="od-promo-pay-m" role="alert"></p>
     <div class="pr-form__actions"><button class="t-btn t-btn--ghost" type="button" data-close>Cancel</button><button class="t-btn t-btn--primary" type="submit">Confirm payment</button></div>
   </form>
@@ -400,6 +398,7 @@
     <p class="hint" id="od-event-action-status" role="status"></p>
     <div class="od-dlgb">
       <button class="btn btn-line" type="button" data-close>Back</button>
+      <button class="btn btn-line" type="button" id="od-event-pause" hidden>Pause sales instead</button>
       <button class="btn btn-hot" type="submit" id="od-event-action-submit"></button>
     </div>
   </form>

@@ -27,7 +27,7 @@ class OrganizerKycServiceTest extends TestCase
         ]);
         DB::purge('sqlite');
         DB::setDefaultConnection('sqlite');
-        Storage::fake('local');
+        Storage::fake('private');
         $this->createSchema();
     }
 
@@ -44,7 +44,7 @@ class OrganizerKycServiceTest extends TestCase
         $this->assertSame('pending', $organizer->fresh()->kyc_status);
         $this->assertCount(1, $submission->documents);
         $document = $submission->documents->first();
-        Storage::disk('local')->assertExists($document->path);
+        Storage::disk('private')->assertExists($document->path);
         $this->assertSame(64, strlen($document->sha256));
         $this->assertStringStartsWith('kyc/' . $organizer->id . '/', $document->path);
         $this->assertDatabaseHas('audit_logs', [

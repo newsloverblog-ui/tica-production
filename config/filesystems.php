@@ -24,11 +24,11 @@ return [
   'event_booking_documents_disk' => env('EVENT_BOOKING_DOCUMENT_DISK', 'local'),
 
   // Registration imports contain attendee PII and must never be web-accessible.
-  'event_registration_import_disk' => env('EVENT_REGISTRATION_IMPORT_DISK', 'local'),
+  'event_registration_import_disk' => env('EVENT_REGISTRATION_IMPORT_DISK', 'private'),
 
   // Documents submitted through corporate registration forms contain attendee
   // PII and are served only through owner-authorized download endpoints.
-  'event_registration_upload_disk' => env('EVENT_REGISTRATION_UPLOAD_DISK', 'local'),
+  'event_registration_upload_disk' => env('EVENT_REGISTRATION_UPLOAD_DISK', 'private'),
 
   // Support attachments may contain private customer or organizer information.
   'support_ticket_attachments_disk' => env('SUPPORT_TICKET_ATTACHMENT_DISK', 'local'),
@@ -47,6 +47,24 @@ return [
   */
 
   'disks' => [
+
+    // Durable private storage. On the live site this is a private Supabase
+    // bucket (the server's own disk is wiped between requests on Vercel);
+    // without Supabase settings it falls back to the local disk.
+    'private' => env('SUPABASE_URL') && (env('SUPABASE_SECRET_KEY') || env('SUPABASE_SERVICE_ROLE_KEY'))
+      ? [
+        'driver' => 'supabase',
+        'url' => env('SUPABASE_URL'),
+        'key' => env('SUPABASE_SECRET_KEY') ?: env('SUPABASE_SERVICE_ROLE_KEY'),
+        'bucket' => env('SUPABASE_PRIVATE_FILE_BUCKET', 'tica-private-files'),
+        'timeout' => (int) env('SUPABASE_STORAGE_TIMEOUT', 15),
+        'throw' => false,
+      ]
+      : [
+        'driver' => 'local',
+        'root' => storage_path('app/private'),
+        'throw' => false,
+      ],
 
     'local' => [
       'driver' => 'local',

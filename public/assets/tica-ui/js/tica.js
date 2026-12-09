@@ -2187,6 +2187,9 @@ function drawEvents(){
       if(CAN.events&&r.registrationUrl)menu.push('<a href="'+esc(r.registrationUrl)+'">Registrations</a>');
       if(r.state==='past'&&CAN.payouts)menu.push('<button type="button" data-panel="payouts">Get paid</button>');
     }
+    if(CAN.events)menu.push(eventActionButton('duplicate',r.id,'Duplicate'));
+    if(CAN.events&&r.canUnpublish)menu.push(eventActionButton('unpublish',r.id,'Move to drafts'));
+    if(CAN.events&&r.canUncancel)menu.push(eventActionButton('uncancel',r.id,'Undo cancel'));
     if(CAN.events&&r.canCancel)menu.push(eventActionButton('cancel',r.id,'Cancel event','is-danger'));
     if(CAN.events&&r.canArchive)menu.push(eventActionButton('archive',r.id,'Delete event','is-danger'));
     var tags=[r.mode!=='In person'?r.mode:'',r.payer==='me'?'Fees included':'',r.regMode==='corporate'?'Registration':''].filter(Boolean);
@@ -2260,11 +2263,19 @@ var pendingEventAction=null;
 function eventActionButton(action,id,label,style){
   return '<button class="'+(style||'')+'" type="button" data-event-action="'+action+'" data-event-id="'+id+'">'+label+'</button>';
 }
+function duplicateEvent(button){
+  if(!CAN.events||button.disabled)return;
+  var menu=button.closest('details');if(menu)menu.open=false;
+  button.disabled=true;toast('Making a copy…');
+  api('/tica-api/organizer/events/'+button.dataset.eventId+'/duplicate').then(function(r){toast(r.message);location.href=r.edit_url},function(er){button.disabled=false;toast(errText(er))});
+}
 function openEventAction(action,event){
   var copy={
     archive:['Delete event','Move this event to Archived and keep its records. For upcoming events with attendees, cancel the event first.'],
+    unpublish:['Move to drafts','Take this event off the public site. Nobody has a ticket yet, so no one needs to be told. Publish it again from Drafts whenever you\'re ready.'],
     restore:event&&event.isCancelled?['Restore to Past','Move this event back to Past with its cancelled status.']:['Restore as draft','Move this event to Drafts so you can review and publish it again.'],
-    cancel:['Cancel event','This immediately closes ticket sales and queues attendee notices and eligible refunds.']
+    uncancel:['Undo cancel','Nobody had a ticket, so nobody was told it was cancelled. The event goes back to how it was before, and ticket sales open again.'],
+    cancel:['Cancel event',event&&event.sold>0?'This can\'t be undone. Ticket sales stop now, everyone with a ticket ('+event.sold+' sold) is emailed that the event is off, and their refunds start. Only need to stop selling for a while? Pause sales instead.':'Ticket sales stop now. Nobody has a ticket yet, so you can undo this later from the event\'s menu. Only need to stop selling for a while? Pause sales instead.']
   }[action];
   if(!event||!CAN.events||!copy)return;
   var dialog=$('od-event-action'),form=$('od-event-action-form');
@@ -2275,8 +2286,9 @@ function openEventAction(action,event){
   reason.disabled=!isCancellation;
   reason.required=isCancellation;
   $('od-event-action-title').textContent=copy[0];
-  $('od-event-action-submit').textContent=copy[0];
-  $('od-event-action-submit').className=action==='restore'?'btn btn-hot':'btn od-red';
+  $('od-event-action-submit').textContent=isCancellation&&event.sold>0?'Cancel and refund ticket holders':copy[0];
+  $('od-event-pause').hidden=!(isCancellation&&event.state==='up'&&event.status!=='Cancelling');
+  $('od-event-action-submit').className=action==='restore'||action==='unpublish'||action==='uncancel'?'btn btn-hot':'btn od-red';
   $('od-event-action-name').textContent=event.name;
   $('od-event-action-note').textContent=copy[1];
   $('od-event-action-status').textContent='';
@@ -2311,7 +2323,7 @@ function openEv(id){
   '<section><h3>Event page</h3><ul class="od-sw">'+sw('ev-left',r.showRemaining,'Show tickets left','')+sw('ev-wait',r.waitlist,'Waitlist when sold out','')+sw('ev-tr',r.transfers,'Allow ticket transfers','Buyers can pass a ticket to a friend before the event.')+'</ul>'+
   '<div class="inp"><label for="ev-rf">Refunds</label><select id="ev-rf"><option value="standard">TICA standard: refunds only if cancelled or changed</option><option value="7">Refunds up to 7 days before the event</option><option value="48">Refunds up to 48 hours before the event</option></select></div></section>'+
   '<div class="od-dlgb"><button class="btn btn-hot" type="submit">Save changes</button><a class="btn btn-line" href="'+esc(r.editUrl)+'">Full event editor</a><a class="btn btn-line" href="'+esc(eventPath(r))+'">View page</a></div><p class="hint" id="ev-m" role="status"></p>'+
-  (r.canCancel?'<section class="od-danger"><h3>Postpone or cancel</h3><p>Change the date or cancel the event and notify attendees.</p><div id="ev-postf" hidden><div class="od-row2"><div class="inp"><label for="ev-nd">New date</label><input id="ev-nd" type="date"></div><div class="inp"><label for="ev-ntm">Start time</label><input id="ev-ntm" type="time"></div></div></div><div class="od-dlgb"><button class="btn btn-line" type="button" id="ev-post">Change the date</button>'+eventActionButton('cancel',r.id,'Cancel event','btn od-red')+'</div><p class="hint" id="ev-dz" role="status"></p></section>':'')+
+  (r.canCancel?'<section class="od-danger"><h3>Postpone or cancel</h3><p>Change the date or cancel the event and notify attendees.</p><div id="ev-postf" hidden><div class="od-row2"><div class="inp"><label for="ev-nd">New date</label><input id="ev-nd" type="date"></div><div class="inp"><label for="ev-ntm">Start time</label><input id="ev-ntm" type="time"></div></div></div><div class="od-dlgb"><button class="btn btn-line" type="button" id="ev-post">Change the date</button>'+eventActionButton('cancel',r.id,'Cancel event','btn od-red')+(r.canArchive?eventActionButton('archive',r.id,'Delete event','btn od-red'):'')+'</div><p class="hint" id="ev-dz" role="status"></p></section>':'')+
   '</form>';
   $('ev-rf').value=['standard','7','48'].indexOf(r.refund)>-1?r.refund:'standard';if($('ev-rv'))$('ev-rv').value=String(r.reveal);
   $('od-ev-dlg').setAttribute('aria-labelledby','od-ev-h');
@@ -2378,7 +2390,8 @@ document.addEventListener('click',function(ev){
     $('od-wd').showModal();return}
   if(t.id==='rf-go'){var a3=ATT[refundI];t.disabled=true;api('/tica-api/organizer/orders/'+a3.bookingId+'/refund',{amount:document.querySelector('[name=rf-amt]:checked').value,reason:$('rf-why').value}).then(function(){$('od-wd').close();loadAtt();toast('Refund requested. '+a3.name+' will get an email once it\'s sent.')},function(er){t.disabled=false;$('rf-m').textContent=errText(er)});return}
   var m=t.closest('[data-manage]');if(m){openEv(m.dataset.manage);return}
-  var action=t.closest('[data-event-action]');if(action){openEventAction(action.dataset.eventAction,evById(action.dataset.eventId));return}
+  if(t.id==='od-event-pause'&&pendingEventAction){var pe=pendingEventAction.event;$('od-event-action').close();openEv(pe);return}
+  var action=t.closest('[data-event-action]');if(action){if(action.dataset.eventAction==='duplicate'){duplicateEvent(action);return}openEventAction(action.dataset.eventAction,evById(action.dataset.eventId));return}
   var p=t.closest('.page[data-page=dashboard] [data-panel], .od-dlg [data-panel]');if(p){var dl0=p.closest('dialog');if(dl0)dl0.close();show(p.dataset.panel,true);return}
   var ef=t.closest('[data-ef]');if(ef){OD.ef=ef.dataset.ef;OD.evPage=0;drawEvents();return}
   var d=t.closest('[data-dlg]');if(d){if(d.dataset.dlg==='od-msg'||d.dataset.dlg==='od-comp')fillDlg(d.dataset.dlg);$(d.dataset.dlg).showModal();return}
@@ -2439,7 +2452,7 @@ function drawPay(){
     '<div class="inp"><label for="bk-b">Bank</label><select id="bk-b"><option value="">Loading banks...</option></select></div>'+
     '<div class="inp"><label for="bk-n">Account number</label><input id="bk-n" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="10 digits"></div>'+
     '<div class="od-res" id="bk-r" aria-live="polite"></div>'+
-    '<div id="bk-otp" hidden><div class="inp"><label for="bk-pw">Your TICA password</label><input id="bk-pw" type="password" autocomplete="current-password"></div>'+(D.profile&&D.profile.totp?'<div class="inp"><label for="bk-o">Code from your authenticator app</label><input id="bk-o" type="text" inputmode="numeric" maxlength="11" autocomplete="one-time-code"></div>':'')+'<p class="od-fine">This keeps anyone else from changing where your money goes.</p></div>'+
+    (D.profile&&D.profile.totp?'<div id="bk-otp" hidden><div class="inp"><label for="bk-o">Code from your authenticator app</label><input id="bk-o" type="text" inputmode="numeric" maxlength="11" autocomplete="one-time-code"></div></div>':'')+
     '<button class="btn btn-hot" type="submit" id="bk-save" disabled>Save account</button><p class="hint" id="bk-m" role="status"></p></form>';
     (OD.banks=OD.banks||get('/tica-api/organizer/banks').catch(function(er){OD.banks=null;throw er})).then(function(r){$('bk-b').innerHTML='<option value="">Choose your bank</option>'+r.banks.map(function(b){return '<option value="'+esc(b.code)+'">'+esc(b.name)+'</option>'}).join('');if(r.stale)$('bk-m').textContent='The bank list is a saved copy because the bank service is slow. Your bank should still be here.'},function(er){$('bk-b').innerHTML='<option value="">Banks unavailable</option>';$('bk-m').textContent=er.message});
     $('bk-n').addEventListener('input',resolve);$('bk-b').addEventListener('change',resolve);
@@ -2449,7 +2462,7 @@ function drawPay(){
 }
 var resT=null,resolved=null;
 function resolve(){
-  var n=$('bk-n');n.value=n.value.replace(/\D/g,'').slice(0,10);var b=$('bk-b'),r=$('bk-r');resolved=null;$('bk-save').disabled=true;$('bk-otp').hidden=true;clearTimeout(resT);
+  var n=$('bk-n');n.value=n.value.replace(/\D/g,'').slice(0,10);var b=$('bk-b'),r=$('bk-r');resolved=null;$('bk-save').disabled=true;if($('bk-otp'))$('bk-otp').hidden=true;clearTimeout(resT);
   if(n.value.length<10||!b.value){r.innerHTML=n.value.length&&n.value.length<10?'<p class="od-fine">'+(10-n.value.length)+' more digit'+(n.value.length===9?'':'s')+'</p>':'';return}
   r.innerHTML='<p class="od-chk2"><i class="od-spin" aria-hidden="true"></i>Checking with '+esc(b.selectedOptions[0].text)+'…</p>';
   resT=setTimeout(function(){
@@ -2458,14 +2471,13 @@ function resolve(){
       r.innerHTML=x.matches?'<div class="od-name"><span>Account name</span><b>'+esc(x.name)+'</b><p>'+ICO.ok+'Matches your verified name</p></div>'
         :'<div class="od-name bad"><span>Account name</span><b>'+esc(x.name)+'</b><p>'+ICO.warn+'This doesn\'t match your verified name. If it\'s your business account, send it to TICA to review. We\'ll keep paying your current account until it\'s approved.</p></div>';
       $('bk-save').textContent=x.matches?'Save account':'Send for review';
-      $('bk-otp').hidden=false;$('bk-save').disabled=false;$('bk-pw').focus();
+      $('bk-save').disabled=false;if($('bk-otp')){$('bk-otp').hidden=false;$('bk-o').focus()}else $('bk-save').focus();
     },function(er){r.innerHTML='<p class="od-bad">'+ICO.warn+esc(errText(er))+(er.data&&er.data.retry?' <button type="button" class="od-lk" id="bk-retry">Try again</button>':'')+'</p>'});
   },500);
 }
-function saveBank(e){e.preventDefault();if(!resolved)return;var pw=$('bk-pw').value,o=$('bk-o');$('bk-m').textContent='';
-  if(!pw){$('bk-m').textContent='Enter your password to confirm.';$('bk-pw').focus();return}
+function saveBank(e){e.preventDefault();if(!resolved)return;var o=$('bk-o');$('bk-m').textContent='';
   if(o&&!o.value.trim()){$('bk-m').textContent='Enter the code from your authenticator app.';o.focus();return}
-  $('bk-save').disabled=true;api('/tica-api/organizer/bank',{bank_code:resolved.bank_code,account_number:resolved.account_number,password:pw,otp:o?o.value.trim():null}).then(function(x){reload(x.status==='needs_review'?'Sent to TICA for review. We\'ll email you within one working day.':'Bank account saved and verified.')},function(er){$('bk-save').disabled=false;$('bk-m').textContent=errText(er)})}
+  $('bk-save').disabled=true;api('/tica-api/organizer/bank',{bank_code:resolved.bank_code,account_number:resolved.account_number,otp:o?o.value.trim():null}).then(function(x){reload(x.status==='needs_review'?'Sent to TICA for review. We\'ll email you within one working day.':'Bank account saved and verified.')},function(er){$('bk-save').disabled=false;$('bk-m').textContent=errText(er)})}
 document.addEventListener('click',function(e){if(e.target.id==='bk-retry')resolve()});
 [].forEach.call(document.querySelectorAll('[name=od-sched]'),function(r){r.addEventListener('change',function(){api('/tica-api/organizer/payout-schedule',{schedule:r.value}).then(function(){P.schedule=r.value;toast(r.value==='auto'?'We\'ll send your sales to your bank automatically.':'Your money waits until you press Withdraw.')},function(er){toast(errText(er));drawPay()})})});
 function openWd(){
@@ -2629,7 +2641,7 @@ $('pr-f-next').addEventListener('click',function(){var m=$('od-promo-m');
   if(PR.fstep===2){if(!$('od-promo-event').value){m.textContent='Publish an upcoming event before promoting it.';return}if(!$('od-promo-start').value){m.textContent='Choose a start date.';$('od-promo-start').focus();return}prFeatStep(3)}});
 $('pr-f-back').addEventListener('click',function(){prFeatStep(Math.max(1,PR.fstep-1))});
 $('pr-f-done').addEventListener('click',function(){reload()});
-$('pr-f-balance').addEventListener('click',function(){if(!PR.created)return;$('pr-feat-dlg').close();PR.payCampaign=PR.created;$('od-promo-pay-f').reset();$('od-promo-pay-m').textContent='';$('pr-pay-dlg').showModal();$('od-promo-password').focus()});
+$('pr-f-balance').addEventListener('click',function(){if(!PR.created)return;$('pr-feat-dlg').close();PR.payCampaign=PR.created;$('od-promo-pay-f').reset();$('od-promo-pay-m').textContent='';$('pr-pay-dlg').showModal();$('od-promo-pay-f').querySelector('[type=submit]').focus()});
 function promoCreative(file){
   var limit=3*1024*1024;if(!file||file.size<=limit)return Promise.resolve(file);
   if(file.type==='image/gif')return Promise.reject(new Error('GIF images must be 3 MB or smaller.'));
@@ -2663,7 +2675,7 @@ $('od-promo-f').addEventListener('submit',function(e){e.preventDefault();if(PR.f
     if((r.price||p.price)>0&&PR.created)return prGoPaystack(PR.created,b);
     $('pr-feat-done-p').textContent=p.name+', '+prRun()+'.';prFeatStep(4);
   }).catch(fail)});
-$('od-promo-pay-f').addEventListener('submit',function(e){e.preventDefault();var b=e.target.querySelector('[type=submit]'),m=$('od-promo-pay-m'),password=$('od-promo-password').value;if(!password){m.textContent='Enter your current password.';return}b.disabled=true;m.textContent='';api('/tica-api/organizer/promotions/'+PR.payCampaign+'/pay',{current_password:password}).then(function(r){$('pr-pay-dlg').close();reload(r.message)},function(er){b.disabled=false;m.textContent=errText(er)})});
+$('od-promo-pay-f').addEventListener('submit',function(e){e.preventDefault();var b=e.target.querySelector('[type=submit]'),m=$('od-promo-pay-m');b.disabled=true;m.textContent='';api('/tica-api/organizer/promotions/'+PR.payCampaign+'/pay',{}).then(function(r){$('pr-pay-dlg').close();reload(r.message)},function(er){b.disabled=false;m.textContent=errText(er)})});
 document.addEventListener('click',function(e){var t=e.target;
   var selectedPlan=t.closest('[data-select-promotion-plan]');if(selectedPlan){prOpenFeatured(selectedPlan.dataset.selectPromotionPlan);return}
   var nw=t.closest('[data-prnew]');if(nw){var k=nw.dataset.prnew,open=document.querySelector('dialog.pr-drawer[open]');if(open)open.close();if(k==='code')prOpenCode();else if(k==='link')prOpenLink();else if(k==='featured')prOpenFeatured();else $('pr-choose-dlg').showModal();return}
@@ -2679,7 +2691,7 @@ document.addEventListener('click',function(e){var t=e.target;
     db.disabled=true;api('/tica-api/organizer/'+(d[0]==='code'?'codes':'links')+'/'+d[1]+'/delete').then(function(r){reload(r.message)},function(er){db.disabled=false;db.textContent='Delete';delete db.dataset.sure;toast(errText(er))});return}
   var checkout=t.closest('[data-checkoutprom]'),pay=t.closest('[data-payprom]'),cancel=t.closest('[data-cancelprom]');
   if(checkout){prGoPaystack(checkout.dataset.checkoutprom,checkout).catch(function(er){checkout.disabled=false;checkout.textContent='Pay with Paystack';toast(errText(er))});return}
-  if(pay){PR.menu=null;PR.payCampaign=pay.dataset.payprom;$('od-promo-pay-f').reset();$('od-promo-pay-m').textContent='';$('pr-pay-dlg').showModal();$('od-promo-password').focus();return}
+  if(pay){PR.menu=null;PR.payCampaign=pay.dataset.payprom;$('od-promo-pay-f').reset();$('od-promo-pay-m').textContent='';$('pr-pay-dlg').showModal();$('od-promo-pay-f').querySelector('[type=submit]').focus();return}
   if(cancel){if(!cancel.dataset.sure){cancel.dataset.sure='1';cancel.textContent='Click again to cancel';setTimeout(function(){if(cancel.isConnected){delete cancel.dataset.sure;cancel.textContent='Cancel'}},4000);return}cancel.disabled=true;api('/tica-api/organizer/promotions/'+cancel.dataset.cancelprom+'/cancel').then(function(r){reload(r.message)},function(er){cancel.disabled=false;toast(errText(er))})}
 });
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&PR.menu){PR.menu=null;drawCampaigns()}});
@@ -2710,7 +2722,7 @@ function drawSettings(){
   $('od-paddr').value=p.address||'';$('od-pcity').value=p.city||'';$('od-pstate').value=p.state||'';$('od-pcountry').value=p.country||'';$('od-pzip').value=p.zipCode||'';
   $('od-pi').value=p.instagram||'';$('od-pw').value=p.phone;
   $('od-pt').value=p.tiktok||'';$('od-pweb').value=p.website||'';$('od-pfb').value=p.facebook||'';$('od-px').value=p.twitter||'';$('od-pli').value=p.linkedin||'';$('od-pyt').value=p.youtube||'';
-  $('od-photo-ini').textContent=D.org.initials;$('od-pcp-row').hidden=true;var img=$('od-photo-preview');img.onerror=function(){img.hidden=true};if(p.photoUrl){img.src=p.photoUrl;img.hidden=false}else{img.removeAttribute('src');img.hidden=true}
+  $('od-photo-ini').textContent=D.org.initials;var img=$('od-photo-preview');img.onerror=function(){img.hidden=true};if(p.photoUrl){img.src=p.photoUrl;img.hidden=false}else{img.removeAttribute('src');img.hidden=true}
 
   // Each switch names its own setting in data-pref, so adding one can't shift the others.
   [].forEach.call(document.querySelectorAll('[data-p=settings] [data-pref]'),function(s){s.checked=!!D.prefs[s.dataset.pref]});
@@ -2720,15 +2732,15 @@ $('od-photo').addEventListener('change',function(){var f=this.files&&this.files[
   if(['image/jpeg','image/png','image/webp','image/gif'].indexOf(f.type)<0){this.value='';fieldErr('photo','Choose a JPG, PNG, WebP or GIF image.');return}
   if(f.size>3*1024*1024){this.value='';fieldErr('photo','That photo is over 3 MB. Choose a smaller one.');return}
   $('od-photo-name').textContent=f.name;var u=URL.createObjectURL(f);img.src=u;img.hidden=false;img.onload=function(){URL.revokeObjectURL(u)}});
-var PROF_FIELDS={name:'od-pn',about:'od-pa',email:'od-pe',username:'od-pu',current_password:'od-pcp',country:'od-pcountry',city:'od-pcity',state:'od-pstate',zip_code:'od-pzip',address:'od-paddr',instagram:'od-pi',phone:'od-pw',tiktok:'od-pt',website:'od-pweb',facebook:'od-pfb',twitter:'od-px',linkedin:'od-pli',youtube:'od-pyt',photo:'od-photo',file:'od-photo'};
+var PROF_FIELDS={name:'od-pn',about:'od-pa',email:'od-pe',username:'od-pu',country:'od-pcountry',city:'od-pcity',state:'od-pstate',zip_code:'od-pzip',address:'od-paddr',instagram:'od-pi',phone:'od-pw',tiktok:'od-pt',website:'od-pweb',facebook:'od-pfb',twitter:'od-px',linkedin:'od-pli',youtube:'od-pyt',photo:'od-photo',file:'od-photo'};
 function fieldErr(name,msg){var el=$(PROF_FIELDS[name]||name);if(!el)return false;var box=el.closest('.inp')||el.closest('.od-profile-photo')||el.parentNode,old=box.querySelector('.od-err');if(old)old.remove();
   if(name==='photo'||name==='file'){el=$('od-photo')}
   if(!msg){el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby');return true}
   var m=document.createElement('small');m.className='od-err';m.id=el.id+'-err';m.textContent=msg;box.appendChild(m);el.setAttribute('aria-invalid','true');el.setAttribute('aria-describedby',m.id);return true}
 function clearProfErrs(){Object.keys(PROF_FIELDS).forEach(function(k){fieldErr(k,'')})}
-$('od-prof').addEventListener('input',function(e){var id=e.target.id;Object.keys(PROF_FIELDS).forEach(function(k){if(PROF_FIELDS[k]===id)fieldErr(k,'')});if(id==='od-pe')$('od-pcp-row').hidden=e.target.value.trim().toLowerCase()===(D.profile.email||'').toLowerCase()});
+$('od-prof').addEventListener('input',function(e){var id=e.target.id;Object.keys(PROF_FIELDS).forEach(function(k){if(PROF_FIELDS[k]===id)fieldErr(k,'')})});
 $('od-prof').addEventListener('submit',function(e){e.preventDefault();var b=e.target.querySelector('[type=submit]'),fd=new FormData();clearProfErrs();$('od-prof-m').textContent='';b.disabled=true;
-  [['name','od-pn'],['about','od-pa'],['email','od-pe'],['username','od-pu'],['current_password','od-pcp'],['country','od-pcountry'],['city','od-pcity'],['state','od-pstate'],['zip_code','od-pzip'],['address','od-paddr'],['instagram','od-pi'],['phone','od-pw'],['tiktok','od-pt'],['website','od-pweb'],['facebook','od-pfb'],['twitter','od-px'],['linkedin','od-pli'],['youtube','od-pyt']].forEach(function(x){fd.append(x[0],$(x[1]).value.trim())});
+  [['name','od-pn'],['about','od-pa'],['email','od-pe'],['username','od-pu'],['country','od-pcountry'],['city','od-pcity'],['state','od-pstate'],['zip_code','od-pzip'],['address','od-paddr'],['instagram','od-pi'],['phone','od-pw'],['tiktok','od-pt'],['website','od-pweb'],['facebook','od-pfb'],['twitter','od-px'],['linkedin','od-pli'],['youtube','od-pyt']].forEach(function(x){fd.append(x[0],$(x[1]).value.trim())});
   var photo=$('od-photo').files&&$('od-photo').files[0];if(photo)fd.append('photo',photo);
   fetch('/tica-api/organizer/profile',{method:'POST',credentials:'same-origin',headers:{'Accept':'application/json','X-CSRF-TOKEN':TICA_DATA.csrf,'X-Requested-With':'XMLHttpRequest'},body:fd}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok){var er=new Error(j.message||'Could not save profile.');er.data=j;throw er}return j})}).then(function(r){b.disabled=false;$('od-prof-m').textContent='';if(r.redirect){location.href=r.redirect;return}reload('Profile saved.')},function(er){b.disabled=false;var errs=er.data&&er.data.errors,first=null;if(errs){Object.keys(errs).forEach(function(k){if(fieldErr(k,errs[k][0])&&!first)first=$(PROF_FIELDS[k]||k)})}if(first){first.focus();toast('Check the highlighted fields.')}else{$('od-prof-m').textContent=errText(er);toast(errText(er))}})});
 $('od-pass').addEventListener('submit',function(e){e.preventDefault();var b=e.target.querySelector('[type=submit]'),n=$('od-pass-new').value,c=$('od-pass-confirm').value;$('od-pass-m').textContent='';
