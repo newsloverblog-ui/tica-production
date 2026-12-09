@@ -4,9 +4,10 @@ import { Role, signIn, watch } from './helpers';
 /**
  * Rendered readability audit. For every route and role this measures what the
  * browser actually paints: the face Montserrat resolves to, each text run's
- * colour after opacity is applied, the surface behind it (alpha layers
- * composited up to the first opaque ancestor) and the WCAG contrast between
- * them. It also checks that cards and panels separate from the canvas.
+ * colour after opacity is applied, the surface behind it (sampled from a
+ * screenshot, so images, gradients and pseudo-elements count) and the WCAG
+ * contrast between them. It also lists cards and panels that do not separate
+ * from the surface they sit on.
  *
  * Each page prints one `READABILITY {...}` line so a run's log doubles as the
  * audit report. It fails when text drops below WCAG AA or Montserrat does
