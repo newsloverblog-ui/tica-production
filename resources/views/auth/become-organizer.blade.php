@@ -93,22 +93,6 @@
             @error('phone')<p class="err" id="phone-e">{{ $message }}</p>@enderror
           </div>
 
-          <fieldset>
-            <legend>{{ __('Confirm it\'s you') }}</legend>
-            @if ($googleConfirmed)
-              <p class="done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>{{ __('Confirmed with Google') }}</p>
-            @else
-              <div class="field">
-                <label for="current_password">{{ __('Current password') }}</label>
-                <input id="current_password" name="current_password" type="password" autocomplete="current-password" @error('current_password') aria-invalid="true" aria-describedby="current_password-e" @enderror>
-                @error('current_password')<p class="err" id="current_password-e">{{ $message }}</p>@enderror
-              </div>
-              @if ($googleOnly && $googleReady)
-                <p class="or">{{ __('or') }}</p>
-                <a class="g" href="{{ route('tica.auth.google', ['as' => 'upgrade']) }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.6a4.8 4.8 0 0 1-2.1 3.1v2.6h3.4c2-1.8 3.1-4.5 3.1-7.6z"/><path fill="#34A853" d="M12 22.5c2.8 0 5.2-.9 6.9-2.5l-3.4-2.6c-.9.6-2.1 1-3.5 1-2.7 0-5-1.8-5.8-4.3H3.2v2.7a10.5 10.5 0 0 0 8.8 5.7z"/><path fill="#FBBC05" d="M6.2 14.1a6.3 6.3 0 0 1 0-4.1V7.3H3.2a10.5 10.5 0 0 0 0 9.4z"/><path fill="#EA4335" d="M12 5.7c1.5 0 2.9.5 4 1.6l3-3A10.5 10.5 0 0 0 3.2 7.3l3 2.7c.8-2.5 3.1-4.3 5.8-4.3z"/></svg>{{ __('Confirm with Google') }}</a>
-              @endif
-            @endif
-          </fieldset>
 
           <div class="actions">
             <button class="btn" type="submit">{{ $needsApproval ? __('Send request') : __('Become an organizer') }}</button>
