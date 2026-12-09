@@ -866,6 +866,15 @@ BEGIN
   END IF;
 END $$;
 
+-- Names and emails a buyer typed for guests, held until payment confirms.
+DO $$
+BEGIN
+  IF to_regclass('public.bookings') IS NOT NULL THEN
+    ALTER TABLE public.bookings ADD COLUMN IF NOT EXISTS pending_ticket_holders text;
+    PERFORM pg_temp.tica_mark_migration('2026_12_03_100000_add_pending_ticket_holders_to_bookings');
+  END IF;
+END $$;
+
 -- Health check: every table the app uses, and every update it expects. -----
 -- One row "All good" when the database is complete; otherwise one row per
 -- missing table or update (send those rows to the developer).
@@ -1244,6 +1253,7 @@ SELECT 'update not recorded', m.name
   ,('2026_11_26_040000_add_fixed_booking_fee_to_basic_settings')
   ,('2026_11_26_060000_add_page_traffic_dimensions_to_funnel_analytics_events')
   ,('2026_12_01_100000_add_archived_at_to_events')
+  ,('2026_12_03_100000_add_pending_ticket_holders_to_bookings')
   ) AS m(name)
  WHERE to_regclass('public.migrations') IS NOT NULL
    AND NOT EXISTS (SELECT 1 FROM public.migrations x WHERE x.migration = m.name)
