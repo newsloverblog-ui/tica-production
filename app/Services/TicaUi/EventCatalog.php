@@ -78,9 +78,17 @@ class EventCatalog
 
   public function findByPublicPath(string $category, string $slug): ?array
   {
+    $id = $this->idForPublicPath($category, $slug);
+
+    return $id === null ? null : $this->find($id);
+  }
+
+  /** The event behind a public path ("category/slug"), whatever its status. */
+  public function idForPublicPath(string $category, string $slug): ?int
+  {
     $id = $this->publicPaths()->search($category . '/' . $slug, true);
 
-    return $id === false ? null : $this->find((int) $id);
+    return $id === false ? null : (int) $id;
   }
 
   public function publicUrl(int $eventId): ?string
