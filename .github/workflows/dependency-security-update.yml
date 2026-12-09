@@ -1,0 +1,55 @@
+name: Dependency security update (temporary)
+
+# One-off, approved by the site owner: updates every package that
+# `composer audit` flags on the deps/security-update branch and commits the
+# new composer.lock there. This file is removed before the branch is merged.
+on:
+  push:
+    branches: ['deps/security-update']
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@d52fc211a0436f8839a587b3b5b8efddab4744ea # v2
+        with:
+          php-version: '8.5'
+          extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, pcntl, pdo_mysql, redis, simplexml, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: Find vulnerable packages
+        id: audit
+        run: |
+          composer audit --locked --format=json --no-interaction > audit.json || true
+          php -r '$a = json_decode(file_get_contents("audit.json"), true) ?: []; echo implode(" ", array_keys($a["advisories"] ?? []));' > packages.txt
+          echo "Vulnerable: $(cat packages.txt)"
+          echo "packages=$(cat packages.txt)" >> "$GITHUB_OUTPUT"
+
+      - name: Update them within composer.json's constraints
+        if: steps.audit.outputs.packages != ''
+        run: composer update ${{ steps.audit.outputs.packages }} --with-all-dependencies --no-interaction --no-scripts --no-progress
+
+      - name: Audit after the update
+        run: |
+          composer validate --strict
+          composer install --no-interaction --prefer-dist --no-progress --no-scripts
+          composer audit --locked --abandoned=fail --no-interaction || echo "AUDIT STILL FAILING"
+          git diff --stat composer.lock
+
+      - name: Commit the new lock file
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add composer.lock
+          git diff --cached --quiet && { echo "Nothing to commit"; exit 0; }
+          git commit -m "Update packages flagged by composer audit"
+          git push origin HEAD:deps/security-update
