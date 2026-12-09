@@ -59,7 +59,14 @@ class OrganizerKycReviewController extends Controller
     public function download(Request $request, OrganizerKycDocument $document)
     {
         $disk = Storage::disk($document->disk);
-        abort_unless($disk->exists($document->path), 404, __('The original document is unavailable.'));
+        if (!$disk->exists($document->path)) {
+            // Files saved before durable storage was in place were wiped with the server.
+            return response()->view('errors.document-missing', [
+                'backUrl' => route('admin.organizer_kyc.show', $document->submission_id),
+                'backLabel' => __('Back to the verification'),
+                'message' => __('This file is no longer stored. Reject the check with a note asking the organizer to submit the document again.'),
+            ], 404);
+        }
 
         $mime = match ($document->mime_type) {
             'application/pdf', 'application/x-pdf' => 'application/pdf',
