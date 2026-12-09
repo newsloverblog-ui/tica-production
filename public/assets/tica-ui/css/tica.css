@@ -7091,3 +7091,15 @@ html body .page[data-page=home] #spot-link:hover {
 .page[data-page=how] .x-hero .x-lead{margin-block-end:var(--tica-space-copy-action)}
 .page[data-page=how] .x-hero .btn,
 .page[data-page=home] .org-copy .btn{border-radius:var(--tica-radius)}
+
+/* Event page: a real map of the venue */
+.ev-map{position:relative;overflow:hidden;height:clamp(220px,28vw,300px);border:1px solid var(--line);border-radius:14px;background:#E9EEF6}
+.ev-map iframe{display:block;width:100%;height:100%;border:0}
+.ev-map-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px}
+.ev-map-links a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;transition:border-color .15s,color .15s}
+.ev-map-links a:first-child{border-color:var(--tica-primary,#2f5bd8);background:var(--tica-primary,#2f5bd8);color:#fff}
+.ev-map-links a:first-child:hover{background:var(--tica-primary-hover,#244ab7)}
+.ev-map-links a:not(:first-child):hover{border-color:var(--tica-primary,#2f5bd8);color:var(--tica-primary,#2f5bd8)}
+.ev-map-links a:focus-visible{outline:2px solid var(--tica-primary,#2f5bd8);outline-offset:2px}
+.ev-map-links svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){.ev-map-links a{transition:none}}
