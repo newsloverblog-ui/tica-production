@@ -640,6 +640,7 @@ Route::prefix('tica-api')->middleware('change.lang')->group(function () {
       Route::post('/events/{id}/archive', 'FrontEnd\TicaWorkspaceController@archiveEvent')->whereNumber('id')->middleware('throttle:20,1');
       Route::post('/events/{id}/restore', 'FrontEnd\TicaWorkspaceController@restoreEvent')->whereNumber('id')->middleware('throttle:20,1');
       Route::post('/events/{id}/duplicate', 'FrontEnd\TicaWorkspaceController@duplicateEvent')->whereNumber('id')->middleware('throttle:10,1');
+      Route::post('/events/{id}/uncancel', 'FrontEnd\TicaWorkspaceController@uncancel')->whereNumber('id')->middleware('throttle:10,1');
       Route::post('/events/{id}/unpublish', 'FrontEnd\TicaWorkspaceController@unpublishEvent')->whereNumber('id')->middleware('throttle:20,1');
       Route::get('/attendees', 'FrontEnd\TicaWorkspaceController@attendees')
         ->middleware('throttle:120,1', 'cache.headers:private;no_store');

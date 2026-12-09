@@ -43,10 +43,12 @@ class OrganizerEventControlsTest extends TestCase
     public function test_events_page_offers_every_control(): void
     {
         $js = $this->file('public/assets/tica-ui/js/tica.js');
-        foreach (["eventActionButton('duplicate'", "eventActionButton('unpublish'", "eventActionButton('cancel'", "eventActionButton('archive'", "eventActionButton('restore'"] as $control) {
+        foreach (["eventActionButton('duplicate'", "eventActionButton('unpublish'", "eventActionButton('cancel'", "eventActionButton('archive'", "eventActionButton('restore'", "eventActionButton('uncancel'"] as $control) {
             $this->assertStringContainsString($control, $js);
         }
         $this->assertStringContainsString("'/duplicate').then", $js);
+        $this->assertStringContainsString("This can\\'t be undone.", $js);
+        $this->assertStringContainsString('Pause sales instead', $js);
         $this->assertStringContainsString("'canUnpublish' =>", $this->file('app/Services/TicaUi/OrganizerWorkspace.php'));
     }
 }

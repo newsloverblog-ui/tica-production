@@ -107,6 +107,7 @@ return [
     'TicaWorkspaceController@restoreEvent' => 'events.manage',
     'TicaWorkspaceController@duplicateEvent' => 'events.manage',
     'TicaWorkspaceController@unpublishEvent' => 'events.manage',
+    'TicaWorkspaceController@uncancel' => 'events.manage',
     'TicaWorkspaceController@changeDate' => 'events.manage',
     'TicaWorkspaceController@cancel' => 'events.manage',
     'TicaWorkspaceController@guest' => 'events.manage',

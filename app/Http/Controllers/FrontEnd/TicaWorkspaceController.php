@@ -221,6 +221,20 @@ class TicaWorkspaceController extends Controller
     return response()->json(['message' => 'Event cancelled. Attendee notices and eligible refunds have been queued.']);
   }
 
+  /** Undoes a cancellation that never reached anyone (no tickets, orders or refunds). */
+  public function uncancel(int $id, EventCancellationService $cancellations): JsonResponse
+  {
+    $this->allow('events.manage');
+    $event = $this->ownedEvent($id);
+    try {
+      $event = $cancellations->undoByOrganizer($event->id, $this->organizerId());
+    } catch (RuntimeException $exception) {
+      throw ValidationException::withMessages(['event' => $exception->getMessage()]);
+    }
+
+    return response()->json(['message' => (int) $event->status === 1 ? 'Cancellation undone. The event is live and selling again.' : 'Cancellation undone. The event is back in Drafts.']);
+  }
+
   public function archiveEvent(int $id, OperationalArchiveService $archive): JsonResponse
   {
     $this->allow('events.manage');

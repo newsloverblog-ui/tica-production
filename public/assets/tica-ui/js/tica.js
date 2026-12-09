@@ -2189,6 +2189,7 @@ function drawEvents(){
     }
     if(CAN.events)menu.push(eventActionButton('duplicate',r.id,'Duplicate'));
     if(CAN.events&&r.canUnpublish)menu.push(eventActionButton('unpublish',r.id,'Move to drafts'));
+    if(CAN.events&&r.canUncancel)menu.push(eventActionButton('uncancel',r.id,'Undo cancel'));
     if(CAN.events&&r.canCancel)menu.push(eventActionButton('cancel',r.id,'Cancel event','is-danger'));
     if(CAN.events&&r.canArchive)menu.push(eventActionButton('archive',r.id,'Delete event','is-danger'));
     var tags=[r.mode!=='In person'?r.mode:'',r.payer==='me'?'Fees included':'',r.regMode==='corporate'?'Registration':''].filter(Boolean);
@@ -2273,7 +2274,8 @@ function openEventAction(action,event){
     archive:['Delete event','Move this event to Archived and keep its records. For upcoming events with attendees, cancel the event first.'],
     unpublish:['Move to drafts','Take this event off the public site. Nobody has a ticket yet, so no one needs to be told. Publish it again from Drafts whenever you\'re ready.'],
     restore:event&&event.isCancelled?['Restore to Past','Move this event back to Past with its cancelled status.']:['Restore as draft','Move this event to Drafts so you can review and publish it again.'],
-    cancel:['Cancel event','This immediately closes ticket sales and queues attendee notices and eligible refunds.']
+    uncancel:['Undo cancel','Nobody had a ticket, so nobody was told it was cancelled. The event goes back to how it was before, and ticket sales open again.'],
+    cancel:['Cancel event',event&&event.sold>0?'This can\'t be undone. Ticket sales stop now, everyone with a ticket ('+event.sold+' sold) is emailed that the event is off, and their refunds start. Only need to stop selling for a while? Pause sales instead.':'Ticket sales stop now. Nobody has a ticket yet, so you can undo this later from the event\'s menu. Only need to stop selling for a while? Pause sales instead.']
   }[action];
   if(!event||!CAN.events||!copy)return;
   var dialog=$('od-event-action'),form=$('od-event-action-form');
@@ -2284,8 +2286,9 @@ function openEventAction(action,event){
   reason.disabled=!isCancellation;
   reason.required=isCancellation;
   $('od-event-action-title').textContent=copy[0];
-  $('od-event-action-submit').textContent=copy[0];
-  $('od-event-action-submit').className=action==='restore'||action==='unpublish'?'btn btn-hot':'btn od-red';
+  $('od-event-action-submit').textContent=isCancellation&&event.sold>0?'Cancel and refund ticket holders':copy[0];
+  $('od-event-pause').hidden=!(isCancellation&&event.state==='up'&&event.status!=='Cancelling');
+  $('od-event-action-submit').className=action==='restore'||action==='unpublish'||action==='uncancel'?'btn btn-hot':'btn od-red';
   $('od-event-action-name').textContent=event.name;
   $('od-event-action-note').textContent=copy[1];
   $('od-event-action-status').textContent='';
@@ -2387,6 +2390,7 @@ document.addEventListener('click',function(ev){
     $('od-wd').showModal();return}
   if(t.id==='rf-go'){var a3=ATT[refundI];t.disabled=true;api('/tica-api/organizer/orders/'+a3.bookingId+'/refund',{amount:document.querySelector('[name=rf-amt]:checked').value,reason:$('rf-why').value}).then(function(){$('od-wd').close();loadAtt();toast('Refund requested. '+a3.name+' will get an email once it\'s sent.')},function(er){t.disabled=false;$('rf-m').textContent=errText(er)});return}
   var m=t.closest('[data-manage]');if(m){openEv(m.dataset.manage);return}
+  if(t.id==='od-event-pause'&&pendingEventAction){var pe=pendingEventAction.event;$('od-event-action').close();openEv(pe);return}
   var action=t.closest('[data-event-action]');if(action){if(action.dataset.eventAction==='duplicate'){duplicateEvent(action);return}openEventAction(action.dataset.eventAction,evById(action.dataset.eventId));return}
   var p=t.closest('.page[data-page=dashboard] [data-panel], .od-dlg [data-panel]');if(p){var dl0=p.closest('dialog');if(dl0)dl0.close();show(p.dataset.panel,true);return}
   var ef=t.closest('[data-ef]');if(ef){OD.ef=ef.dataset.ef;OD.evPage=0;drawEvents();return}
