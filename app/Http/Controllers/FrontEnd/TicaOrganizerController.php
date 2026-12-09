@@ -935,14 +935,20 @@ class TicaOrganizerController extends Controller
     SeatingRow::query()->where('event_id', $event->id)->delete();
     SeatingSection::query()->where('event_id', $event->id)->delete();
 
+    $usedNames = [];
     foreach ($sections as $sectionIndex => $input) {
       $ticket = $tickets->get((int) $input['ticket_index']);
       if (!$ticket || $ticket->seating_mode !== 'reserved') {
         throw ValidationException::withMessages(["seat_map.$sectionIndex.ticket_index" => 'Choose a reserved ticket type for every seating section.']);
       }
+      $name = $this->uniqueSectionName(
+        (string) $input['name'],
+        (string) ($tiers[(int) $input['ticket_index']]['name'] ?? ''),
+        $usedNames,
+      );
       $section = SeatingSection::query()->create([
         'event_id' => $event->id,
-        'name' => $input['name'],
+        'name' => $name,
         'kind' => $input['kind'],
         'ticket_id' => $ticket->id,
         // Assigned seating organises attendees; it does not create a second
@@ -966,6 +972,33 @@ class TicaOrganizerController extends Controller
             'sort_order' => $seatIndex,
           ]);
         }
+      }
+    }
+  }
+
+  /**
+   * Section names are unique per event. Two reserved ticket types both start
+   * with "Main floor", so a repeated name gets its ticket type added
+   * ("Main floor – VIP"), then a number, instead of failing the save.
+   */
+  private function uniqueSectionName(string $name, string $ticketName, array &$used): string
+  {
+    $name = trim($name) !== '' ? trim($name) : 'Main floor';
+    $candidates = [$name];
+    if (trim($ticketName) !== '') {
+      $candidates[] = mb_substr($name.' – '.trim($ticketName), 0, 120);
+    }
+    foreach ($candidates as $candidate) {
+      if (!isset($used[mb_strtolower($candidate)])) {
+        $used[mb_strtolower($candidate)] = true;
+        return $candidate;
+      }
+    }
+    for ($n = 2; ; $n++) {
+      $candidate = mb_substr($name, 0, 112).' '.$n;
+      if (!isset($used[mb_strtolower($candidate)])) {
+        $used[mb_strtolower($candidate)] = true;
+        return $candidate;
       }
     }
   }
