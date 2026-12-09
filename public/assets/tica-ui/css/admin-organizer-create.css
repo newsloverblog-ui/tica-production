@@ -68,7 +68,7 @@
   border: 1px solid var(--org-line);
   border-radius: 10px;
   background: #fff;
-  color: #344054;
+  color: var(--tica-fg);
   font-size: 14px;
   font-weight: 600;
   transition: border-color .18s ease, color .18s ease, transform .18s ease;
@@ -279,7 +279,7 @@
 .tica-organizer-create .form-group label {
   display: block;
   margin-bottom: 8px;
-  color: #344054;
+  color: var(--tica-fg);
   font-size: 13px;
   font-weight: 650;
 }

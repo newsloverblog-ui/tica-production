@@ -568,3 +568,7 @@ html body .sidebar .nav-collapse li a:hover .sub-item {
 
 /* Bootstrap helper text kept its own #6c757d; use the shared supporting ink. */
 html body :is(.text-muted, .form-text, .help-block, small.text-muted) { color: var(--tica-fg-secondary) !important; }
+
+/* Bootstrap gives entered values #495057; they are content, so use body ink. */
+html body :is(.form-control, .custom-select, select.form-control) { color: var(--tica-fg); }
+html body :is(.form-control, .custom-select, input, textarea)::placeholder { color: var(--tica-fg-placeholder); opacity: 1; }

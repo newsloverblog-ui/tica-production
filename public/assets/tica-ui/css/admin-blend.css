@@ -230,7 +230,7 @@ body.tica-admin .ta-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 body.tica-admin .ta-tags em{font-style:normal;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px}
 body.tica-admin .tag-blue{background:#E0EEFF;color:#1D5FC0}
 body.tica-admin .tag-green{background:#DCFAE6;color:#067647}
-body.tica-admin .tag-grey{background:#EEF1F5;color:#526079}
+body.tica-admin .tag-grey{background:#EEF1F5;color:var(--tica-fg-secondary)}
 body.tica-admin .tag-orange{background:var(--peach);color:#9A3412}
 body.tica-admin .ta-field{margin-top:10px}
 body.tica-admin .ta-field label{display:block;margin-bottom:6px;font-weight:700;font-size:14.5px}
@@ -359,7 +359,7 @@ body.tica-admin .tdb-priority .tica-priority-icon.is-blue{background:#E0EEFF;col
 body.tica-admin .tdb-priority .tica-priority-icon.is-orange{background:#FFF1E6;color:#EA580C}
 body.tica-admin .tdb-priority .tica-priority-icon.is-success{background:#DCFAE6;color:#14853D}
 body.tica-admin .tdb-priority .tica-priority-icon.is-danger{background:#FEE4E2;color:#D92D20}
-body.tica-admin .tdb-priority .tica-priority-card p{font-size:11.5px!important;letter-spacing:.05em;color:#526079!important}
+body.tica-admin .tdb-priority .tica-priority-card p{font-size:11.5px!important;letter-spacing:.05em;color:var(--tica-fg-secondary)!important}
 body.tica-admin .tdb-priority .tica-priority-card strong{font-size:22px!important;font-weight:800;font-variant-numeric:tabular-nums}
 body.tica-admin .tdb-priority .tica-priority-card small{font-size:12px!important;color:#6B7A93!important}
 body.tica-admin .tdb-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
@@ -514,7 +514,7 @@ body.tica-admin .tica-topbar-context strong{font-weight:600!important}
 body.tica-admin .sidebar{border-right:1px solid var(--c-line)!important}
 body.tica-admin .sidebar .user{border-bottom:1px solid var(--c-line-2)!important}
 body.tica-admin .sidebar .user .info a>span{font-weight:600!important}
-body.tica-admin .sidebar .nav>.nav-item>a{min-height:40px!important;border-radius:10px!important;color:#4B5563!important;position:relative}
+body.tica-admin .sidebar .nav>.nav-item>a{min-height:40px!important;border-radius:10px!important;color:var(--tica-fg-secondary)!important;position:relative}
 body.tica-admin .sidebar .nav>.nav-item>a p{font-weight:500!important;font-size:14px!important}
 body.tica-admin .sidebar .nav>.nav-item>a i{color:var(--tica-fg-icon)!important;font-size:16px!important}
 body.tica-admin .sidebar .nav>.nav-item>a:hover{background:#F6F8FB!important;color:var(--c-ink)!important}
@@ -744,7 +744,7 @@ body.tica-admin .sidebar .user .info .user-level,
 body.tica-admin .sidebar .user .info a,
 body.tica-admin .sidebar .nav>.nav-item a p,
 body.tica-admin .sidebar .nav>.nav-item a i,
-body.tica-admin .sidebar .caret{color:#526079!important}
+body.tica-admin .sidebar .caret{color:var(--tica-fg-secondary)!important}
 html body.tica-admin .sidebar[data-background-color] .nav>.nav-item.active>a,
 html body.tica-admin .sidebar[data-background-color] .nav>.nav-item.submenu>a,
 html body.tica-admin .sidebar .nav>.nav-item.active>a{background:var(--c-orange-soft)!important;color:var(--c-ink)!important}

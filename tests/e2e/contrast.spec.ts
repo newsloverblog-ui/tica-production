@@ -9,7 +9,8 @@ import { Role, signIn, watch } from './helpers';
  * them. It also checks that cards and panels separate from the canvas.
  *
  * Each page prints one `READABILITY {...}` line so a run's log doubles as the
- * audit report, and fails when body text drops below WCAG AA.
+ * audit report. It fails when text drops below WCAG AA or Montserrat does
+ * not load; set READABILITY_REPORT_ONLY=1 to collect the report without failing.
  */
 
 const ROUTES: Record<Role, string[]> = {
@@ -247,7 +248,7 @@ for (const [role, paths] of Object.entries(ROUTES) as [Role, string[]][]) {
         const report = await audit(page);
         const project = test.info().project.name;
         console.log(`READABILITY ${JSON.stringify({ role, path, url: new URL(page.url()).pathname, project, ...report })}`);
-        if (process.env.READABILITY_ENFORCE) {
+        if (!process.env.READABILITY_REPORT_ONLY) {
           expect(report.fonts.ok, 'Montserrat 400 and 600 load').toBe(true);
           expect(report.findings.filter(f => f.ratio < f.need - 0.05), 'text meets WCAG AA contrast').toEqual([]);
         }

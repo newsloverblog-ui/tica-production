@@ -67,7 +67,7 @@
   border: 1px solid #d7deea;
   border-radius: 11px;
   background: #fff;
-  color: #344054;
+  color: var(--tica-fg);
   font-size: 13px;
   outline: 0;
   transition: border-color .16s ease, box-shadow .16s ease;
@@ -97,7 +97,7 @@
 .mail-template-search button:hover,
 .mail-template-search button:focus-visible {
   background: #f2f4f7;
-  color: #344054;
+  color: var(--tica-fg);
 }
 
 .mail-template-surface {
@@ -203,7 +203,7 @@
   border: 1px solid #d9e0ea;
   border-radius: 9px;
   background: #fff;
-  color: #344054;
+  color: var(--tica-fg);
   font-size: 12px;
   font-weight: 650;
   gap: 7px;
@@ -249,7 +249,7 @@
 }
 
 .mail-template-empty strong {
-  color: #344054;
+  color: var(--tica-fg);
   font-size: 14px;
   font-weight: 680;
 }
