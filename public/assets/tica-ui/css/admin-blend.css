@@ -900,7 +900,7 @@ body.tica-admin .badge-warning{background:var(--c-orange-soft)!important;color:#
 @media(max-width:767px){body.tica-admin .table-responsive{overflow:visible}body.tica-admin .table-responsive table:not(.dataTable) thead{display:none}body.tica-admin .table-responsive table:not(.dataTable),body.tica-admin .table-responsive table:not(.dataTable) tbody,body.tica-admin .table-responsive table:not(.dataTable) tr,body.tica-admin .table-responsive table:not(.dataTable) td{display:block;width:100%}body.tica-admin .table-responsive table:not(.dataTable) tr{padding:10px;border-bottom:1px solid var(--c-line)}body.tica-admin .table-responsive table:not(.dataTable) td{white-space:normal!important;max-width:none!important;padding:7px 6px!important;border:0!important}}
 
 /* Authoritative admin palette: blue owns actions/navigation; orange signals attention only. */
-body.tica-admin{--accent-50:#FEF7EE;--accent-100:#FCEBD7;--accent-300:#F2C594;--accent-500:#E39A55;--accent-700:#B4682E;--c-orange:var(--accent-500);--c-orange-soft:var(--accent-50)}
+body.tica-admin{--accent-50:#FEF7EE;--accent-100:#FCEBD7;--accent-300:#F2C594;--accent-500:#E39A55;--accent-700:#A84E0E;--c-orange:var(--accent-500);--c-orange-soft:var(--accent-50)}
 html body.tica-admin .sidebar[data-background-color] .nav>.nav-item.active>a,
 html body.tica-admin .sidebar[data-background-color] .nav>.nav-item.submenu>a,
 html body.tica-admin .sidebar .nav>.nav-item.active>a{background:var(--c-blue-soft)!important;color:var(--c-blue)!important}
@@ -1093,3 +1093,11 @@ body.tica-admin .as-card--attention>i:first-child{border-color:var(--accent-300)
 .tw-page-list{display:grid;gap:10px}.tw-page-list article{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 16px;border:1px solid #dbe3ef;border-radius:13px;background:#fff}.tw-page-list article>span{display:grid;gap:3px}.tw-page-list article small{color:var(--tica-fg-tertiary)}.tw-page-list article>div{display:flex;gap:8px}.tw-empty{padding:28px;text-align:center;border:1px dashed #cbd8ea;border-radius:14px;background:#f8faff}.tw-empty p{margin:6px 0 0;color:var(--tica-fg-tertiary)}
 .ta-list .tw-order{display:flex;gap:4px;margin-left:auto}.ta-list .tw-order button{display:grid;width:32px;height:32px;place-items:center;border:1px solid #dbe3ef;border-radius:9px;background:#fff;color:#52627a}.ta-list .tw-order button:hover{border-color:#b7c8e8;color:#2f5bd8}
 @media(max-width:700px){.tw-colours{grid-template-columns:1fr}.tw-page-list article{align-items:flex-start;flex-direction:column}.tw-page-list article>div{width:100%}.tw-page-list article .btn{flex:1}.ta-list .tw-order{margin-left:0}}
+
+/* Readability fixes from the all-admin audit: legacy Atlantis and Bootstrap
+   text colours that fell below WCAG AA on white. */
+body.tica-admin .alert [data-notify="message"],body.tica-admin .alert>span{color:var(--tica-fg-secondary,#3f4e66)}
+body.tica-admin .selectgroup-button{color:var(--tica-fg-tertiary,#4f5e75)}
+body.tica-admin .text-warning{color:var(--tica-fg-accent,#a84e0e)!important}
+body.tica-admin code{color:#b0215f}
+body.tica-admin .required-mark{color:var(--tica-fg-accent,#a84e0e)}

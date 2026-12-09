@@ -35,7 +35,7 @@ const ROUTES: Record<Role, string[]> = {
 const ALL_ADMIN = [
   '/admin/dashboard', '/admin/event-builder', '/admin/choose-event-type', '/admin/event-management/events', '/admin/event-management/categories',
   '/admin/event-booking', '/admin/event-booking/report', '/admin/event-booking/exports', '/admin/event-cancellations', '/admin/event-cancellation-exports',
-  '/admin/guest-checkout', '/admin/registration-forms', '/admin/ticket-management', '/admin/ticket-management/export', '/admin/ticket/setting',
+  '/admin/guest-checkout', '/admin/registration-forms', '/admin/ticket-management', '/admin/ticket/setting',
   '/admin/transcation', '/admin/transcation/exports', '/admin/monthly-earning', '/admin/monthly-profit', '/admin/tax-commission',
   '/admin/payment-reconciliation', '/admin/settlement-reconciliation', '/admin/reconciliation-exports',
   '/admin/withdraw/withdraw-request', '/admin/withdraw/withdraw-request/exports', '/admin/withdraw/payment-methods', '/admin/payout-accounts',

@@ -1,8 +1,8 @@
 /* Organizer identity check review (admin) */
 .kyc-review {
-    --kyc-ink: var(--dash-ink, #0b2447);
-    --kyc-text: var(--dash-text, #334155);
-    --kyc-muted: var(--dash-muted, #526079);
+    --kyc-ink: var(--tica-fg-strong, #0b2447);
+    --kyc-text: var(--tica-fg-secondary, #3f4e66);
+    --kyc-muted: var(--tica-fg-tertiary, #4f5e75);
     --kyc-line: var(--tica-card-line, #d7e0ed);
     --kyc-surface: var(--dash-surface, #fff);
     --kyc-subtle: var(--dash-subtle, #f5f7fc);
@@ -88,7 +88,7 @@ a.kyc-doc__preview:hover img { transform: scale(1.03); }
 .kyc-choice:has(input:checked) { border-color: var(--kyc-blue); background: var(--kyc-blue-soft); }
 .kyc-choice--danger:has(input:checked) { border-color: var(--kyc-red); background: var(--kyc-red-soft); }
 .kyc-choice--danger input { accent-color: var(--kyc-red); }
-.kyc-choice:has(input:disabled) { cursor: not-allowed; opacity: .6; }
+.kyc-choice:has(input:disabled) { cursor: not-allowed; border-style: dashed; background: var(--kyc-subtle); }
 .kyc-choice:has(input:disabled):hover { border-color: var(--kyc-line); }
 
 .kyc-decide__note { display: grid; gap: 6px; margin-top: 16px; }
