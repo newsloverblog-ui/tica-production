@@ -40,6 +40,19 @@ class AppServiceProvider extends ServiceProvider
    */
   public function boot()
   {
+    // Private files (uploads, exports, documents) live in a private Supabase
+    // bucket, because the server's own disk is wiped on Vercel.
+    \Illuminate\Support\Facades\Storage::extend('supabase', function ($app, array $config) {
+      $adapter = new \App\Support\Filesystem\SupabaseStorageAdapter(
+        (string) $config['url'],
+        (string) $config['key'],
+        (string) $config['bucket'],
+        (int) ($config['timeout'] ?? 15),
+      );
+
+      return new \Illuminate\Filesystem\FilesystemAdapter(new \League\Flysystem\Filesystem($adapter, $config), $adapter, $config);
+    });
+
     if (app()->environment('production')) {
       URL::forceScheme('https');
     }

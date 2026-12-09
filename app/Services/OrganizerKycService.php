@@ -48,12 +48,13 @@ class OrganizerKycService
                         throw ValidationException::withMessages([$type => [$rule->message()]]);
                     }
                     $path = 'kyc/' . $organizerId . '/' . $submission->public_id . '/' . Str::uuid() . '.' . KycDocumentRule::extension($file);
-                    Storage::disk('local')->put($path, file_get_contents($file->getRealPath()));
+                    // The private disk is durable storage; the server's own disk is wiped on Vercel.
+                    Storage::disk('private')->put($path, file_get_contents($file->getRealPath()));
                     $storedPaths[] = $path;
                     OrganizerKycDocument::create([
                         'submission_id' => $submission->id,
                         'document_type' => $type,
-                        'disk' => 'local',
+                        'disk' => 'private',
                         'path' => $path,
                         'original_name' => mb_substr($file->getClientOriginalName(), 0, 191),
                         'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
@@ -69,7 +70,7 @@ class OrganizerKycService
                 return $submission->load('documents');
             }, 3);
         } catch (Throwable $exception) {
-            foreach ($storedPaths as $path) Storage::disk('local')->delete($path);
+            foreach ($storedPaths as $path) Storage::disk('private')->delete($path);
             throw $exception;
         }
     }

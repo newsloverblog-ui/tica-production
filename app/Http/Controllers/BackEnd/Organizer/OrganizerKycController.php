@@ -106,7 +106,13 @@ class OrganizerKycController extends Controller
     {
         $submission = $document->submission;
         abort_unless($submission && (int) $submission->organizer_id === (int) Auth::guard('organizer')->id(), 403);
-        abort_unless(Storage::disk($document->disk)->exists($document->path), 404);
+        if (!Storage::disk($document->disk)->exists($document->path)) {
+            return response()->view('errors.document-missing', [
+                'backUrl' => route('organizer.kyc.show'),
+                'backLabel' => __('Back to verification'),
+                'message' => __('This file is no longer stored. Please upload the document again.'),
+            ], 404);
+        }
         return Storage::disk($document->disk)->download($document->path, $document->original_name);
     }
 
