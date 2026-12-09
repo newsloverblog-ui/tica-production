@@ -1,6 +1,7 @@
-/* TICA typography
+/* TICA typography and colour foundation
    The shared application shells load this stylesheet after their page styles.
-   Use the --tica-text-* tokens for complete text roles in new components. */
+   Use the --tica-text-* tokens for complete text roles in new components and
+   the --tica-fg-*, --tica-surface-* and --tica-border-* tokens for colour. */
 
 @font-face {
   font-family: "Montserrat";
@@ -26,7 +27,7 @@
   --tica-primary-soft: #edf2ff;
   --tica-primary-line: #ced9fa;
   --tica-primary-focus: rgba(47, 91, 216, .22);
-  --tica-text-muted: #4e5e75;
+  --tica-text-muted: #46566e;
   --tica-control-line: #8593aa;
   --tica-card-line: #aebdd0;
   --tica-font-brand: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -427,3 +428,139 @@ body :is(.ft-nav :is(a, span), .ft-base, .ft-newsletter p, footer .footer-list) 
   font: var(--tica-text-body-sm) !important;
   overflow-wrap: anywhere;
 }
+
+/* =====================================================================
+   Colour and surface foundation
+   Every stylesheet family (tica.css, ds.css, human-ui, the admin and
+   organiser blends, the dashboard layers) once kept its own greys: neutral
+   greys from Tailwind and Bootstrap sat beside navy-tinted ones, and the
+   quietest tiers measured 2.5–4.9:1. These roles give the whole platform one
+   navy-tinted ink scale that belongs to the brand, then point each family's
+   tokens at it, so a change here reaches every page.
+
+   Ink on white / on the canvas:
+     strong     #0b2447  15.5 / 14.3  headings, prices, totals, figures
+     fg         #24344d  12.6 / 11.6  body copy, table cells, form values
+     secondary  #46566e   7.5 /  6.9  supporting copy, labels, navigation
+     tertiary   #5a6a80   5.5 /  5.1  captions, timestamps, meta
+     disabled   #8a96a8   3.0         disabled controls only, never content
+   ===================================================================== */
+:root {
+  --tica-fg-strong: #0b2447;
+  --tica-fg: #24344d;
+  --tica-fg-secondary: #46566e;
+  --tica-fg-tertiary: #5a6a80;
+  --tica-fg-disabled: #8a96a8;
+  --tica-fg-on-dark: #ffffff;
+  --tica-fg-on-dark-secondary: #cfdaeb;
+  --tica-fg-link: var(--tica-primary);
+  --tica-fg-link-hover: var(--tica-primary-hover);
+  /* Orange is a fill. Orange words use this deeper cut, 5.6:1 on white. */
+  --tica-fg-accent: #a84e0e;
+
+  /* White surfaces separate from a cool canvas; borders carry the edge. */
+  --tica-surface-canvas: #f4f6fa;
+  --tica-surface: #ffffff;
+  --tica-surface-subtle: #f8fafc;
+  --tica-surface-muted: #f1f4f9;
+  --tica-surface-brand: var(--tica-primary-soft);
+  --tica-border: #dce3ec;
+  --tica-border-subtle: #e8edf3;
+  --tica-border-strong: #c3cdda;
+
+  /* human-ui.css */
+  --tica-ink: var(--tica-fg-strong);
+  --tica-copy: var(--tica-fg);
+  --tica-line: var(--tica-border);
+  --tica-page: var(--tica-surface-canvas);
+
+  /* ds.css, the organiser and admin design system */
+  --t-bg: var(--tica-surface-canvas);
+  --t-subtle: var(--tica-surface-muted);
+  --t-line: var(--tica-border);
+  --t-line-strong: var(--tica-border-strong);
+  --t-ink: var(--tica-fg-strong);
+  --t-text-c: var(--tica-fg);
+  --t-muted: var(--tica-fg-secondary);
+  --t-orange: var(--tica-fg-accent);
+
+  /* tica.css and tica-front.css, the public site */
+  --ink: var(--tica-fg-strong);
+  --soft: var(--tica-fg-secondary);
+  --line: #dfe6ef;
+  --indigo-2: var(--tica-primary);
+}
+
+/* The admin and organiser blends restate their tokens on body; match them. */
+html :is(body.tica-admin, body.tica-organizer) {
+  --c-ink: var(--tica-fg-strong);
+  --c-text: var(--tica-fg);
+  --c-mute: var(--tica-fg-secondary);
+  --c-faint: var(--tica-fg-tertiary);
+  --c-line: var(--tica-border);
+  --c-bg: var(--tica-surface-canvas);
+  --ink: var(--tica-fg-strong);
+  --soft: var(--tica-fg-secondary);
+  --line: var(--tica-border);
+  --tint: var(--tica-surface-canvas);
+  --indigo-2: var(--tica-primary);
+  --dash-ink: var(--tica-fg-strong);
+  --dash-text: var(--tica-fg);
+  --dash-muted: var(--tica-fg-secondary);
+  --dash-line: var(--tica-border);
+  --dash-line-strong: var(--tica-border-strong);
+  --dash-subtle: var(--tica-surface-subtle);
+}
+
+/* In the app dashboards --dash-text is the heading ink, not body copy. */
+html .page:is([data-page=dashboard], [data-page=account], [data-page=checkin], [data-page=create]),
+html .ce-side {
+  --c-ink: var(--tica-fg-strong);
+  --c-text: var(--tica-fg);
+  --c-mute: var(--tica-fg-secondary);
+  --c-faint: var(--tica-fg-tertiary);
+  --c-line: var(--tica-border);
+  --dash-text: var(--tica-fg-strong);
+  --dash-muted: var(--tica-fg-secondary);
+  --dash-border: var(--tica-border);
+  --dash-bg: var(--tica-surface-canvas);
+}
+
+html .at-page {
+  --muted: var(--tica-fg-secondary);
+  --line: var(--tica-border);
+}
+
+/* Grayscale antialiasing drops the stem darkening macOS gives text, so
+   regular weights painted thin and grey on light surfaces. Let each platform
+   render text at its native weight; this is what makes 400 read crisp
+   without reaching for bold. */
+html body,
+html body :is(#tica-shell, .t-app, .tica-front-ui) {
+  -webkit-font-smoothing: auto !important;
+  -moz-osx-font-smoothing: auto !important;
+}
+
+/* The organiser shell sets its copy colour directly. */
+html body #tica-shell { color: var(--tica-fg-secondary); }
+
+/* Orange words: kickers, dates and current steps on light surfaces. */
+html body :is(.cdate, .row-date, .steps .on, .tica-eyebrow, .tsc-kicker, .tica-topbar-kicker,
+  .ta-kicker, .tad-kicker, .tica-scanner-page .scanner-eyebrow, .tsc .scanner-eyebrow) {
+  color: var(--tica-fg-accent) !important;
+}
+
+/* Sub-navigation was dimmed with opacity, which greys the label and its
+   active state together. Colour alone carries the hierarchy. */
+html body .sidebar .nav-collapse li a .sub-item,
+html body .sidebar[data-background-color] .nav-collapse li a .sub-item {
+  opacity: 1 !important;
+  color: var(--tica-fg-secondary);
+}
+html body .sidebar .nav-collapse li:is(.active, .selected) > a .sub-item,
+html body .sidebar .nav-collapse li a:hover .sub-item {
+  color: var(--tica-primary-hover);
+}
+
+/* Bootstrap helper text kept its own #6c757d; use the shared supporting ink. */
+html body :is(.text-muted, .form-text, .help-block, small.text-muted) { color: var(--tica-fg-secondary) !important; }

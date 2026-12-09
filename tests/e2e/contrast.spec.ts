@@ -169,7 +169,8 @@ async function audit(page: Page): Promise<Report> {
       if (opacity < 0.98 && opacity > 0) faded.set(sel(el), Math.round(opacity * 100) / 100);
       if (opacity < 0.1) continue;
       const fg = parse(cs.color);
-      const bg = painted(r) || (overMedia(el) ? null : backdrop(el));
+      const own = parse(cs.backgroundColor);
+      const bg = own && own[3] >= 0.99 ? own : painted(r) || (overMedia(el) ? null : backdrop(el));
       if (!fg || !bg) continue;
       let ink = over(fg, bg);
       if (opacity < 1) ink = over([...ink.slice(0, 3), opacity], bg);
