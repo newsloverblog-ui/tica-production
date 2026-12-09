@@ -250,6 +250,72 @@ class EventCancellationService
         }
     }
 
+    /**
+     * True when a cancelled event never reached anyone: no tickets, orders,
+     * registrations or invitations, and no money to refund. Only then can the
+     * organiser undo the cancellation, because nobody was told it was off.
+     */
+    public function canUndo(Event $event): bool
+    {
+        if ($event->lifecycle_status !== 'cancelled' || $event->isArchived()) {
+            return false;
+        }
+        $id = $event->id;
+
+        return !Booking::query()->where('event_id', $id)->whereNotIn('paymentStatus', ['failed', 'rejected', 'cancelled', 'expired', 'abandoned'])->exists()
+            && !BookingTicket::query()->where('event_id', $id)->exists()
+            && !(Schema::hasTable('event_registration_submissions') && EventRegistrationSubmission::query()->where('event_id', $id)->exists())
+            && !(Schema::hasTable('event_guest_invitations') && EventGuestInvitation::query()->where('event_id', $id)->exists())
+            && !EventCancellationRequest::query()->where('event_id', $id)->where('status', 'approved')
+                ->where(fn ($money) => $money->where('queued_refund_count', '>', 0)->orWhere('manual_review_count', '>', 0))->exists();
+    }
+
+    /** Puts a cancelled event back as it was before, when nobody was affected by the cancellation. */
+    public function undoByOrganizer(int $eventId, int $organizerId): Event
+    {
+        return DB::transaction(function () use ($eventId, $organizerId) {
+            $event = Event::whereKey($eventId)->lockForUpdate()->firstOrFail();
+            if ((int) $event->organizer_id !== $organizerId) {
+                throw new RuntimeException('The organizer does not own this event.');
+            }
+            if ($event->isArchived()) {
+                throw new RuntimeException('Restore the event from Archived first.');
+            }
+            if (!$this->canUndo($event)) {
+                throw new RuntimeException('People were already told about this cancellation or are being refunded, so it can\'t be undone. Duplicate the event to sell it again.');
+            }
+
+            $request = EventCancellationRequest::where('event_id', $event->id)->where('status', 'approved')
+                ->latest('id')->lockForUpdate()->first();
+            $cancelledAt = $event->cancelled_at;
+            $event->forceFill([
+                'status' => $request && !$request->event_status_before_request ? 0 : 1,
+                'lifecycle_status' => 'scheduled',
+                'sales_closed_at' => null,
+                'cancelled_at' => null,
+                'cancellation_reason' => null,
+            ])->save();
+
+            if ($request) {
+                $request->forceFill(['status' => 'withdrawn'])->save();
+                EventCancellationNotification::where('event_cancellation_request_id', $request->id)
+                    ->where('status', 'pending')->delete();
+            }
+            // Sessions closed by the cancellation open again.
+            if ($cancelledAt && Schema::hasTable('event_registration_sessions')) {
+                EventRegistrationSession::where('event_id', $event->id)->where('status', 'cancelled')
+                    ->where('cancelled_at', '>=', \Illuminate\Support\Carbon::parse($cancelledAt)->subMinute())
+                    ->update(['status' => 'published', 'cancelled_at' => null, 'updated_at' => now()]);
+            }
+
+            AuditLogger::record('event.cancellation_undone', $event, ['lifecycle_status' => 'cancelled'], [
+                'lifecycle_status' => 'scheduled', 'status' => (int) $event->status,
+            ], ['cancellation_request_id' => $request?->id]);
+
+            return $event->fresh();
+        }, 3);
+    }
+
     public function reject(int $requestId, int $adminId, string $reason): EventCancellationRequest
     {
         $bookingIds = [];

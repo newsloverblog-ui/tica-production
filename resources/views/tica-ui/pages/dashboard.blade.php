@@ -398,6 +398,7 @@
     <p class="hint" id="od-event-action-status" role="status"></p>
     <div class="od-dlgb">
       <button class="btn btn-line" type="button" data-close>Back</button>
+      <button class="btn btn-line" type="button" id="od-event-pause" hidden>Pause sales instead</button>
       <button class="btn btn-hot" type="submit" id="od-event-action-submit"></button>
     </div>
   </form>

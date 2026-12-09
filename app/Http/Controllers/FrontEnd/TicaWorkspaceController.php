@@ -221,12 +221,49 @@ class TicaWorkspaceController extends Controller
     return response()->json(['message' => 'Event cancelled. Attendee notices and eligible refunds have been queued.']);
   }
 
+  /** Undoes a cancellation that never reached anyone (no tickets, orders or refunds). */
+  public function uncancel(int $id, EventCancellationService $cancellations): JsonResponse
+  {
+    $this->allow('events.manage');
+    $event = $this->ownedEvent($id);
+    try {
+      $event = $cancellations->undoByOrganizer($event->id, $this->organizerId());
+    } catch (RuntimeException $exception) {
+      throw ValidationException::withMessages(['event' => $exception->getMessage()]);
+    }
+
+    return response()->json(['message' => (int) $event->status === 1 ? 'Cancellation undone. The event is live and selling again.' : 'Cancellation undone. The event is back in Drafts.']);
+  }
+
   public function archiveEvent(int $id, OperationalArchiveService $archive): JsonResponse
   {
     $this->allow('events.manage');
     $archive->archiveEvents([$id], $this->organizerId());
 
     return response()->json(['message' => 'Event deleted. Its records are available under Archived.']);
+  }
+
+  /** Copies an event (content, dates, ticket types, programme, seating) as a new draft. */
+  public function duplicateEvent(int $id, \App\Services\EventDuplicator $duplicator): JsonResponse
+  {
+    $this->allow('events.manage');
+    $source = Event::query()->whereKey($id)->where('organizer_id', $this->organizerId())->firstOrFail();
+    $copy = $duplicator->duplicate($source);
+
+    return response()->json([
+      'message' => 'Copy saved as a draft. Check the date and details, then publish it.',
+      'event_id' => (int) $copy->id,
+      'edit_url' => url('/create/' . $copy->id),
+    ]);
+  }
+
+  /** Takes a live event with no tickets sold back to draft, off the public site. */
+  public function unpublishEvent(int $id, \App\Services\EventDuplicator $duplicator): JsonResponse
+  {
+    $this->allow('events.manage');
+    $duplicator->unpublish($this->ownedEvent($id));
+
+    return response()->json(['message' => 'Moved to Drafts. It\'s off the public site until you publish it again.']);
   }
 
   public function restoreEvent(int $id, OperationalArchiveService $archive): JsonResponse
