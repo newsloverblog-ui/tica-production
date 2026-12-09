@@ -34,7 +34,7 @@ class SeedQaAccounts extends Command
     // Owner with an empty organisation (no events, no sales): the "empty org" edge case.
     $owner = $this->organizer('qa-owner@tica.test', 'qa_owner', 'QA Events', $hash, 0);
     // A second organiser with a very long name and ₦100,000,000 balance.
-    $this->organizer('qa-rich@tica.test', 'qa_rich', 'The Extraordinarily Long Named Lagos Island Weekend Festival Of Music Food And Culture Organising Committee Limited', $hash, 100000000);
+    $rich = $this->organizer('qa-rich@tica.test', 'qa_rich', 'The Extraordinarily Long Named Lagos Island Weekend Festival Of Music Food And Culture Organising Committee Limited', $hash, 100000000);
 
     foreach (['manager', 'finance'] as $role) {
       DB::table('organizer_team_members')->updateOrInsert(
@@ -56,9 +56,36 @@ class SeedQaAccounts extends Command
     );
 
     $this->seedPromotions();
+    $this->seedIdentityCheck($rich, $now);
 
     $this->info('QA accounts ready.');
     return self::SUCCESS;
+  }
+
+  /**
+   * A pending identity check for the second organiser: one document stored
+   * and one whose file is gone, so the review page shows both states.
+   */
+  private function seedIdentityCheck(int $organizerId, $now): void
+  {
+    if (!Schema::hasTable('organizer_kyc_submissions') || !Schema::hasTable('organizer_kyc_documents')) {
+      return;
+    }
+    DB::table('organizer_kyc_submissions')->updateOrInsert(['public_id' => 'qa-kyc-pending'], [
+      'organizer_id' => $organizerId, 'entity_type' => 'individual', 'legal_name' => 'Ada QA Okafor',
+      'id_type' => 'national_id', 'status' => 'pending', 'submitted_at' => $now, 'created_at' => $now, 'updated_at' => $now,
+    ]);
+    $submission = (int) DB::table('organizer_kyc_submissions')->where('public_id', 'qa-kyc-pending')->value('id');
+    // A 1x1 PNG is enough for the preview to render.
+    $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+    $stored = 'kyc/qa/identity.png';
+    \Illuminate\Support\Facades\Storage::disk('private')->put($stored, $png);
+    foreach ([['identity', $stored, 'identity.png'], ['address', 'kyc/qa/address-lost.jpg', 'address.jpg']] as [$type, $path, $name]) {
+      DB::table('organizer_kyc_documents')->updateOrInsert(['submission_id' => $submission, 'document_type' => $type], [
+        'disk' => 'private', 'path' => $path, 'original_name' => $name, 'mime_type' => $type === 'identity' ? 'image/png' : 'image/jpeg',
+        'size' => strlen($png), 'sha256' => hash('sha256', $png), 'created_at' => $now, 'updated_at' => $now,
+      ]);
+    }
   }
 
   private function organizer(string $email, string $username, string $name, string $hash, float $amount): int
