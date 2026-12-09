@@ -33,11 +33,50 @@ type Report = {
   faded: { sel: string; opacity: number }[];
   surfaces: { sel: string; bg: string; parent: string; ratio: number; border: string; borderRatio: number }[];
   texts: number;
+  pairs: string[];
 };
 
+/** Lets scroll reveals finish and stops motion so every element is measured at rest. */
+async function settle(page: Page): Promise<void> {
+  await page.addStyleTag({ content: '*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}' });
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.documentElement.scrollHeight; y += window.innerHeight * 0.6) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); }
+    window.scrollTo(0, 0);
+    document.querySelectorAll('.rv,.reveal,[data-reveal]').forEach(el => el.classList.add('in', 'on', 'is-visible', 'shown'));
+    await document.fonts.ready;
+  });
+  await page.waitForTimeout(300);
+}
+
 async function audit(page: Page): Promise<Report> {
-  await page.evaluate(() => document.fonts.ready);
-  return page.evaluate(() => {
+  await settle(page);
+  // The painted page, so surfaces from images, gradients and pseudo-elements count.
+  const shot = (await page.screenshot({ fullPage: true, animations: 'disabled' })).toString('base64');
+  return page.evaluate(async (png) => {
+    const img = new Image();
+    img.src = 'data:image/png;base64,' + png;
+    await img.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = img.width; canvas.height = img.height;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+    ctx.drawImage(img, 0, 0);
+    const scale = img.width / document.documentElement.clientWidth;
+    // The most common colour in a ring just outside the text box is what the text sits on.
+    const painted = (r: DOMRect): number[] | null => {
+      const x0 = Math.max(0, Math.floor((r.left + window.scrollX - 3) * scale)), y0 = Math.max(0, Math.floor((r.top + window.scrollY - 2) * scale));
+      const x1 = Math.min(img.width - 1, Math.ceil((r.right + window.scrollX + 3) * scale)), y1 = Math.min(img.height - 1, Math.ceil((r.bottom + window.scrollY + 2) * scale));
+      if (x1 - x0 < 2 || y1 - y0 < 2) return null;
+      const counts = new Map<string, number>();
+      const add = (x: number, y: number) => { const d = ctx.getImageData(x, y, 1, 1).data; const k = `${d[0] >> 2},${d[1] >> 2},${d[2] >> 2}`; counts.set(k, (counts.get(k) || 0) + 1); };
+      const step = Math.max(1, Math.floor((x1 - x0) / 24));
+      for (let x = x0; x <= x1; x += step) { add(x, y0); add(x, y1); }
+      const vstep = Math.max(1, Math.floor((y1 - y0) / 6));
+      for (let y = y0; y <= y1; y += vstep) { add(x0, y); add(x1, y); }
+      const total = [...counts.values()].reduce((a, b) => a + b, 0);
+      const [key, n] = [...counts].sort((a, b) => b[1] - a[1])[0];
+      if (n / total < 0.45) return null; // busy backdrop such as a photo
+      return key.split(',').map(v => Number(v) * 4 + 2).concat(1);
+    };
     const parse = (c: string): number[] | null => {
       const m = c.match(/rgba?\(([^)]+)\)/);
       if (!m) return null;
@@ -104,6 +143,7 @@ async function audit(page: Page): Promise<Report> {
     const opacityOf = (el: Element) => { let o = 1; for (let n: Element | null = el; n; n = n.parentElement) o *= Number(getComputedStyle(n).opacity); return o; };
 
     const findings: Finding[] = [];
+    const pairs = new Map<string, number>();
     const faded = new Map<string, number>();
     let texts = 0;
     const rendered = new Set<string>();
@@ -120,15 +160,17 @@ async function audit(page: Page): Promise<Report> {
       const cs = getComputedStyle(el);
       if (cs.visibility !== 'visible' || cs.display === 'none') continue;
       if (el.closest('input,textarea,select,option')) continue;
+      if (el.closest('details:not([open]) > :not(summary)')) continue;
       if (el.closest('button:disabled,[aria-disabled="true"],.disabled,[disabled]')) continue;
       texts++;
       smoothing.add((cs as any).webkitFontSmoothing || 'n/a');
       rendered.add(`${cs.fontFamily.split(',')[0].replace(/"/g, '')} ${cs.fontWeight}`);
       const opacity = opacityOf(el);
       if (opacity < 0.98 && opacity > 0) faded.set(sel(el), Math.round(opacity * 100) / 100);
+      if (opacity < 0.1) continue;
       const fg = parse(cs.color);
-      const bg = backdrop(el);
-      if (!fg || !bg || overMedia(el)) continue;
+      const bg = painted(r) || (overMedia(el) ? null : backdrop(el));
+      if (!fg || !bg) continue;
       let ink = over(fg, bg);
       if (opacity < 1) ink = over([...ink.slice(0, 3), opacity], bg);
       const size = parseFloat(cs.fontSize);
@@ -136,6 +178,8 @@ async function audit(page: Page): Promise<Report> {
       const large = size >= 24 || (size >= 18.66 && weight >= 700);
       const need = large ? 3 : 4.5;
       const cr = ratio(ink, bg);
+      const key = `${hex(ink)}/${hex(bg)} ${Math.round(cr * 10) / 10} ${size}px ${weight}`;
+      pairs.set(key, (pairs.get(key) || 0) + 1);
       if (cr < need) findings.push({ sel: sel(el), text: node.textContent.trim().slice(0, 40), fg: hex(ink), bg: hex(bg), ratio: Math.round(cr * 100) / 100, size, weight, need, opacity });
     }
 
@@ -165,19 +209,25 @@ async function audit(page: Page): Promise<Report> {
       faded: [...faded].map(([s, o]) => ({ sel: s, opacity: o })).slice(0, 25),
       surfaces: surfaces.slice(0, 25),
       texts,
+      pairs: [...pairs].sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, n]) => `${k} x${n}`),
     };
-  });
+  }, shot);
 }
 
 async function resolve(page: Page, path: string): Promise<string | null> {
   if (path === '@event' || path === '@checkout') {
     await page.goto('/discover', { waitUntil: 'networkidle' });
-    const href = await page.locator('a[href*="/event/"], a[href*="/e/"]').first().getAttribute('href').catch(() => null);
+    const href = await page.evaluate(() => {
+      const a = [...document.querySelectorAll<HTMLAnchorElement>('main a[href]')].find(l => /\/(event|events|e)\/[^/?#]+/.test(new URL(l.href).pathname) && !/discover/.test(l.href));
+      return a ? new URL(a.href).pathname : null;
+    });
     if (!href) return null;
     if (path === '@event') return href;
     await page.goto(href, { waitUntil: 'networkidle' });
-    const buy = page.locator('a[href*="checkout"], a[href*="/buy"]').first();
-    return (await buy.count()) ? buy.getAttribute('href') : null;
+    return page.evaluate(() => {
+      const a = [...document.querySelectorAll<HTMLAnchorElement>('a[href]')].find(l => /checkout|\/buy/.test(l.href));
+      return a ? new URL(a.href).pathname + new URL(a.href).search : null;
+    });
   }
   return path;
 }
