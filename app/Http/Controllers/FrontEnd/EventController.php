@@ -165,6 +165,16 @@ class EventController extends Controller
 
   public function preview($slug, $id)
   {
+    // Public links are now /event/{category}/{event-name}, so the preview
+    // accepts that path too (here $slug is the category, $id the name).
+    if (!ctype_digit((string) $id)) {
+      $resolved = (new \App\Services\TicaUi\EventCatalog($this->getLanguage()))->idForPublicPath((string) $slug, (string) $id);
+      abort_if($resolved === null, 404);
+      $id = $resolved;
+      $slug = (string) EventContent::query()->where('event_id', $id)
+        ->where('language_id', $this->getLanguage()->id)->value('slug');
+    }
+
     $event = Event::query()->findOrFail($id);
 
     $isAdmin = Auth::guard('admin')->check();

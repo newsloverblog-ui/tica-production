@@ -57,7 +57,7 @@ for (const [role, paths] of Object.entries(plan) as [Role, string[]][]) {
           await expect(page.getByText('E-ticket sent to your email', { exact: true })).toHaveCount(0);
           const hero = page.locator('.h-in h1');
           await expect(hero).toHaveCSS('font-family', /Montserrat/);
-          await expect(hero).toHaveCSS('font-weight', '800');
+          await expect(hero).toHaveCSS('font-weight', '700');
           await expect(hero).toHaveCSS('font-size', test.info().project.name === 'desktop' ? '48px' : '32px');
           await expect(page.locator('.h-in > p').first()).toHaveCSS('font-family', /Montserrat/);
           await expect(page.locator('.h-in > p').first()).toHaveCSS('font-weight', '400');
@@ -111,7 +111,7 @@ for (const [role, paths] of Object.entries(plan) as [Role, string[]][]) {
           await expect(page.locator('.cd-card h2').first()).toHaveCSS('font-weight', '600');
           await expect(page.locator('.cd-kpi-value').first()).toHaveCSS('font-family', /Montserrat/);
           await expect(page.locator('.cd-kpi-value').first()).toHaveCSS('font-variant-numeric', 'tabular-nums');
-          await expect(page.locator('.cd-kpi-value').first()).toHaveCSS('font-weight', '700');
+          await expect(page.locator('.cd-kpi-value').first()).toHaveCSS('font-weight', '650');
           await expect(page.locator('.cd-btn.primary')).toHaveCSS('background-color', 'rgb(47, 91, 216)');
         }
         if (role === 'admin' && path === '/admin/transcation') {
@@ -137,7 +137,7 @@ for (const [role, paths] of Object.entries(plan) as [Role, string[]][]) {
         if (role === 'owner' && path === '/organizer/finance') {
           await expect(page.locator('#fin-balance-h')).toHaveCSS('font-family', /Montserrat/);
           await expect(page.locator('#fin-balance-h')).toHaveCSS('font-variant-numeric', 'tabular-nums');
-          await expect(page.locator('#fin-balance-h')).toHaveCSS('font-weight', '700');
+          await expect(page.locator('#fin-balance-h')).toHaveCSS('font-weight', '650');
         }
         if (role === 'guest' && path === '/discover') {
           if (test.info().project.name === 'desktop') {
@@ -195,7 +195,7 @@ for (const [role, paths] of Object.entries(plan) as [Role, string[]][]) {
         if (role === 'guest' && path === '/pricing') {
           const hero = page.getByRole('heading', { name: 'Ticketing fees for your event' });
           await expect(hero).toBeVisible();
-          await expect(hero).toHaveCSS('font-weight', '800');
+          await expect(hero).toHaveCSS('font-weight', '700');
           await expect(page.locator('#c1')).toHaveAttribute('aria-valuetext', /5,000/);
           await expect(page.locator('#c2')).toHaveAttribute('aria-valuetext', '200 tickets');
         }
