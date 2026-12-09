@@ -2187,6 +2187,8 @@ function drawEvents(){
       if(CAN.events&&r.registrationUrl)menu.push('<a href="'+esc(r.registrationUrl)+'">Registrations</a>');
       if(r.state==='past'&&CAN.payouts)menu.push('<button type="button" data-panel="payouts">Get paid</button>');
     }
+    if(CAN.events)menu.push(eventActionButton('duplicate',r.id,'Duplicate'));
+    if(CAN.events&&r.canUnpublish)menu.push(eventActionButton('unpublish',r.id,'Move to drafts'));
     if(CAN.events&&r.canCancel)menu.push(eventActionButton('cancel',r.id,'Cancel event','is-danger'));
     if(CAN.events&&r.canArchive)menu.push(eventActionButton('archive',r.id,'Delete event','is-danger'));
     var tags=[r.mode!=='In person'?r.mode:'',r.payer==='me'?'Fees included':'',r.regMode==='corporate'?'Registration':''].filter(Boolean);
@@ -2260,9 +2262,16 @@ var pendingEventAction=null;
 function eventActionButton(action,id,label,style){
   return '<button class="'+(style||'')+'" type="button" data-event-action="'+action+'" data-event-id="'+id+'">'+label+'</button>';
 }
+function duplicateEvent(button){
+  if(!CAN.events||button.disabled)return;
+  var menu=button.closest('details');if(menu)menu.open=false;
+  button.disabled=true;toast('Making a copy…');
+  api('/tica-api/organizer/events/'+button.dataset.eventId+'/duplicate').then(function(r){toast(r.message);location.href=r.edit_url},function(er){button.disabled=false;toast(errText(er))});
+}
 function openEventAction(action,event){
   var copy={
     archive:['Delete event','Move this event to Archived and keep its records. For upcoming events with attendees, cancel the event first.'],
+    unpublish:['Move to drafts','Take this event off the public site. Nobody has a ticket yet, so no one needs to be told. Publish it again from Drafts whenever you\'re ready.'],
     restore:event&&event.isCancelled?['Restore to Past','Move this event back to Past with its cancelled status.']:['Restore as draft','Move this event to Drafts so you can review and publish it again.'],
     cancel:['Cancel event','This immediately closes ticket sales and queues attendee notices and eligible refunds.']
   }[action];
@@ -2276,7 +2285,7 @@ function openEventAction(action,event){
   reason.required=isCancellation;
   $('od-event-action-title').textContent=copy[0];
   $('od-event-action-submit').textContent=copy[0];
-  $('od-event-action-submit').className=action==='restore'?'btn btn-hot':'btn od-red';
+  $('od-event-action-submit').className=action==='restore'||action==='unpublish'?'btn btn-hot':'btn od-red';
   $('od-event-action-name').textContent=event.name;
   $('od-event-action-note').textContent=copy[1];
   $('od-event-action-status').textContent='';
@@ -2311,7 +2320,7 @@ function openEv(id){
   '<section><h3>Event page</h3><ul class="od-sw">'+sw('ev-left',r.showRemaining,'Show tickets left','')+sw('ev-wait',r.waitlist,'Waitlist when sold out','')+sw('ev-tr',r.transfers,'Allow ticket transfers','Buyers can pass a ticket to a friend before the event.')+'</ul>'+
   '<div class="inp"><label for="ev-rf">Refunds</label><select id="ev-rf"><option value="standard">TICA standard: refunds only if cancelled or changed</option><option value="7">Refunds up to 7 days before the event</option><option value="48">Refunds up to 48 hours before the event</option></select></div></section>'+
   '<div class="od-dlgb"><button class="btn btn-hot" type="submit">Save changes</button><a class="btn btn-line" href="'+esc(r.editUrl)+'">Full event editor</a><a class="btn btn-line" href="'+esc(eventPath(r))+'">View page</a></div><p class="hint" id="ev-m" role="status"></p>'+
-  (r.canCancel?'<section class="od-danger"><h3>Postpone or cancel</h3><p>Change the date or cancel the event and notify attendees.</p><div id="ev-postf" hidden><div class="od-row2"><div class="inp"><label for="ev-nd">New date</label><input id="ev-nd" type="date"></div><div class="inp"><label for="ev-ntm">Start time</label><input id="ev-ntm" type="time"></div></div></div><div class="od-dlgb"><button class="btn btn-line" type="button" id="ev-post">Change the date</button>'+eventActionButton('cancel',r.id,'Cancel event','btn od-red')+'</div><p class="hint" id="ev-dz" role="status"></p></section>':'')+
+  (r.canCancel?'<section class="od-danger"><h3>Postpone or cancel</h3><p>Change the date or cancel the event and notify attendees.</p><div id="ev-postf" hidden><div class="od-row2"><div class="inp"><label for="ev-nd">New date</label><input id="ev-nd" type="date"></div><div class="inp"><label for="ev-ntm">Start time</label><input id="ev-ntm" type="time"></div></div></div><div class="od-dlgb"><button class="btn btn-line" type="button" id="ev-post">Change the date</button>'+eventActionButton('cancel',r.id,'Cancel event','btn od-red')+(r.canArchive?eventActionButton('archive',r.id,'Delete event','btn od-red'):'')+'</div><p class="hint" id="ev-dz" role="status"></p></section>':'')+
   '</form>';
   $('ev-rf').value=['standard','7','48'].indexOf(r.refund)>-1?r.refund:'standard';if($('ev-rv'))$('ev-rv').value=String(r.reveal);
   $('od-ev-dlg').setAttribute('aria-labelledby','od-ev-h');
@@ -2378,7 +2387,7 @@ document.addEventListener('click',function(ev){
     $('od-wd').showModal();return}
   if(t.id==='rf-go'){var a3=ATT[refundI];t.disabled=true;api('/tica-api/organizer/orders/'+a3.bookingId+'/refund',{amount:document.querySelector('[name=rf-amt]:checked').value,reason:$('rf-why').value}).then(function(){$('od-wd').close();loadAtt();toast('Refund requested. '+a3.name+' will get an email once it\'s sent.')},function(er){t.disabled=false;$('rf-m').textContent=errText(er)});return}
   var m=t.closest('[data-manage]');if(m){openEv(m.dataset.manage);return}
-  var action=t.closest('[data-event-action]');if(action){openEventAction(action.dataset.eventAction,evById(action.dataset.eventId));return}
+  var action=t.closest('[data-event-action]');if(action){if(action.dataset.eventAction==='duplicate'){duplicateEvent(action);return}openEventAction(action.dataset.eventAction,evById(action.dataset.eventId));return}
   var p=t.closest('.page[data-page=dashboard] [data-panel], .od-dlg [data-panel]');if(p){var dl0=p.closest('dialog');if(dl0)dl0.close();show(p.dataset.panel,true);return}
   var ef=t.closest('[data-ef]');if(ef){OD.ef=ef.dataset.ef;OD.evPage=0;drawEvents();return}
   var d=t.closest('[data-dlg]');if(d){if(d.dataset.dlg==='od-msg'||d.dataset.dlg==='od-comp')fillDlg(d.dataset.dlg);$(d.dataset.dlg).showModal();return}
