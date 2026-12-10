@@ -20,7 +20,7 @@ class EventDuplicatorTest extends TestCase
         DB::purge('sqlite');
         DB::setDefaultConnection('sqlite');
         $this->schema();
-        $this->seed();
+        $this->seedEvent();
     }
 
     public function test_a_copy_is_a_new_draft_with_full_ticket_quantities_programme_and_free_seats(): void
@@ -73,7 +73,7 @@ class EventDuplicatorTest extends TestCase
         $this->assertSame(0, (int) Event::query()->findOrFail(1)->status);
     }
 
-    private function seed(): void
+    private function seedEvent(): void
     {
         DB::table('events')->insert(['id' => 1, 'organizer_id' => 9, 'status' => 1, 'lifecycle_status' => 'scheduled', 'is_featured' => 'yes', 'date_type' => 'single', 'sales_closed_at' => null]);
         DB::table('event_contents')->insert(['event_id' => 1, 'language_id' => 1, 'title' => 'Lagos Jazz Night', 'slug' => 'lagos-jazz-night']);
