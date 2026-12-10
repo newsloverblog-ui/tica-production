@@ -16,7 +16,7 @@ class HomeSectionsRedesignTest extends TestCase
     {
         $home = $this->file('resources/views/tica-ui/pages/home.blade.php');
         foreach (['spot spot--v2', 'id="spot-tag"', 'id="spot-from"', 'class="spot-side"', 'All categories', 'What people across Nigeria are getting tickets for',
-            'Browse all events', 'data-tab="weekend"', 'class="hgrid" id="home-wall"'] as $needle) {
+            'Browse all events', 'data-tab="weekend"', 'class="grid4" id="home-wall"'] as $needle) {
             $this->assertStringContainsString($needle, $home);
         }
     }
@@ -24,8 +24,7 @@ class HomeSectionsRedesignTest extends TestCase
     public function test_script_builds_the_new_cards_and_filters(): void
     {
         $js = $this->file('public/assets/tica-ui/js/tica.js');
-        $this->assertStringContainsString('function homeCard(e){', $js);
-        $this->assertStringContainsString("list.map(homeCard)", $js);
+        $this->assertStringContainsString("list.map(card)", $js);
         $this->assertStringContainsString('function weekendRange(){', $js);
         $this->assertStringContainsString("<small>Explore events</small>", $js);
         $this->assertStringContainsString("\$('spot-from').textContent=", $js);
