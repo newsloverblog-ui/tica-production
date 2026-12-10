@@ -38,7 +38,7 @@
   --tica-weight-semibold: 600;
   --tica-weight-bold: 700;
   --tica-weight-display: 700;
-  --tica-weight-figure: 650;
+  --tica-weight-figure: 600;
   --tica-leading-display: 1.1;
   --tica-leading-hero: 1.12;
   --tica-leading-h1: 1.2;
@@ -62,10 +62,11 @@
   --tica-type-display-xl: clamp(2.5rem, 1.25rem + 4.17vw, 4rem);
   --tica-type-display-l: clamp(2.25rem, .875rem + 3.9vw, 3.5rem);
   --tica-type-hero: clamp(2rem, 1.45rem + 2.2vw, 3rem);
-  --tica-type-h1: 1.75rem;
-  --tica-type-h2: 1.5rem;
-  --tica-type-h3: 1.25rem;
-  --tica-type-h4: clamp(1rem, .925rem + .3vw, 1.125rem);
+  /* Headings scale smoothly with the screen: no desktop sizes on phones. */
+  --tica-type-h1: clamp(1.5rem, 1.32rem + .75vw, 2rem);
+  --tica-type-h2: clamp(1.25rem, 1.16rem + .4vw, 1.5rem);
+  --tica-type-h3: clamp(1.0625rem, 1.02rem + .2vw, 1.1875rem);
+  --tica-type-h4: clamp(1rem, .975rem + .1vw, 1.0625rem);
   --tica-type-h5: 1rem;
   --tica-type-h6: .875rem;
   --tica-type-body-lg: 1rem;
@@ -80,9 +81,9 @@
   --tica-type-table-head: .875rem;
   --tica-type-event: 1rem;
   --tica-type-event-title: clamp(1.75rem, 1.375rem + 1vw, 2.25rem);
-  --tica-type-dashboard-title: clamp(1.5rem, 1.375rem + .45vw, 1.75rem);
-  --tica-type-interface-heading: clamp(1.125rem, 1.0625rem + .22vw, 1.25rem);
-  --tica-type-metric: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  --tica-type-dashboard-title: clamp(1.375rem, 1.29rem + .35vw, 1.625rem);
+  --tica-type-interface-heading: clamp(1.0625rem, 1.02rem + .2vw, 1.1875rem);
+  --tica-type-metric: clamp(1.375rem, 1.2rem + .7vw, 1.75rem);
   --tica-type-financial: 1rem;
   --tica-type-order-total: clamp(1.25rem, 1.1rem + .35vw, 1.5rem);
   --tica-type-secondary: var(--tica-type-body-sm);
@@ -90,8 +91,8 @@
   --tica-text-display-xl: var(--tica-weight-display) var(--tica-type-display-xl)/var(--tica-leading-display) var(--tica-font-brand);
   --tica-text-display-l: var(--tica-weight-display) var(--tica-type-display-l)/var(--tica-leading-hero) var(--tica-font-brand);
   --tica-text-hero: var(--tica-weight-display) var(--tica-type-hero)/var(--tica-leading-hero) var(--tica-font-brand);
-  --tica-text-h1: var(--tica-weight-bold) var(--tica-type-h1)/var(--tica-leading-h1) var(--tica-font-brand);
-  --tica-text-h2: var(--tica-weight-bold) var(--tica-type-h2)/var(--tica-leading-h2) var(--tica-font-brand);
+  --tica-text-h1: var(--tica-weight-semibold) var(--tica-type-h1)/var(--tica-leading-h1) var(--tica-font-brand);
+  --tica-text-h2: var(--tica-weight-semibold) var(--tica-type-h2)/var(--tica-leading-h2) var(--tica-font-brand);
   --tica-text-h3: var(--tica-weight-semibold) var(--tica-type-h3)/var(--tica-leading-h3) var(--tica-font-brand);
   --tica-text-h4: var(--tica-weight-semibold) var(--tica-type-h4)/var(--tica-leading-label) var(--tica-font-brand);
   --tica-text-h5: var(--tica-weight-semibold) var(--tica-type-h5)/var(--tica-leading-label) var(--tica-font-brand);
@@ -112,7 +113,7 @@
   --tica-text-table-head: var(--tica-weight-semibold) var(--tica-type-table-head)/var(--tica-leading-label) var(--tica-font-ui);
   --tica-text-dashboard-title: var(--tica-weight-semibold) var(--tica-type-dashboard-title)/var(--tica-leading-h2) var(--tica-font-brand);
   --tica-text-interface-heading: var(--tica-weight-semibold) var(--tica-type-interface-heading)/var(--tica-leading-label) var(--tica-font-ui);
-  --tica-text-interface-section: var(--tica-weight-bold) var(--tica-type-interface-heading)/var(--tica-leading-h2) var(--tica-font-ui);
+  --tica-text-interface-section: var(--tica-weight-semibold) var(--tica-type-interface-heading)/var(--tica-leading-h2) var(--tica-font-ui);
   --tica-text-metric: var(--tica-weight-figure) var(--tica-type-metric)/var(--tica-leading-h1) var(--tica-font-ui);
   --tica-text-financial: var(--tica-weight-semibold) var(--tica-type-financial)/var(--tica-leading-label) var(--tica-font-ui);
   --tica-text-order-total: var(--tica-weight-figure) var(--tica-type-order-total)/var(--tica-leading-h1) var(--tica-font-ui);
@@ -128,21 +129,13 @@
 
 @media (min-width: 38rem) {
   :root {
-    --tica-type-h1: 2rem;
-    --tica-type-h2: 1.75rem;
-    --tica-type-h3: 1.375rem;
-    --tica-type-body-lg: 1.125rem;
+    --tica-type-body-lg: 1.0625rem;
   }
 }
 
 @media (min-width: 75rem) {
   :root {
-    --tica-type-h1: 2.25rem;
-    --tica-type-h2: 2rem;
-    --tica-type-h3: 1.5rem;
-    --tica-type-event: 1.125rem;
-    --tica-type-body: 1.0625rem;
-    --tica-type-body-sm: .9375rem;
+    --tica-type-event: 1.0625rem;
     --tica-type-nav: .9375rem;
   }
 }
@@ -572,3 +565,14 @@ html body :is(.text-muted, .form-text, .help-block, small.text-muted) { color: v
 /* Bootstrap gives entered values #495057; they are content, so use body ink. */
 html body :is(.form-control, .custom-select, select.form-control) { color: var(--tica-fg); }
 html body :is(.form-control, .custom-select, input, textarea)::placeholder { color: var(--tica-fg-placeholder); opacity: 1; }
+
+/* Calmer emphasis: Montserrat at 700-800 reads as shouting in an interface.
+   Bold text and option titles use semibold (600). */
+:is(body.tica-admin, body.tica-organizer, body.tica-app-ui, body.tica-front-ui, body.orgshell) :is(b, strong) { font-weight: var(--tica-weight-semibold); }
+:is(body.tica-admin, body.tica-organizer, body.orgshell, body.tica-app-ui) :is(.ce-mode, .ce-payer, .od-radio) b { font-weight: var(--tica-weight-semibold) !important; font-size: .9375rem; }
+
+/* Section headings inside dashboards and the event editor are interface headings, not page headlines. */
+:is(.page[data-page=create], .page[data-page=dashboard], .page[data-page=checkin], .page[data-page=account], body.orgshell, body.tica-organizer, body.tica-admin) :is(.ce-subsection > h2, section > h2, .card h2, .od-card h2, .od-dlg h2, .od-dlg h3, fieldset > h2) {
+  font: var(--tica-text-interface-heading) !important;
+  letter-spacing: var(--tica-tracking-ui) !important;
+}
