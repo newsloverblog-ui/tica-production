@@ -112,7 +112,7 @@
       <button type="button" class="tab" data-tab="next-month" aria-pressed="false">Next month</button>
       <button type="button" class="tab" data-tab="free" aria-pressed="false">Free</button>
     </div>
-    <div class="hgrid" id="home-wall"></div>
+    <div class="grid4" id="home-wall"></div>
     <p class="sr" id="home-wall-status" role="status"></p>
   </div></div>
 
