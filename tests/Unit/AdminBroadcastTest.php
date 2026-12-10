@@ -17,6 +17,7 @@ class AdminBroadcastTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->useIsolatedDatabase();
 
         foreach (['customers', 'organizers'] as $table) {
             Schema::dropIfExists($table);
@@ -66,6 +67,14 @@ class AdminBroadcastTest extends TestCase
                 return $campaign;
             }
         });
+    }
+
+    /** Run on a private in-memory database so CI's shared MySQL schema is never touched. */
+    private function useIsolatedDatabase(): void
+    {
+        config(['database.connections.isolated_test' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '', 'foreign_key_constraints' => false]]);
+        DB::purge('isolated_test');
+        DB::setDefaultConnection('isolated_test');
     }
 
     private function send(array $input): void

@@ -17,6 +17,7 @@ class TextBookingIdBindingTest extends TestCase
 {
     public function test_withdrawal_evidence_binds_the_withdrawal_id_as_text(): void
     {
+        $this->useIsolatedDatabase();
         Schema::dropIfExists('transactions');
         Schema::create('transactions', function ($table) {
             $table->id();
@@ -60,5 +61,13 @@ class TextBookingIdBindingTest extends TestCase
 
         $export = file_get_contents(base_path('app/Services/BookingExportQueryService.php'));
         $this->assertStringNotContainsString("whereColumn('transactions.booking_id', 'bookings.id')", $export);
+    }
+
+    /** Run on a private in-memory database so CI's shared MySQL schema is never touched. */
+    private function useIsolatedDatabase(): void
+    {
+        config(['database.connections.isolated_test' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '', 'foreign_key_constraints' => false]]);
+        DB::purge('isolated_test');
+        DB::setDefaultConnection('isolated_test');
     }
 }
