@@ -7489,3 +7489,76 @@ html body .page[data-page=create] :is(.ce-mode,.ce-payer) small{font-size:.8125r
   /* Buttons: full width and easy to tap */
   html body .page :is(.org-cta,.tk-cta,.h-actions) :is(a,button){min-height:52px!important;border-radius:12px!important;font-size:16px!important}
 }
+
+/* ===== Spacing system (Dec 2026) ===========================================
+   One 8px-based scale used on every screen size, so sections, headings,
+   cards and text never sit cramped together. Values grow smoothly from
+   phone to desktop instead of jumping at breakpoints.
+     --space-section  between page sections      56px phone → 104px desktop
+     --space-head     heading block → content    24px → 40px
+     --space-grid     between cards and tiles    16px → 24px
+     --space-stack    between lines in a card    8px                         */
+:root{
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:48px;--space-8:64px;
+  --space-section:clamp(56px,3.4vw + 42px,104px);
+  --space-head:clamp(24px,1.1vw + 20px,40px);
+  --space-grid:clamp(16px,.6vw + 14px,24px);
+  --space-stack:8px;
+  --sec:var(--space-section);
+}
+
+/* Sections */
+html body .page .h-sec,html body .page[data-page=home] .h-sec{padding-block:var(--space-section)!important}
+html body .page .sec:not(.tight){padding-block:var(--space-section)!important}
+html body .page .head{margin-bottom:var(--space-head)!important;gap:var(--space-2) var(--space-6)!important}
+html body .page .head h2+.head-sub,html body .page .head-sub{margin-top:var(--space-2)!important}
+
+/* Grids of cards and tiles */
+html body .grid4:not(#a1):not(#a2),
+html body .page[data-page=home] .band #home-wall.grid4{gap:var(--space-grid)!important}
+html body .page[data-page=home] .home-categories .moods{gap:var(--space-grid)!important}
+html body .page[data-page=home] .chips,html body .page[data-page=home] .filters{margin-bottom:var(--space-5)!important}
+
+/* Cities: calmer banner heights on every screen */
+html body .page[data-page=home] .cities{gap:var(--space-grid)!important;margin-top:0!important;min-height:0!important;grid-template-rows:auto auto!important}
+html body .page[data-page=home] .cities .city{min-height:clamp(112px,9vw,160px)!important;padding:clamp(20px,1.5vw,28px)!important;border-radius:16px!important}
+html body .page[data-page=home] .cities .city b{font-size:clamp(20px,1.6vw,26px)!important;font-weight:600!important}
+html body .page[data-page=home] .cities .city span{font-size:14px!important}
+
+/* Organiser steps: number beside title and text, no gap between them, at every size */
+html body .page[data-page=home] .org-benefits>li{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;grid-template-rows:auto auto!important;column-gap:var(--space-4)!important;row-gap:var(--space-1)!important;align-items:start!important;align-content:start!important}
+html body .page[data-page=home] .org-benefits>li::before{grid-column:1!important;grid-row:1/3!important;align-self:start!important;margin:0!important}
+html body .page[data-page=home] .org-benefits>li>b{grid-column:2!important;grid-row:1!important;margin:0!important;font-size:clamp(16px,.4vw + 14.5px,18px)!important;font-weight:600!important}
+html body .page[data-page=home] .org-benefits>li>span{grid-column:2!important;grid-row:2!important;margin:0!important;font-size:15px!important;line-height:1.55!important}
+
+/* Buyer steps and two-column story blocks: steady spacing */
+html body .page[data-page=home] :is(.org-copy,.tk-copy)>h2{margin-bottom:var(--space-4)!important}
+html body .page[data-page=home] :is(.org-copy,.tk-copy)>p{margin-bottom:var(--space-5)!important}
+
+/* Featured event on phones: sits below the hero (no overlap) and is shorter than it */
+@media (max-width:600px){
+  html body .page[data-page=home] .h-in{padding-bottom:32px!important}
+  html body .page[data-page=home] .spot-wrap{margin-top:var(--space-5)!important}
+  html body .page[data-page=home] .spot.spot--v2>.spot-media{height:140px!important}
+  html body .page[data-page=home] .spot--v2 .spot-body{gap:var(--space-1)!important;padding:var(--space-4) var(--space-4) 0!important}
+  html body .page[data-page=home] .spot--v2 .spot-body h2{font-size:20px!important;margin:0 0 var(--space-1)!important}
+  html body .page[data-page=home] .spot--v2 .spot-live{display:none!important}
+  html body .page[data-page=home] .spot--v2 .spot-side{margin-top:var(--space-3)!important;padding:var(--space-3) var(--space-4) var(--space-4)!important}
+  html body .page[data-page=home] .spot--v2 #spot-price{font-size:22px!important}
+}
+
+/* Featured event on tablets: below the hero, price and button on one row */
+@media (min-width:601px) and (max-width:1100px){
+  html body .page[data-page=home] .h-in{padding-bottom:var(--space-7)!important;min-height:0!important}
+  html body .page[data-page=home] .h-frame{height:auto!important;min-height:0!important}
+  html body .page[data-page=home] .spot-wrap{margin-top:var(--space-6)!important}
+  html body .page[data-page=home] .spot.spot--v2>.spot-media{min-height:0!important;height:auto!important}
+  html body .page[data-page=home] .spot--v2 .spot-side{display:flex!important;flex-flow:row wrap!important;align-items:center!important;justify-content:space-between!important;gap:var(--space-2) var(--space-4)!important;padding:var(--space-4) var(--space-5) var(--space-5)!important}
+  html body .page[data-page=home] .spot--v2 .spot-from{flex:1 0 100%!important;margin:0!important}
+  html body .page[data-page=home] .spot--v2 #spot-price{margin:0!important}
+  html body .page[data-page=home] .spot--v2 #spot-link{width:auto!important;margin:0!important;padding:0 var(--space-6)!important}
+  html body .page[data-page=home] .spot--v2 .spot-nav:not([hidden]){flex:1 0 100%!important;margin:0!important}
+}
+
+/* Discover list photos: just the photo at every size (the name and date are already beside it) */
+html body .rows .row .flyer .p>:is(b,em,strong,small){display:none!important}
