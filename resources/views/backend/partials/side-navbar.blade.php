@@ -367,6 +367,15 @@
                     </li>
                 @endif
 
+                @if (is_null($roleInfo) || (!empty($rolePermissions) && in_array('Customer Management', $rolePermissions)))
+                    <li class="nav-item {{ request()->routeIs('admin.broadcast.*') ? 'active' : '' }}">
+                        <a href="{{ route('admin.broadcast.index') }}">
+                            <i class="fal fa-paper-plane" aria-hidden="true"></i>
+                            <p>{{ __('Message everyone') }}</p>
+                        </a>
+                    </li>
+                @endif
+
                 @if (is_null($roleInfo) || (!empty($rolePermissions) && in_array('Push Notification', $rolePermissions)))
                     <li
                         class="nav-item @if (request()->routeIs('admin.user_management.push_notification.settings')) active 

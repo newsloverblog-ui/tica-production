@@ -69,14 +69,14 @@ body.tica-control-center {
 }
 
 .tica-control-center .navbar-brand { max-height: 38px; object-fit: contain; }
-.tica-logo-word { color:#0b2447; font-size:24px; font-weight:850; letter-spacing:-.055em; }
+.tica-logo-word { color:#0b2447; font-size:24px; font-weight:600; letter-spacing:-.055em; }
 .tica-control-center .navbar-header { min-height: 70px; }
 .tica-control-center .navbar-header .container-fluid { min-height: 70px; }
 .tica-topbar-context { align-items: center; gap: 12px; color: var(--tica-ink); }
 .tica-topbar-context strong { font-size: 14px; }
 .tica-topbar-context a { color: var(--tica-muted); font-size: 12px; font-weight: 600; }
 .tica-topbar-context a:hover { color: var(--tica-blue); }
-.tica-topbar-kicker { padding: 5px 8px; border-radius: 7px; background: var(--tica-blue-soft); color: var(--tica-blue-strong); font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.tica-topbar-kicker { padding: 5px 8px; border-radius: 7px; background: var(--tica-blue-soft); color: var(--tica-blue-strong); font-size: 10px; font-weight:600; letter-spacing: .08em; text-transform: uppercase; }
 
 .tica-control-center .sidebar {
   background: var(--tica-navy) !important;
@@ -85,8 +85,8 @@ body.tica-control-center {
 }
 .tica-control-center .sidebar .sidebar-wrapper { padding-bottom: 32px; }
 .tica-organizer-brand { display:flex; flex-direction:column; gap:1px; margin:24px 24px 14px; color:#fff !important; text-decoration:none !important; }
-.tica-organizer-brand strong { color:#fff; font-size:25px; font-weight:850; letter-spacing:-.05em; line-height:1; }
-.tica-organizer-brand span { color:rgba(255,255,255,.55); font-size:9px; font-weight:800; letter-spacing:.18em; }
+.tica-organizer-brand strong { color:#fff; font-size:25px; font-weight:600; letter-spacing:-.05em; line-height:1; }
+.tica-organizer-brand span { color:rgba(255,255,255,.55); font-size:9px; font-weight:600; letter-spacing:.18em; }
 .tica-control-center .sidebar .user { border-bottom: 1px solid rgba(255,255,255,.12); }
 .tica-control-center .sidebar .user .info > a > span,
 .tica-control-center .sidebar .user .info .user-level,
@@ -168,8 +168,8 @@ body.tica-control-center {
   border-radius: 50%;
   background: rgba(40,95,170,.08);
 }
-.tica-eyebrow { margin: 0 0 5px; color: var(--tica-blue-strong); font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
-.tica-workspace-hero h1 { margin: 0; font-size: clamp(24px, 3vw, 34px); font-weight: 750; }
+.tica-eyebrow { margin: 0 0 5px; color: var(--tica-blue-strong); font-size: 11px; font-weight:600; letter-spacing: .12em; text-transform: uppercase; }
+.tica-workspace-hero h1 { margin: 0; font-size: clamp(24px, 3vw, 34px); font-weight:600; }
 .tica-workspace-hero .tica-lede { max-width: 660px; margin: 7px 0 0; color: var(--tica-muted); }
 .tica-quick-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; position: relative; z-index: 1; }
 
@@ -180,11 +180,11 @@ a.tica-priority-card:hover { border-color: rgba(40,95,170,.34); box-shadow: 0 8p
 .tica-priority-icon.is-orange { background: var(--accent-50); color: var(--accent-700); }
 .tica-priority-icon.is-success { background: #e9f7f1; color: var(--tica-success); }
 .tica-priority-icon.is-danger { background: #fff0f2; color: var(--tica-danger); }
-.tica-priority-card p { margin: 0 0 3px; color: var(--tica-muted); font-size: 11px; font-weight: 700; letter-spacing: .045em; text-transform: uppercase; }
+.tica-priority-card p { margin: 0 0 3px; color: var(--tica-muted); font-size: 11px; font-weight:600; letter-spacing: .045em; text-transform: uppercase; }
 .tica-priority-card strong { display: block; color: var(--tica-ink); font-size: 20px; line-height: 1.25; }
 .tica-priority-card small { display: block; margin-top: 4px; color: var(--tica-muted); font-size: 11px; line-height: 1.35; }
 
-.tica-control-center .btn { min-height: 42px; border-radius: 10px; font-weight: 650; }
+.tica-control-center .btn { min-height: 42px; border-radius: 10px; font-weight:600; }
 .tica-control-center .btn-primary,
 .tica-control-center .btn-success { background: var(--tica-blue) !important; border-color: var(--tica-blue) !important; color: #fff !important; }
 .tica-control-center .btn-primary:hover,
@@ -231,7 +231,7 @@ a.tica-priority-card:hover { border-color: rgba(40,95,170,.34); box-shadow: 0 8p
 }
 .tica-control-center .card-stats .icon-big i { color: var(--tica-blue-strong) !important; font-size: 30px; }
 .tica-control-center .card-stats .card-category { color: var(--tica-muted) !important; font-weight: 600; }
-.tica-control-center .card-stats .card-title { font-size: 24px; font-weight: 750; }
+.tica-control-center .card-stats .card-title { font-size: 24px; font-weight:600; }
 
 .tica-control-center .table-responsive { border-radius: var(--tica-radius); border: 1px solid var(--tica-border); }
 .tica-control-center table { color: var(--tica-ink); }
@@ -246,12 +246,12 @@ a.tica-priority-card:hover { border-color: rgba(40,95,170,.34); box-shadow: 0 8p
 .tica-control-center .form-control:focus,
 .tica-control-center .custom-select:focus,
 .tica-control-center .select2-container--focus .select2-selection { border-color: var(--tica-blue) !important; box-shadow: var(--tica-focus) !important; }
-.tica-control-center label { color: #3c465c; font-weight: 650; }
+.tica-control-center label { color: #3c465c; font-weight:600; }
 
 .tica-control-center .tica-state-select {
   min-width: 112px;
   padding-right: 30px;
-  font-weight: 750;
+  font-weight:600;
   color: var(--tica-ink) !important;
 }
 .tica-control-center .tica-state-select.is-positive {

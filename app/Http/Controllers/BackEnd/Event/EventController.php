@@ -65,6 +65,15 @@ class EventController extends Controller
       ->paginate(10);
 
     $information['events'] = $events;
+
+    $base = fn () => Event::query()->withArchiveStatus(false);
+    $information['summary'] = [
+      'total' => $base()->count(),
+      'active' => $base()->where('events.status', 1)->count(),
+      'upcoming' => $base()->where('events.status', 1)->where('events.end_date_time', '>=', now())->count(),
+      'featured' => $base()->where('events.is_featured', 'yes')->count(),
+    ];
+
     return view('backend.event.index', $information);
   }
   //choose_event_type
@@ -273,8 +282,12 @@ class EventController extends Controller
     $status = (int) $request->validate([
       'status' => ['required', Rule::in([0, 1])],
     ])['status'];
-    (new OperationalStatusService())->setEventStatus((int) $id, $status);
-    Session::flash('success', 'Updated Successfully');
+    $changed = (new OperationalStatusService())->setEventStatus((int) $id, $status);
+    if (!$changed) {
+      Session::flash('warning', $status === 1 ? 'This event is already active.' : 'This event is already inactive.');
+    } else {
+      Session::flash('success', $status === 1 ? 'Event activated.' : 'Event deactivated. It is now hidden from the website.');
+    }
 
     return redirect()->back();
   }
@@ -290,8 +303,12 @@ class EventController extends Controller
     $featured = $request->validate([
       'is_featured' => ['required', Rule::in(['yes', 'no'])],
     ])['is_featured'];
-    (new OperationalStatusService())->setEventFeatured((int) $id, $featured);
-    Session::flash('success', 'Updated Successfully');
+    $changed = (new OperationalStatusService())->setEventFeatured((int) $id, $featured);
+    if ($changed === false) {
+      Session::flash('warning', $featured === 'yes' ? 'This event is already featured.' : 'This event is not featured.');
+    } else {
+      Session::flash('success', $featured === 'yes' ? 'Event featured on the home page.' : 'Event removed from featured.');
+    }
 
     return redirect()->back();
   }

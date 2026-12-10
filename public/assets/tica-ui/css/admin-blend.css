@@ -9,7 +9,7 @@ body.tica-admin h1,body.tica-admin h2,body.tica-admin h3,body.tica-admin h4,body
 /* top bar: the design's white header */
 body.tica-admin .main-header,body.tica-admin .logo-header,body.tica-admin .navbar-header{background:#fff!important;border-bottom:1px solid var(--line)!important;box-shadow:none!important}
 body.tica-admin .logo-header .logo img{height:36px;width:auto}
-body.tica-admin .tica-topbar-context strong{font-weight:700}
+body.tica-admin .tica-topbar-context strong{font-weight:600}
 body.tica-admin .tica-topbar-kicker{color:var(--camwood)}
 
 /* content */
@@ -44,7 +44,7 @@ body.tica-admin .form-text,body.tica-admin small.text-muted,body.tica-admin .tex
 
 /* tables, badges, tabs, alerts */
 body.tica-admin .table{color:var(--ink)}
-body.tica-admin .table thead th{background:var(--tint)!important;border-bottom:1px solid var(--line)!important;border-top:0!important;font-size:12px!important;font-weight:700!important;letter-spacing:.04em;text-transform:uppercase;color:var(--soft)!important}
+body.tica-admin .table thead th{background:var(--tint)!important;border-bottom:1px solid var(--line)!important;border-top:0!important;font-size:12px!important;font-weight:600!important;letter-spacing:.04em;text-transform:uppercase;color:var(--soft)!important}
 body.tica-admin .table td,body.tica-admin .table th{border-color:var(--line)!important;padding:12px 14px!important;vertical-align:middle}
 body.tica-admin .badge{border-radius:999px;font:var(--tica-text-caption);padding:6px 10px}
 body.tica-admin .badge-success{background:#DCFAE6!important;color:#067647!important}
@@ -66,7 +66,7 @@ body.tica-admin .navbar-header .topbar-nav .nav-link,body.tica-admin .navbar-hea
 body.tica-admin .sidebar{background:#fff!important;border-right:1px solid var(--line);box-shadow:none!important}
 body.tica-admin .sidebar .sidebar-content{padding:18px 12px 24px!important}
 body.tica-admin .sidebar .user{margin:0 4px 10px!important;padding:2px 6px 14px!important;border-bottom:1px solid var(--line)!important}
-body.tica-admin .sidebar .user .info a,body.tica-admin .sidebar .user .info a>span{color:var(--ink)!important;font-weight:700!important;font-size:15px!important}
+body.tica-admin .sidebar .user .info a,body.tica-admin .sidebar .user .info a>span{color:var(--ink)!important;font-weight:600!important;font-size:15px!important}
 body.tica-admin .sidebar .user .info .user-level{color:var(--soft)!important;font-weight:600!important;font-size:12px!important}
 body.tica-admin .sidebar .user .info .nav a,body.tica-admin .sidebar .user .info .nav button{color:var(--soft)!important;font-weight:500!important;font-size:14px!important;background:none;border:0}
 body.tica-admin .sidebar .sidebar-search{min-height:40px;border-radius:999px!important;background:var(--tint)!important;border:1px solid var(--line)!important;font-size:14px!important}
@@ -77,7 +77,7 @@ body.tica-admin .sidebar .nav>.nav-item>a i{color:inherit!important;margin:0!imp
 body.tica-admin .sidebar .nav>.nav-item>a i{font-size:17px!important;width:20px;text-align:center;margin-right:0!important}
 body.tica-admin .sidebar .nav>.nav-item>a:hover{background:var(--tint)!important;color:var(--ink)!important}
 body.tica-admin .sidebar .nav>.nav-item.active>a,body.tica-admin .sidebar .nav>.nav-item.submenu>a{background:#EAF0FA!important;color:var(--indigo-2)!important}
-body.tica-admin .sidebar .nav>.nav-item.active>a p{font-weight:700!important}
+body.tica-admin .sidebar .nav>.nav-item.active>a p{font-weight:600!important}
 body.tica-admin .sidebar .nav>.nav-item.active>a:before{display:none!important}
 body.tica-admin .sidebar .nav>.nav-item>a .caret{margin-left:auto;border-top-color:currentColor!important}
 body.tica-admin .sidebar .nav-collapse{margin:2px 0 6px!important;padding:0!important}
@@ -85,16 +85,16 @@ body.tica-admin .sidebar .nav-collapse li a{min-height:36px;display:flex!importa
 body.tica-admin .sidebar .nav-collapse li a .sub-item{color:var(--soft)!important;font:var(--tica-text-nav)!important;margin:0!important}
 body.tica-admin .sidebar .nav-collapse li a .sub-item:before{display:none!important}
 body.tica-admin .sidebar .nav-collapse li a:hover{background:var(--tint)!important}
-body.tica-admin .sidebar .nav-collapse li.active>a .sub-item,body.tica-admin .sidebar .nav-collapse li a:hover .sub-item{color:var(--indigo-2)!important;font-weight:700!important}
+body.tica-admin .sidebar .nav-collapse li.active>a .sub-item,body.tica-admin .sidebar .nav-collapse li a:hover .sub-item{color:var(--indigo-2)!important;font-weight:600!important}
 body.tica-admin .sidebar .nav-section{padding:14px 12px 4px!important}
-body.tica-admin .sidebar .nav-section .text-section{font-size:11px!important;font-weight:700!important;letter-spacing:.08em;color:var(--tica-fg-tertiary)!important}
+body.tica-admin .sidebar .nav-section .text-section{font-size:11px!important;font-weight:600!important;letter-spacing:.08em;color:var(--tica-fg-tertiary)!important}
 
 /* dashboard hero, priority cards and stat cards in the design's style */
 body.tica-admin .tica-workspace-hero{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important;border-radius:16px!important}
 body.tica-admin .tica-workspace-hero:before,body.tica-admin .tica-workspace-hero:after{display:none!important}
 body.tica-admin .tica-workspace-hero h1,body.tica-admin .tica-workspace-hero h2{color:var(--ink)!important}
 body.tica-admin .tica-workspace-hero .tica-lede,body.tica-admin .tica-workspace-hero p{color:var(--soft)!important}
-body.tica-admin .tica-eyebrow{color:var(--camwood)!important;font-weight:700;letter-spacing:.1em}
+body.tica-admin .tica-eyebrow{color:var(--camwood)!important;font-weight:600;letter-spacing:.1em}
 body.tica-admin .tica-priority-card{background:#fff!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important;color:var(--ink)!important}
 body.tica-admin .tica-priority-card *{color:inherit}
 body.tica-admin .tica-priority-card small,body.tica-admin .tica-priority-card p{color:var(--soft)!important}
@@ -133,7 +133,7 @@ body.tica-admin .tsa-me summary{display:flex;align-items:center;gap:10px;padding
 body.tica-admin .tsa-me summary::-webkit-details-marker{display:none}
 body.tica-admin .tsa-av{flex:none;width:38px;height:38px;border-radius:10px;background:var(--camwood);color:var(--ink);display:grid;place-items:center;font:var(--tica-text-label);font-style:normal}
 body.tica-admin .tsa-me summary>span{flex:1;min-width:0}
-body.tica-admin .tsa-me b{display:block;color:#fff!important;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.tica-admin .tsa-me b{display:block;color:#fff!important;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.tica-admin .tsa-me small{display:block;color:#C9D6EC!important;font-size:12px;font-weight:600}
 body.tica-admin .tsa-me .tsa-chev{width:16px;height:16px;fill:none;stroke:#C9D6EC;stroke-width:2;transition:transform .2s}
 body.tica-admin .tsa-me[open] .tsa-chev{transform:rotate(180deg)}
@@ -160,7 +160,7 @@ body.tica-admin a.tsa-link.on:before,body.tica-admin .tsa-grp.on>.tsa-link:befor
 body.tica-admin .tsa-sub{display:grid;gap:1px;margin:2px 0 6px 21px;padding-left:12px;border-left:1.5px solid var(--line)}
 body.tica-admin .tsa-sub a{display:block;padding:8px 10px;border-radius:8px;color:var(--soft)!important;font:var(--tica-text-nav);text-decoration:none!important}
 body.tica-admin .tsa-sub a:hover{background:var(--tint);color:var(--ink)!important}
-body.tica-admin .tsa-sub a.on{color:var(--indigo-2)!important;font-weight:700;background:#F5F8FD}
+body.tica-admin .tsa-sub a.on{color:var(--indigo-2)!important;font-weight:600;background:#F5F8FD}
 body.tica-admin .tsa-none{margin:8px 12px;color:var(--soft);font-size:14px}
 body.tica-admin .tsa-new{margin-top:4px;width:100%}
 
@@ -192,11 +192,11 @@ body.tica-admin .ta-ic.green{background:#DCFAE6;color:#14853D}
 body.tica-admin .ta-ic.purple{background:#EDE9FE;color:#6D3FE0}
 body.tica-admin .ta-row,body.tica-admin .ta-list li{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 0;border-top:1px solid var(--line)}
 body.tica-admin .ta-list{list-style:none;margin:0;padding:0}
-body.tica-admin .ta-row label,body.tica-admin .ta-row .ta-l,body.tica-admin .ta-list label{display:block;margin:0 0 2px;font-weight:700;font-size:15px;color:var(--ink)}
+body.tica-admin .ta-row label,body.tica-admin .ta-row .ta-l,body.tica-admin .ta-list label{display:block;margin:0 0 2px;font-weight:600;font-size:15px;color:var(--ink)}
 body.tica-admin .ta-row small,body.tica-admin .ta-list small{display:block;color:var(--soft);font-size:13.5px;line-height:1.45;max-width:36em}
 body.tica-admin .ta-pct{position:relative;width:140px;flex:none}
-body.tica-admin .ta-pct input{padding-right:34px!important;font-weight:700!important;font-size:18px!important;text-align:right}
-body.tica-admin .ta-pct span{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--soft)}
+body.tica-admin .ta-pct input{padding-right:34px!important;font-weight:600!important;font-size:18px!important;text-align:right}
+body.tica-admin .ta-pct span{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-weight:600;color:var(--soft)}
 body.tica-admin .ta-fixed{width:180px;max-width:100%}
 body.tica-admin .ta-fixed span{left:14px;right:auto;pointer-events:none}
 body.tica-admin .ta-fixed input{padding-left:34px!important;padding-right:12px!important}
@@ -209,7 +209,7 @@ body.tica-admin .ta-seg input:focus-visible+span{outline:3px solid var(--camwood
 body.tica-admin .ta-seg input:disabled+span{opacity:.45;cursor:not-allowed}
 body.tica-admin .ta-example{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0 0 4px;padding:12px 16px;border-radius:12px;background:var(--peach);border:1px solid #FDD3B0;font-size:14px}
 body.tica-admin .ta-example span{color:#9A3412;font-weight:600}
-body.tica-admin .ta-example b{color:var(--ink);font-weight:700}
+body.tica-admin .ta-example b{color:var(--ink);font-weight:600}
 body.tica-admin .ta-sw{flex:none;appearance:none;-webkit-appearance:none;width:48px;height:28px;border-radius:999px;background:#C5CBD6;position:relative;cursor:pointer;transition:background .2s;margin:0}
 body.tica-admin .ta-sw:before{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(11,36,71,.25);transition:transform .2s}
 body.tica-admin .ta-sw:checked{background:var(--indigo-2)}
@@ -227,13 +227,13 @@ body.tica-admin .ta-cur b{display:block;font-size:15px;color:var(--ink)}
 body.tica-admin .ta-cur b i{font-style:normal;color:var(--soft);font-weight:600;margin-left:4px}
 body.tica-admin .ta-cur small{display:block;font-size:13px;color:var(--soft)}
 body.tica-admin .ta-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-body.tica-admin .ta-tags em{font-style:normal;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px}
+body.tica-admin .ta-tags em{font-style:normal;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:999px}
 body.tica-admin .tag-blue{background:#E0EEFF;color:#1D5FC0}
 body.tica-admin .tag-green{background:#DCFAE6;color:#067647}
 body.tica-admin .tag-grey{background:#EEF1F5;color:var(--tica-fg-secondary)}
 body.tica-admin .tag-orange{background:var(--peach);color:#9A3412}
 body.tica-admin .ta-field{margin-top:10px}
-body.tica-admin .ta-field label{display:block;margin-bottom:6px;font-weight:700;font-size:14.5px}
+body.tica-admin .ta-field label{display:block;margin-bottom:6px;font-weight:600;font-size:14.5px}
 body.tica-admin .ta-save{position:sticky;bottom:12px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 14px 12px 20px;border-radius:999px;background:var(--indigo);box-shadow:0 12px 30px rgba(11,36,71,.25)}
 body.tica-admin .ta-save p{margin:0;color:#DCE6F5!important;font-size:14px;font-weight:600}
 body.tica-admin .ta-links{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
@@ -268,7 +268,7 @@ body.tica-admin .tad-task.red{--c:#DC2626;--bg:#FEE4E2}
 body.tica-admin .tad-task-n{grid-row:span 2;min-width:52px;height:52px;padding:0 10px;border-radius:12px;background:var(--bg);color:var(--c);display:grid;place-items:center;font:var(--tica-text-metric);font-variant-numeric:tabular-nums}
 body.tica-admin .tad-task-b b{display:block;font-size:15px;color:var(--ink)}
 body.tica-admin .tad-task-b small{display:block;color:var(--soft);font-size:13px;line-height:1.4;margin-top:2px}
-body.tica-admin .tad-task-go{grid-column:2;font-size:13px;font-weight:700;color:var(--c)}
+body.tica-admin .tad-task-go{grid-column:2;font-size:13px;font-weight:600;color:var(--c)}
 body.tica-admin .tad-task.clear{border-left-color:var(--line)}
 body.tica-admin .tad-task.clear .tad-task-n{background:var(--tint);color:var(--tica-fg-tertiary)}
 body.tica-admin .tad-task.clear .tad-task-go{color:#16A34A}
@@ -277,8 +277,8 @@ body.tica-admin .tad-kpi{--c:#0F4C9E;position:relative;display:flex;flex-directi
 body.tica-admin .tad-kpi:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--c)}
 body.tica-admin .tad-kpi.orange{--c:#E39A55}body.tica-admin .tad-kpi.green{--c:#16A34A}body.tica-admin .tad-kpi.purple{--c:#7C3AED}body.tica-admin .tad-kpi.teal{--c:#0E9384}
 body.tica-admin .tad-kpi-l{font-size:13.5px;font-weight:600;color:var(--soft)}
-body.tica-admin .tad-kpi b{font-size:clamp(22px,2.2vw,28px);font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.15;overflow-wrap:anywhere}
-body.tica-admin .tad-chg{align-self:flex-start;font-size:12.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--tint);color:var(--soft)}
+body.tica-admin .tad-kpi b{font-size:clamp(22px,2.2vw,28px);font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.15;overflow-wrap:anywhere}
+body.tica-admin .tad-chg{align-self:flex-start;font-size:12.5px;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--tint);color:var(--soft)}
 body.tica-admin .tad-chg.up{background:#DCFAE6;color:#067647}
 body.tica-admin .tad-chg.down{background:#FEE4E2;color:#B42318}
 body.tica-admin .tad-kpi small{color:var(--soft);font-size:12.5px;line-height:1.4;margin-top:4px}
@@ -296,25 +296,25 @@ body.tica-admin .tad-bar{position:relative;display:flex;flex-direction:column;ju
 body.tica-admin .tad-bar i{display:block;width:100%;max-width:38px;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#3B7BD6,var(--indigo-2));transition:height .35s ease}
 body.tica-admin .tad-bar.now i{background:linear-gradient(180deg,#FB923C,var(--camwood))}
 body.tica-admin .tad-bar:hover i{filter:brightness(1.1)}
-body.tica-admin .tad-bar-v{font-size:10.5px;font-weight:700;color:var(--soft);margin-bottom:4px;white-space:nowrap;opacity:0;transition:opacity .15s}
+body.tica-admin .tad-bar-v{font-size:10.5px;font-weight:600;color:var(--soft);margin-bottom:4px;white-space:nowrap;opacity:0;transition:opacity .15s}
 body.tica-admin .tad-bar:hover .tad-bar-v,body.tica-admin .tad-bar.now .tad-bar-v{opacity:1}
 body.tica-admin .tad-bar-l{position:absolute;bottom:-22px;font-size:11.5px;font-weight:600;color:var(--tica-fg-tertiary)}
 body.tica-admin .tad-total{margin:30px 0 0;font-size:13.5px;font-weight:600;color:var(--soft)}
 body.tica-admin .tad-cur{list-style:none;margin:0;padding:0;display:grid;gap:14px}
 body.tica-admin .tad-cur-t{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 body.tica-admin .tad-cur-t b{font-size:15px}
-body.tica-admin .tad-cur-t em{font-style:normal;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:#E0EEFF;color:#1D5FC0}
-body.tica-admin .tad-cur-t span{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+body.tica-admin .tad-cur-t em{font-style:normal;font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:#E0EEFF;color:#1D5FC0}
+body.tica-admin .tad-cur-t span{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums}
 body.tica-admin .tad-cur small,body.tica-admin .tad-up small{display:block;color:var(--soft);font-size:12.5px;margin-top:4px}
 body.tica-admin .tad-meter{height:8px;border-radius:999px;background:var(--tint);overflow:hidden;margin-top:6px}
 body.tica-admin .tad-meter i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--indigo-2),#3B7BD6)}
-body.tica-admin .tad-more{margin-top:auto;padding-top:14px;font-weight:700;font-size:14px;color:var(--indigo-2)!important;text-decoration:none!important}
+body.tica-admin .tad-more{margin-top:auto;padding-top:14px;font-weight:600;font-size:14px;color:var(--indigo-2)!important;text-decoration:none!important}
 body.tica-admin .tad-more:after{content:" →"}
 body.tica-admin .tad-empty{margin:0;padding:22px 16px;text-align:center;border-radius:12px;background:var(--tint);color:var(--soft)!important;font-size:14px}
 body.tica-admin .tad-rank,body.tica-admin .tad-up,body.tica-admin .tad-orders{list-style:none;margin:0;padding:0}
 body.tica-admin .tad-rank li{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
 body.tica-admin .tad-rank li:first-child,body.tica-admin .tad-up li:first-child,body.tica-admin .tad-orders li:first-child{border-top:0;padding-top:0}
-body.tica-admin .tad-rank-n{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--tint);font-weight:800;font-size:13px;color:var(--indigo-2)}
+body.tica-admin .tad-rank-n{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--tint);font-weight:600;font-size:13px;color:var(--indigo-2)}
 body.tica-admin .tad-rank li:first-child .tad-rank-n{background:var(--camwood);color:var(--ink)}
 body.tica-admin .tad-rank-b,body.tica-admin .tad-orders li>span:nth-child(2){flex:1;min-width:0}
 body.tica-admin .tad-rank-b b,body.tica-admin .tad-orders b,body.tica-admin .tad-up b{display:block;font-size:14.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -322,11 +322,11 @@ body.tica-admin .tad-rank-b small,body.tica-admin .tad-orders small{display:bloc
 body.tica-admin .tad-rank-v,body.tica-admin .tad-orders-v{flex:none;text-align:right}
 body.tica-admin .tad-rank-v b{font-size:16px}
 body.tica-admin .tad-up li{padding:12px 0;border-top:1px solid var(--line)}
-body.tica-admin .tad-up-d{display:inline-block;margin-bottom:4px;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--peach);color:#9A3412}
+body.tica-admin .tad-up-d{display:inline-block;margin-bottom:4px;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--peach);color:#9A3412}
 body.tica-admin .tad-orders li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 body.tica-admin .tad-orders li>i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#E0EEFF;color:var(--indigo-2);font:var(--tica-text-label);font-style:normal}
 body.tica-admin .tad-orders-v b{font-size:14px}
-body.tica-admin .tad-orders-v em{display:inline-block;font-style:normal;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;margin:2px 0}
+body.tica-admin .tad-orders-v em{display:inline-block;font-style:normal;font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;margin:2px 0}
 body.tica-admin .st-completed{background:#DCFAE6;color:#067647}
 body.tica-admin .st-free{background:#E0EEFF;color:#1D5FC0}
 body.tica-admin .st-pending{background:var(--peach);color:#9A3412}
@@ -335,7 +335,7 @@ body.tica-admin .tad-life{display:grid;grid-template-columns:repeat(auto-fit,min
 body.tica-admin .tad-life>*{display:block;padding:18px;background:#fff;text-decoration:none!important}
 body.tica-admin .tad-life a:hover{background:#F8FAFD}
 body.tica-admin .tad-life small{display:block;font-size:13px;font-weight:600;color:var(--soft)}
-body.tica-admin .tad-life b{display:block;margin:4px 0 2px;font-size:22px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+body.tica-admin .tad-life b{display:block;margin:4px 0 2px;font-size:22px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
 body.tica-admin .tad-life span{display:block;font-size:12.5px;color:var(--tica-fg-tertiary)}
 @media (max-width:1199px){body.tica-admin .tad-grid.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:991px){body.tica-admin .tad-grid,body.tica-admin .tad-grid.three{grid-template-columns:1fr}}
@@ -360,12 +360,12 @@ body.tica-admin .tdb-priority .tica-priority-icon.is-orange{background:#FFF1E6;c
 body.tica-admin .tdb-priority .tica-priority-icon.is-success{background:#DCFAE6;color:#14853D}
 body.tica-admin .tdb-priority .tica-priority-icon.is-danger{background:#FEE4E2;color:#D92D20}
 body.tica-admin .tdb-priority .tica-priority-card p{font-size:11.5px!important;letter-spacing:.05em;color:var(--tica-fg-secondary)!important}
-body.tica-admin .tdb-priority .tica-priority-card strong{font-size:22px!important;font-weight:800;font-variant-numeric:tabular-nums}
+body.tica-admin .tdb-priority .tica-priority-card strong{font-size:22px!important;font-weight:600;font-variant-numeric:tabular-nums}
 body.tica-admin .tdb-priority .tica-priority-card small{font-size:12px!important;color:#6B7A93!important}
 body.tica-admin .tdb-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
 body.tica-admin .tdb-head .tica-eyebrow{margin:0 0 4px!important;font-size:12px!important}
 body.tica-admin .tdb-head h2{margin:0}
-body.tica-admin .tdb-link{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--indigo-2)!important;text-decoration:none!important}
+body.tica-admin .tdb-link{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:var(--indigo-2)!important;text-decoration:none!important}
 body.tica-admin .tdb-link:hover i{transform:translateX(3px)}
 body.tica-admin .tdb-link i{transition:transform .18s}
 body.tica-admin .tdb-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:30px}
@@ -379,7 +379,7 @@ body.tica-admin .tdb-ic.red{background:#FFE4E6;color:#D92D47}
 body.tica-admin .tdb-ic.purple{background:#EDE9FE;color:#6D3FE0}
 body.tica-admin .tdb-tx{flex:1;min-width:0}
 body.tica-admin .tdb-tx small{display:block;margin-bottom:4px;font-size:13.5px;font-weight:600;color:var(--soft)}
-body.tica-admin .tdb-tx b{display:block;font-size:24px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.tica-admin .tdb-tx b{display:block;font-size:24px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.tica-admin .tdb-go{flex:none;font-size:20px;color:#B4BFD0;transition:transform .18s,color .18s}
 body.tica-admin .tdb-tile:hover .tdb-go{transform:translateX(3px);color:var(--indigo-2)}
 body.tica-admin .tdb-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
@@ -399,7 +399,7 @@ body.tica-admin .tw-tabs a:hover{background:var(--tint);color:var(--ink)!importa
 body.tica-admin .tw-tabs a[aria-current=page]{background:var(--indigo);color:#fff!important}
 body.tica-admin .tw-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
 body.tica-admin .tw-intro{margin:0 0 14px;color:var(--soft);font-size:15px}
-body.tica-admin .tw-l{display:block;margin:6px 0 4px;font-weight:700;font-size:14.5px;color:var(--ink)}
+body.tica-admin .tw-l{display:block;margin:6px 0 4px;font-weight:600;font-size:14.5px;color:var(--ink)}
 body.tica-admin .tw-hint{display:block;margin-top:5px;color:var(--soft);font-size:13px}
 body.tica-admin .tw-short{min-height:72px!important}
 body.tica-admin .ta-field{margin-top:14px}
@@ -427,7 +427,7 @@ body.tica-admin .tw-hero-current,body.tica-admin .tw-photo:first-child .tw-hero-
 body.tica-admin .tw-photo:first-child .tw-hero-current{display:block}
 body.tica-admin .tw-hero-pick{min-height:44px}
 body.tica-admin .tw-hero-pick:hover{background:var(--c-blue-soft)}
-body.tica-admin .tw-add-photo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1.5px dashed #B9C9E4;background:#F8FAFD;color:var(--indigo-2);font-weight:700;font-size:13.5px;cursor:pointer;text-align:center;padding:8px}
+body.tica-admin .tw-add-photo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1.5px dashed #B9C9E4;background:#F8FAFD;color:var(--indigo-2);font-weight:600;font-size:13.5px;cursor:pointer;text-align:center;padding:8px}
 body.tica-admin .tw-add-photo i{font-size:20px}
 body.tica-admin .tw-add-photo input{position:absolute;inset:0;opacity:0;cursor:pointer}
 body.tica-admin .tw-add-photo:focus-within{outline:3px solid var(--camwood);outline-offset:2px}
@@ -439,7 +439,7 @@ body.tica-admin .tw-pages{margin:16px 0 0}
 body.tica-admin .tw-pages code{display:inline-block;margin:2px 2px;padding:2px 7px;border-radius:6px;background:#fff;border:1px solid var(--line);color:var(--indigo-2);font-size:12.5px}
 body.tica-admin .tw-save{justify-content:flex-end}
 body.tica-admin .tw-side{position:sticky;top:90px;display:grid;gap:10px;padding:18px;border-radius:16px;background:#fff;border:1px solid var(--line)}
-body.tica-admin .tw-side-h{margin:0 0 2px;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--c-mute)}
+body.tica-admin .tw-side-h{margin:0 0 2px;font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--c-mute)}
 body.tica-admin .tw-doc{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;border:1px solid var(--line);text-decoration:none!important;transition:border-color .15s,transform .15s}
 body.tica-admin .tw-doc:hover{border-color:var(--indigo-2);transform:translateY(-1px)}
 body.tica-admin .tw-doc .ta-ic{width:40px;height:40px;font-size:16px}
@@ -451,7 +451,7 @@ body.tica-admin .ta-ic i{font-size:19px}
 @media (max-width:640px){body.tica-admin .tw-row.two,body.tica-admin .tw-row.three,body.tica-admin .tw-row.link{grid-template-columns:1fr 40px}body.tica-admin .tw-row>.form-control,body.tica-admin .tw-row>.tw-logo{grid-column:1}body.tica-admin .tw-row>.tw-x{grid-column:2;grid-row:1}body.tica-admin .tw-row>.tw-up{grid-column:2;grid-row:2}body.tica-admin .tw-two{grid-template-columns:1fr}}
 body.tica-admin .tdb-priority{grid-template-columns:repeat(auto-fit,minmax(175px,1fr))!important;margin-bottom:14px}
 body.tica-admin .tdb-todo{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 30px;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid var(--line)}
-body.tica-admin .tdb-todo-h{margin-right:4px;padding-left:6px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tica-fg-tertiary)}
+body.tica-admin .tdb-todo-h{margin-right:4px;padding-left:6px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--tica-fg-tertiary)}
 body.tica-admin .tdb-todo a{display:inline-flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-radius:999px;background:var(--tint);color:var(--soft)!important;font-weight:600;font-size:13.5px;text-decoration:none!important;transition:background .15s,color .15s}
 body.tica-admin .tdb-todo a:hover{background:#EAF0FA;color:var(--indigo-2)!important}
 body.tica-admin .tdb-todo a b{min-width:26px;height:26px;padding:0 8px;border-radius:999px;display:inline-grid;place-items:center;background:#fff;color:var(--soft);font-size:12.5px;font-variant-numeric:tabular-nums}
@@ -940,7 +940,7 @@ body.tica-admin .tica-admin-account>summary:focus-visible{outline:2px solid var(
 body.tica-admin .tica-admin-account-avatar{
   position:relative;isolation:isolate;flex:0 0 42px;width:42px;height:42px;border-radius:12px;
   display:grid;place-items:center;background:var(--c-blue-soft);color:var(--c-blue);border:1px solid var(--c-blue-line);
-  font-weight:700;font-size:13px;line-height:1;letter-spacing:.02em
+  font-weight:600;font-size:13px;line-height:1;letter-spacing:.02em
 }
 body.tica-admin .tica-admin-account-avatar>span{grid-area:1/1}
 body.tica-admin .tica-admin-account-avatar>img{
@@ -954,7 +954,7 @@ body.tica-admin .tica-admin-account-copy{min-width:0;flex:1;display:grid;gap:3px
 body.tica-admin .tica-admin-account-copy strong,body.tica-admin .tica-admin-account-copy small{
   display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
 }
-body.tica-admin .tica-admin-account-copy strong{font-size:14px;line-height:1.25;font-weight:650;color:var(--c-ink)}
+body.tica-admin .tica-admin-account-copy strong{font-size:14px;line-height:1.25;font-weight:600;color:var(--c-ink)}
 body.tica-admin .tica-admin-account-copy small{font-size:12px;line-height:1.25;font-weight:500;color:var(--c-mute)}
 body.tica-admin .tica-admin-account-chevron{
   flex:0 0 auto;width:17px;height:17px;fill:none;stroke:var(--c-faint);stroke-width:1.8;
@@ -1003,7 +1003,7 @@ body.tica-admin .avatar-sm,body.tica-admin .avatar-lg{position:relative;overflow
 body.tica-admin .tica-admin-initial-avatar{
   width:100%;height:100%;min-width:32px;min-height:32px;display:grid;place-items:center;border-radius:50%;
   background:var(--c-blue-soft);color:var(--c-blue);border:1px solid var(--c-blue-line);
-  font-weight:700;font-size:13px;line-height:1;letter-spacing:.02em
+  font-weight:600;font-size:13px;line-height:1;letter-spacing:.02em
 }
 body.tica-admin .avatar-sm>.tica-admin-initial-avatar,body.tica-admin .avatar-lg>.tica-admin-initial-avatar{position:absolute;inset:0}
 body.tica-admin .avatar-sm>.avatar-img,body.tica-admin .avatar-lg>.avatar-img{position:absolute;z-index:1;inset:0;width:100%;height:100%;object-fit:cover}
@@ -1032,7 +1032,7 @@ body.tica-admin .tica-admin-sidebar-search-result{
   min-height:44px;padding:7px 9px;display:grid;align-content:center;gap:2px;border-radius:8px;
   color:var(--c-ink)!important;text-decoration:none!important
 }
-body.tica-admin .tica-admin-sidebar-search-result span{font-size:13.5px;font-weight:650;line-height:1.25}
+body.tica-admin .tica-admin-sidebar-search-result span{font-size:13.5px;font-weight:600;line-height:1.25}
 body.tica-admin .tica-admin-sidebar-search-result small{font-size:11.5px;line-height:1.25;color:var(--c-mute)}
 body.tica-admin .tica-admin-sidebar-search-result:hover,
 body.tica-admin .tica-admin-sidebar-search-result:focus-visible,
@@ -1041,7 +1041,7 @@ body.tica-admin .tica-admin-sidebar-search-result.is-active{
 }
 body.tica-admin .tica-admin-sidebar-search-empty{margin:0;padding:14px 10px;color:var(--c-mute);font-size:13px;text-align:center}
 body.tica-admin .sidebar .nav-section .text-section{
-  font-size:11.5px!important;font-weight:650!important;letter-spacing:0!important;text-transform:none!important;color:var(--c-mute)!important
+  font-size:11.5px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:var(--c-mute)!important
 }
 body.tica-admin .sidebar .nav>.nav-item>a{border-radius:9px!important}
 body.tica-admin .sidebar .nav>.nav-item>a:focus-visible,
@@ -1055,14 +1055,14 @@ body.tica-admin .sidebar .nav>.nav-item .badge{margin-left:auto}
 body.tica-admin .as-page{width:min(1180px,100%);margin:0 auto;padding:4px 0 44px}
 body.tica-admin .as-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin:0 0 30px}
 body.tica-admin .as-head>div{max-width:720px}
-body.tica-admin .as-head p{margin:0 0 6px;color:var(--c-blue);font-size:13px;font-weight:650}
+body.tica-admin .as-head p{margin:0 0 6px;color:var(--c-blue);font-size:13px;font-weight:600}
 body.tica-admin .as-head h1{margin:0;color:var(--c-ink);letter-spacing:-.035em}
 body.tica-admin .as-head span{display:block;margin-top:10px;color:var(--c-mute);font-size:15px;line-height:1.55}
-body.tica-admin .as-site{min-height:42px;padding:0 15px;display:inline-flex;align-items:center;gap:9px;border:1px solid var(--c-line);border-radius:10px;background:#fff;color:var(--c-text)!important;font-size:13.5px;font-weight:650;text-decoration:none!important;white-space:nowrap}
+body.tica-admin .as-site{min-height:42px;padding:0 15px;display:inline-flex;align-items:center;gap:9px;border:1px solid var(--c-line);border-radius:10px;background:#fff;color:var(--c-text)!important;font-size:13.5px;font-weight:600;text-decoration:none!important;white-space:nowrap}
 body.tica-admin .as-site:hover,body.tica-admin .as-site:focus-visible{border-color:var(--c-blue-line);color:var(--c-blue)!important;outline:none}
 body.tica-admin .as-section{padding:24px 0;border-top:1px solid var(--c-line)}
 body.tica-admin .as-section-head{display:grid;grid-template-columns:minmax(190px,260px) 1fr;align-items:baseline;gap:20px;margin-bottom:14px}
-body.tica-admin .as-section-head h2{margin:0;color:var(--c-ink);font-size:17px;font-weight:700;letter-spacing:-.01em}
+body.tica-admin .as-section-head h2{margin:0;color:var(--c-ink);font-size:17px;font-weight:600;letter-spacing:-.01em}
 body.tica-admin .as-section-head p{margin:0;color:var(--c-mute);font-size:13.5px}
 body.tica-admin .as-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 body.tica-admin .as-card{min-height:94px;padding:17px 18px;display:grid;grid-template-columns:38px 1fr 18px;align-items:center;gap:14px;border:1px solid var(--c-line);border-radius:13px;background:#fff;color:var(--c-text)!important;text-decoration:none!important;box-shadow:0 1px 2px rgba(18,33,58,.025);transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}
@@ -1088,7 +1088,7 @@ body.tica-admin .as-card--attention>i:first-child{border-color:var(--accent-300)
 .tw-brand-preview{display:block;width:min(220px,100%);height:72px;margin:8px 0 12px;padding:14px;object-fit:contain;border:1px solid #dbe3ef;border-radius:12px;background:#fff}
 .tw-brand-preview.dark{background:#0b2447}.tw-favicon-preview{display:block;width:52px;height:52px;margin:8px 0 12px;padding:6px;object-fit:contain;border:1px solid #dbe3ef;border-radius:12px;background:#fff}
 .tw-og-preview{display:block;width:min(420px,100%);aspect-ratio:1200/630;margin:8px 0 12px;object-fit:cover;border:1px solid #dbe3ef;border-radius:14px}
-.tw-colours{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.tw-colours label{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:10px;padding:14px;border:1px solid #dbe3ef;border-radius:13px;background:#fbfcff}.tw-colours label>span{grid-column:1/-1;font-weight:700;color:#17243a}.tw-colours input{width:44px;height:36px;padding:2px;border:0;background:transparent}.tw-colours code{color:#66758b}
+.tw-colours{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.tw-colours label{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:10px;padding:14px;border:1px solid #dbe3ef;border-radius:13px;background:#fbfcff}.tw-colours label>span{grid-column:1/-1;font-weight:600;color:#17243a}.tw-colours input{width:44px;height:36px;padding:2px;border:0;background:transparent}.tw-colours code{color:#66758b}
 .tw-index{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid #dbe3ef;border-radius:13px;background:#f8faff}.tw-index>span{display:grid;gap:3px}.tw-index small{color:var(--tica-fg-tertiary)}
 .tw-page-list{display:grid;gap:10px}.tw-page-list article{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 16px;border:1px solid #dbe3ef;border-radius:13px;background:#fff}.tw-page-list article>span{display:grid;gap:3px}.tw-page-list article small{color:var(--tica-fg-tertiary)}.tw-page-list article>div{display:flex;gap:8px}.tw-empty{padding:28px;text-align:center;border:1px dashed #cbd8ea;border-radius:14px;background:#f8faff}.tw-empty p{margin:6px 0 0;color:var(--tica-fg-tertiary)}
 .ta-list .tw-order{display:flex;gap:4px;margin-left:auto}.ta-list .tw-order button{display:grid;width:32px;height:32px;place-items:center;border:1px solid #dbe3ef;border-radius:9px;background:#fff;color:#52627a}.ta-list .tw-order button:hover{border-color:#b7c8e8;color:#2f5bd8}
@@ -1101,3 +1101,33 @@ body.tica-admin .selectgroup-button{color:var(--tica-fg-tertiary,#4f5e75)}
 body.tica-admin .text-warning{color:var(--tica-fg-accent,#a84e0e)!important}
 body.tica-admin code{color:#b0215f}
 body.tica-admin .required-mark{color:var(--tica-fg-accent,#a84e0e)}
+
+/* Calmer admin text: nothing heavier than semibold, and lighter UI labels. */
+body.tica-admin { --tica-weight-display: 600; --tica-weight-bold: 600; }
+body.tica-admin :is(h1, h2, h3, h4, h5, h6, .page-title, .card-title) { font-weight: 600 !important; }
+body.tica-admin :is(.table thead th, .btn, .badge, .nav-link, .dropdown-item, label) { font-weight: 500 !important; }
+body.tica-admin .sidebar .nav > .nav-item > a p { font-weight: 400 !important; }
+body.tica-admin .sidebar .nav > .nav-item.active > a p { font-weight: 500 !important; }
+
+/* Admin on phones: tighter page padding, wrapping headers, scrollable tables. */
+@media (max-width: 767.98px) {
+  body.tica-admin .main-panel .content .page-inner { padding: 16px 12px !important; }
+  body.tica-admin .page-header { flex-wrap: wrap; gap: 6px 12px; margin-bottom: 14px; }
+  body.tica-admin .page-header .page-title { margin-right: 0 !important; padding-right: 0 !important; border-right: 0 !important; font-size: 1.25rem !important; }
+  body.tica-admin .page-header .breadcrumbs { flex-wrap: wrap; margin-left: 0 !important; padding-left: 0 !important; border-left: 0 !important; }
+  body.tica-admin .card { border-radius: 12px; }
+  body.tica-admin .card-header,
+  body.tica-admin .card-body { padding: 14px !important; }
+  body.tica-admin .card-header .card-title { font-size: 1rem !important; }
+  body.tica-admin .card-header .float-right,
+  body.tica-admin .card-header .btn.float-right { float: none !important; margin: 8px 8px 0 0 !important; }
+  body.tica-admin .table-responsive { -webkit-overflow-scrolling: touch; }
+  body.tica-admin .table td,
+  body.tica-admin .table th { padding: 10px 12px !important; font-size: 13px; }
+  body.tica-admin .cd-chart-sum b { font-size: 22px; }
+  body.tica-admin .cd .cd-kpi-value { font-size: 1.25rem !important; }
+  body.tica-admin .modal-dialog { margin: 12px; }
+}
+@media (max-width: 400px) {
+  body.tica-admin .cd-kpis { grid-template-columns: minmax(0, 1fr); }
+}

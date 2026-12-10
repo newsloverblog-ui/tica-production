@@ -13,6 +13,7 @@
           <p>{{ __('Manage organizer access, verification and event ownership.') }}</p>
         </div>
         <div class="directory-header-actions">
+          <a class="directory-btn directory-btn--quiet" href="{{ route('admin.broadcast.index', ['audience' => 'organizers']) }}"><i class="far fa-paper-plane" aria-hidden="true"></i>{{ __('Message all organizers') }}</a>
           <a class="directory-btn directory-btn--primary" href="{{ route('admin.organizer_management.add_organizer') }}"><i class="fas fa-plus" aria-hidden="true"></i>{{ __('Add organizer') }}</a>
         </div>
       </header>

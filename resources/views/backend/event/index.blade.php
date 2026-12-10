@@ -1,293 +1,245 @@
 @extends('backend.layout')
 
+@section('style')
+  <link rel="stylesheet" href="{{ asset('assets/tica-ui/css/admin-events.css') }}?v={{ tica_asset_version('assets/tica-ui/css/admin-events.css') }}">
+@endsection
+
 @section('content')
-  <div class="page-header">
-    <h4 class="page-title">{{ __('Events') }}</h4>
-    <ul class="breadcrumbs">
-      <li class="nav-home">
-        <a href="{{ route('admin.dashboard') }}">
-          <i class="flaticon-home"></i>
+  @php
+    $archivedView = request()->boolean('archived');
+    $typeFilter = request()->input('event_type');
+    $langCode = request()->input('language', $language->code);
+    $now = now();
+  @endphp
+
+  <div class="admin-events">
+    <header class="admin-events__header">
+      <div>
+        <h1>{{ $archivedView ? __('Archived events') : __('Events') }}</h1>
+        <p>{{ __('See which events are live on the website, and change status, featuring or details in one place.') }}</p>
+      </div>
+      <div class="admin-events__header-actions">
+        <a href="{{ route('admin.event_cancellations.index') }}" class="ae-btn ae-btn--quiet">
+          <i class="fas fa-ban" aria-hidden="true"></i>{{ __('Cancellations') }}
         </a>
-      </li>
-      <li class="separator">
-        <i class="flaticon-right-arrow"></i>
-      </li>
-      <li class="nav-item">
-        <a href="#">{{ __('Events Management') }}</a>
-      </li>
-      @if (!request()->filled('event_type'))
-        <li class="separator">
-          <i class="flaticon-right-arrow"></i>
-        </li>
-        <li class="nav-item">
-          <a
-            href="{{ route('admin.event_management.event', ['language' => $defaultLang->code]) }}">{{ __('All Events') }}</a>
-        </li>
-      @endif
-      @if (request()->filled('event_type') && request()->input('event_type') == 'venue')
-        <li class="separator">
-          <i class="flaticon-right-arrow"></i>
-        </li>
-        <li class="nav-item">
-          <a href="#">{{ __('Venue Events') }}</a>
-        </li>
-      @endif
-      @if (request()->filled('event_type') && request()->input('event_type') == 'online')
-        <li class="separator">
-          <i class="flaticon-right-arrow"></i>
-        </li>
-        <li class="nav-item">
-          <a href="#">{{ __('Online Events') }}</a>
-        </li>
-      @endif
-    </ul>
-  </div>
-
-  <div class="row">
-    <div class="col-md-12">
-      <div class="card">
-        <div class="card-header">
-          <div class="row">
-            <div class="col-lg-4">
-              <div class="card-title d-inline-block">
-                {{ __('Events') . ' (' . $language->name . ' ' . __('Language') . ')' }}
-              </div>
-            </div>
-
-            <div class="col-lg-3">
-              @if (!empty($langs))
-                <select name="language" class="form-control"
-                  onchange="window.location='{{ url()->current() . '?language=' }}' + this.value+'&event_type='+'{{ request()->input('event_type') }}'">
-                  <option selected disabled>{{ __('Select a Language') }}</option>
-                  @foreach ($langs as $lang)
-                    <option value="{{ $lang->code }}"
-                      {{ $lang->code == request()->input('language') ? 'selected' : '' }}>
-                      {{ $lang->name }}
-                    </option>
-                  @endforeach
-                </select>
-              @endif
-            </div>
-
-            <div class="col-lg-4 offset-lg-1 mt-2 mt-lg-0">
-
-              <a href="{{ request()->fullUrlWithQuery(['archived' => request()->boolean('archived') ? 0 : 1, 'page' => 1]) }}"
-                class="btn btn-secondary btn-sm float-right ml-2">
-                {{ request()->boolean('archived') ? __('All events') : __('Archived') }}
-              </a>
-
-              <a href="{{ route('admin.event_cancellations.index') }}" class="btn btn-outline-danger btn-sm float-right ml-2">
-                {{ __('Cancellations') }}
-              </a>
-
-              <div class="dropdown">
-                <button class="btn btn-secondary dropdown-toggle btn-sm float-right" type="button"
-                  id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                  {{ __('Add Event') }}
-                </button>
-
-                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                  <a href="{{ route('add.event.event', ['type' => 'online']) }}" class="dropdown-item">
-                    {{ __('Online Event') }}
-                  </a>
-
-                  <a href="{{ route('add.event.event', ['type' => 'venue']) }}" class="dropdown-item">
-                    {{ __('Venue Event') }}
-                  </a>
-                </div>
-              </div>
-
-              <button class="btn btn-warning btn-sm float-right mr-2 d-none bulk-delete"
-                data-action="delete-event"
-                data-href="{{ route('admin.event_management.bulk_delete_event') }}">
-                <i class="fas fa-trash"></i> {{ __('Delete selected') }}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="card-body">
-          <div class="row">
-            <div class="col-lg-12">
-
-              @if ($errors->any())
-                <div class="alert alert-warning" role="alert">{{ $errors->first() }}</div>
-              @endif
-
-              <div class="float-right">
-                <div class="form-group">
-                  <form action="" method="get">
-                    <input type="hidden" name="archived" value="{{ (int) request()->boolean('archived') }}">
-                    <input type="hidden" name="language" value="{{ request()->input('language') }}" class="hidden">
-                    <input type="text" name="title" value="{{ request()->input('title') }}" name="name"
-                      placeholder="Enter Event Name" class="form-control">
-                  </form>
-                </div>
-              </div>
-
-              @if (count($events) == 0)
-                <h3 class="text-center mt-2">{{ __('NO EVENT CONTENT FOUND FOR ') . $language->name . '!' }}</h3>
-              @else
-                <div class="table-responsive">
-                  <table class="table table-striped mt-3">
-                    <thead>
-                      <tr>
-                        <th scope="col">
-                          <input type="checkbox" class="bulk-check" data-val="all">
-                        </th>
-                        <th scope="col" width="30%">{{ __('Title') }}</th>
-                        <th scope="col">{{ __('Organizer') }}</th>
-                        <th scope="col">{{ __('Type') }}</th>
-                        <th scope="col">{{ __('Category') }}</th>
-                        <th scope="col">{{ __('Ticket') }}</th>
-                        <th scope="col">{{ __('Status') }}</th>
-                        <th scope="col">{{ __('Lifecycle') }}</th>
-                        <th scope="col">{{ __('Featured') }}</th>
-                        <th scope="col">{{ __('Actions') }}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      @foreach ($events as $event)
-                        <tr>
-                          <td>
-                            @unless ($event->isArchived())
-                              <input type="checkbox" class="bulk-check" data-val="{{ $event->id }}">
-                            @endunless
-                          </td>
-                          <td width="20%">
-                            <a target="_blank"
-                              href="{{ route('admin.event.preview', ['slug' => $event->slug, 'id' => $event->id]) }}">{{ strlen($event->title) > 30 ? mb_substr($event->title, 0, 30, 'UTF-8') . '....' : $event->title }}</a>
-                          </td>
-                          <td>
-                            @if ($event->organizer)
-                              <a target="_blank"
-                                href="{{ route('admin.organizer_management.organizer_details', ['id' => $event->organizer_id, 'language' => $defaultLang->code]) }}">
-                                {{ strlen($event->organizer->username) > 20 ? mb_substr($event->organizer->username, 0, 20, 'UTF-8') . '....' : $event->organizer->username }}</a>
-                            @else
-                              <span class="badge badge-success">{{ __('Admin') }}</span>
-                            @endif
-                          </td>
-                          <td>
-                            {{ ucfirst($event->event_type) }}
-                          </td>
-                          <td>
-                            {{ $event->category }}
-                          </td>
-                          <td>
-                            @if ($event->event_type == 'venue')
-                              <a href="{{ route('admin.event.ticket', ['language' => request()->input('language'), 'event_id' => $event->id, 'event_type' => $event->event_type]) }}"
-                                class="btn btn-success btn-sm">{{ __('Manage') }}</a>
-                            @endif
-                          </td>
-                          <td>
-                            <form id="statusForm-{{ $event->id }}" class="d-inline-block"
-                              action="{{ route('admin.event_management.event.event_status', ['id' => $event->id, 'language' => request()->input('language')]) }}"
-                              method="post">
-
-                              @csrf
-                              <select
-                                class="form-control form-control-sm {{ $event->status == 0 ? 'bg-warning text-dark' : 'bg-primary' }}"
-                                name="status"
-                                @disabled(($event->lifecycle_status ?: 'scheduled') !== 'scheduled')
-                                onchange="document.getElementById('statusForm-{{ $event->id }}').submit()">
-                                <option value="1" {{ $event->status == 1 ? 'selected' : '' }}>
-                                  {{ __('Active') }}
-                                </option>
-                                <option value="0" {{ $event->status == 0 ? 'selected' : '' }}>
-                                  {{ __('Deactive') }}
-                                </option>
-                              </select>
-                            </form>
-                          </td>
-                          <td>
-                            @php
-                              $lifecycle = $event->isArchived() ? 'archived' : ($event->lifecycle_status ?: 'scheduled');
-                              $lifecycleBadge = match ($lifecycle) {
-                                'cancelled' => 'danger',
-                                'cancellation_pending' => 'warning',
-                                'archived' => 'secondary',
-                                default => 'success',
-                              };
-                            @endphp
-                            <span class="badge badge-{{ $lifecycleBadge }}">{{ str_replace('_', ' ', ucfirst($lifecycle)) }}</span>
-                          </td>
-                          <td>
-
-                            <form id="featuredForm-{{ $event->id }}" class="d-inline-block"
-                              action="{{ route('admin.event_management.event.update_featured', ['id' => $event->id]) }}"
-                              method="post">
-
-                              @csrf
-                              <select
-                                class="form-control form-control-sm {{ $event->is_featured == 'yes' ? 'bg-success' : 'bg-danger' }}"
-                                name="is_featured"
-                                onchange="document.getElementById('featuredForm-{{ $event->id }}').submit()">
-                                <option value="yes" {{ $event->is_featured == 'yes' ? 'selected' : '' }}>
-                                  {{ __('Yes') }}
-                                </option>
-                                <option value="no" {{ $event->is_featured == 'no' ? 'selected' : '' }}>
-                                  {{ __('No') }}
-                                </option>
-                              </select>
-                            </form>
-                          </td>
-                          <td>
-                            @unless ($event->isArchived())
-                              <div class="dropdown">
-                                <button class="btn btn-secondary dropdown-toggle btn-sm" type="button"
-                                  id="eventActions-{{ $event->id }}" data-toggle="dropdown" aria-haspopup="true"
-                                  aria-expanded="false">
-                                  {{ __('Select') }}
-                                </button>
-
-                                <div class="dropdown-menu" aria-labelledby="eventActions-{{ $event->id }}">
-                                  <a href="{{ route('admin.event_builder.edit', ['id' => $event->id]) }}"
-                                    class="dropdown-item">
-                                    {{ __('Edit') }}
-                                  </a>
-
-                                  @if (in_array($event->lifecycle_status ?: 'scheduled', ['scheduled', 'cancellation_pending'], true))
-                                    <button type="button" class="dropdown-item text-danger" data-toggle="modal"
-                                      data-target="#cancelEventModal-{{ $event->id }}">
-                                      {{ __('Cancel event') }}
-                                    </button>
-                                  @endif
-
-                                  <form class="deleteForm d-block"
-                                    action="{{ route('admin.event_management.delete_event', ['id' => $event->id]) }}"
-                                    method="post">
-
-                                    @csrf
-                                    <button type="submit" class="btn btn-sm deleteBtn" data-action="delete-event">
-                                      {{ __('Delete event') }}
-                                    </button>
-                                  </form>
-                                </div>
-                              </div>
-                            @endunless
-                          </td>
-                        </tr>
-                      @endforeach
-                    </tbody>
-                  </table>
-                </div>
-
-                @foreach ($events as $event)
-                  @if (in_array($event->lifecycle_status ?: 'scheduled', ['scheduled', 'cancellation_pending'], true))
-                    @include('shared.event-cancellation-dialog', ['cancelUrl' => route('admin.event_cancellations.store', $event->id)])
-                  @endif
-                @endforeach
-              @endif
-            </div>
-          </div>
-        </div>
-
-        <div class="card-footer text-center">
-          <div class="d-inline-block mt-3">
-            {{ $events->withQueryString()->links() }}
+        <div class="dropdown">
+          <button class="ae-btn ae-btn--primary" type="button" id="addEventMenu" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            <i class="fas fa-plus" aria-hidden="true"></i>{{ __('Add event') }}
+          </button>
+          <div class="dropdown-menu dropdown-menu-right ae-menu" aria-labelledby="addEventMenu">
+            <a href="{{ route('add.event.event', ['type' => 'venue']) }}" class="dropdown-item"><i class="fas fa-map-marker-alt" aria-hidden="true"></i>{{ __('Venue event') }}</a>
+            <a href="{{ route('add.event.event', ['type' => 'online']) }}" class="dropdown-item"><i class="fas fa-video" aria-hidden="true"></i>{{ __('Online event') }}</a>
           </div>
         </div>
       </div>
-    </div>
+    </header>
+
+    @unless ($archivedView)
+      <div class="admin-events__stats" aria-label="{{ __('Event summary') }}">
+        <article><span>{{ __('All events') }}</span><strong>{{ number_format($summary['total']) }}</strong></article>
+        <article><span>{{ __('Active') }}</span><strong>{{ number_format($summary['active']) }}</strong></article>
+        <article><span>{{ __('Active and upcoming') }}</span><strong>{{ number_format($summary['upcoming']) }}</strong></article>
+        <article><span>{{ __('Featured') }}</span><strong>{{ number_format($summary['featured']) }}</strong></article>
+      </div>
+    @endunless
+
+    @if ($errors->any())
+      <div class="admin-events__alert" role="alert"><i class="fas fa-exclamation-circle" aria-hidden="true"></i>{{ $errors->first() }}</div>
+    @endif
+
+    <section class="admin-events__surface">
+      <div class="admin-events__toolbar">
+        <nav class="ae-tabs" aria-label="{{ __('Event type') }}">
+          @foreach ([null => __('All'), 'venue' => __('Venue'), 'online' => __('Online')] as $value => $label)
+            <a href="{{ route('admin.event_management.event', array_filter(['language' => $langCode, 'event_type' => $value ?: null, 'archived' => $archivedView ? 1 : null, 'title' => request('title')])) }}"
+              @class(['is-active' => (string) $typeFilter === (string) $value])>{{ $label }}</a>
+          @endforeach
+        </nav>
+
+        <form class="ae-search" action="" method="get" role="search">
+          <input type="hidden" name="archived" value="{{ (int) $archivedView }}">
+          <input type="hidden" name="language" value="{{ $langCode }}">
+          @if ($typeFilter)<input type="hidden" name="event_type" value="{{ $typeFilter }}">@endif
+          <i class="fas fa-search" aria-hidden="true"></i>
+          <input type="search" name="title" value="{{ request()->input('title') }}" placeholder="{{ __('Search events') }}" aria-label="{{ __('Search events') }}">
+        </form>
+
+        <div class="ae-toolbar-end">
+          @if (!empty($langs) && count($langs) > 1)
+            <select class="ae-select" aria-label="{{ __('Language') }}"
+              onchange="window.location='{{ url()->current() . '?language=' }}' + this.value + '&event_type={{ $typeFilter }}'">
+              @foreach ($langs as $lang)
+                <option value="{{ $lang->code }}" @selected($lang->code == $langCode)>{{ $lang->name }}</option>
+              @endforeach
+            </select>
+          @endif
+          <a href="{{ request()->fullUrlWithQuery(['archived' => $archivedView ? 0 : 1, 'page' => 1]) }}" class="ae-btn ae-btn--quiet ae-btn--sm">
+            <i class="fas fa-{{ $archivedView ? 'calendar-alt' : 'archive' }}" aria-hidden="true"></i>{{ $archivedView ? __('Current events') : __('Archived') }}
+          </a>
+          <button class="ae-btn ae-btn--danger ae-btn--sm d-none bulk-delete" data-action="delete-event"
+            data-href="{{ route('admin.event_management.bulk_delete_event') }}">
+            <i class="fas fa-trash" aria-hidden="true"></i>{{ __('Delete selected') }}
+          </button>
+        </div>
+      </div>
+
+      @if (count($events) == 0)
+        <div class="admin-events__empty">
+          <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+          <strong>{{ __('No events found') }}</strong>
+          <span>{{ request('title') ? __('Try a different search.') : __('Events you or organisers create will show here.') }}</span>
+        </div>
+      @else
+        <div class="admin-events__list" role="list">
+          <div class="ae-row ae-row--head" aria-hidden="true">
+            <span><input type="checkbox" class="bulk-check" data-val="all" aria-label="{{ __('Select all events') }}"></span>
+            <span>{{ __('Event') }}</span>
+            <span>{{ __('On the website') }}</span>
+            <span>{{ __('Status') }}</span>
+            <span>{{ __('Featured') }}</span>
+            <span></span>
+          </div>
+
+          @foreach ($events as $event)
+            @php
+              $lifecycle = $event->isArchived() ? 'archived' : ($event->lifecycle_status ?: 'scheduled');
+              $endsAt = $event->end_date_time ? \Illuminate\Support\Carbon::parse($event->end_date_time) : null;
+              $startsAt = $event->start_date ? \Illuminate\Support\Carbon::parse(trim($event->start_date . ' ' . ($event->start_time ?? ''))) : null;
+              $visibility = $event->visibility ?: 'public';
+              // The same checks the public event list uses, so admins can see why an event is not showing.
+              [$liveState, $liveLabel, $liveHint] = match (true) {
+                $lifecycle === 'archived' => ['muted', __('Archived'), __('Deleted events stay here with their records.')],
+                $lifecycle === 'cancelled' => ['danger', __('Cancelled'), __('Buyers see a cancellation notice.')],
+                $lifecycle === 'cancellation_pending' => ['warning', __('Cancelling'), __('Refunds are being processed.')],
+                (int) $event->status !== 1 => ['muted', __('Hidden'), __('Inactive. Turn on Status to publish it.')],
+                $endsAt && $endsAt->lt($now) => ['muted', __('Ended'), __('Finished :date', ['date' => $endsAt->format('j M Y')])],
+                $visibility !== 'public' => ['info', __('Link only'), __('Visibility is :v, so it is not listed.', ['v' => $visibility])],
+                default => ['live', __('Live'), __('Listed on the website.')],
+              };
+              $canToggle = $lifecycle === 'scheduled';
+              $thumb = \App\Support\PublicImage::flyer($event->thumbnail);
+            @endphp
+            <div class="ae-row" role="listitem">
+              <span class="ae-check">
+                @unless ($event->isArchived())
+                  <input type="checkbox" class="bulk-check" data-val="{{ $event->id }}" aria-label="{{ __('Select :title', ['title' => $event->title]) }}">
+                @endunless
+              </span>
+
+              <div class="ae-event">
+                <span class="ae-thumb">
+                  @if ($thumb)<img src="{{ $thumb }}" alt="" loading="lazy">@else<i class="fas fa-image" aria-hidden="true"></i>@endif
+                </span>
+                <div class="ae-event__text">
+                  <a class="ae-event__title" target="_blank" rel="noopener"
+                    href="{{ route('admin.event.preview', ['slug' => $event->slug, 'id' => $event->id]) }}">{{ $event->title }}</a>
+                  <div class="ae-meta">
+                    @if ($startsAt)<span><i class="far fa-calendar" aria-hidden="true"></i>{{ $startsAt->format($event->start_time ? 'j M Y, g:i a' : 'j M Y') }}</span>@endif
+                    <span><i class="fas fa-{{ $event->event_type === 'online' ? 'video' : 'map-marker-alt' }}" aria-hidden="true"></i>{{ $event->event_type === 'online' ? __('Online') : __('Venue') }}</span>
+                    @if ($event->category)<span>{{ $event->category }}</span>@endif
+                  </div>
+                  <div class="ae-meta ae-meta--owner">
+                    @if ($event->organizer)
+                      <a target="_blank" href="{{ route('admin.organizer_management.organizer_details', ['id' => $event->organizer_id, 'language' => $defaultLang->code]) }}">
+                        <i class="far fa-user" aria-hidden="true"></i>{{ $event->organizer->username }}</a>
+                    @else
+                      <span><i class="fas fa-shield-alt" aria-hidden="true"></i>{{ __('Created by admin') }}</span>
+                    @endif
+                  </div>
+                </div>
+              </div>
+
+              <div class="ae-cell ae-cell--live" data-label="{{ __('On the website') }}">
+                <span class="ae-live ae-live--{{ $liveState }}">{{ $liveLabel }}</span>
+                <small class="ae-hint">{{ $liveHint }}</small>
+              </div>
+
+              <div class="ae-cell ae-cell--status" data-label="{{ __('Status') }}">
+                @if ($canToggle)
+                  <form action="{{ route('admin.event_management.event.event_status', ['id' => $event->id, 'language' => $langCode]) }}" method="post">
+                    @csrf
+                    <input type="hidden" name="status" value="{{ (int) $event->status === 1 ? 0 : 1 }}">
+                    <button type="submit" class="ae-switch {{ (int) $event->status === 1 ? 'is-on' : '' }}" role="switch"
+                      aria-checked="{{ (int) $event->status === 1 ? 'true' : 'false' }}"
+                      title="{{ (int) $event->status === 1 ? __('Click to deactivate') : __('Click to activate') }}">
+                      <span class="ae-switch__track"><span class="ae-switch__dot"></span></span>
+                      <span class="ae-switch__label">{{ (int) $event->status === 1 ? __('Active') : __('Inactive') }}</span>
+                    </button>
+                  </form>
+                @else
+                  <span class="ae-switch is-locked" title="{{ __('Cancelled and archived events cannot be reactivated.') }}">
+                    <span class="ae-switch__track"><span class="ae-switch__dot"></span></span>
+                    <span class="ae-switch__label">{{ __('Locked') }}</span>
+                  </span>
+                @endif
+              </div>
+
+              <div class="ae-cell ae-cell--featured" data-label="{{ __('Featured') }}">
+                <form action="{{ route('admin.event_management.event.update_featured', ['id' => $event->id]) }}" method="post">
+                  @csrf
+                  <input type="hidden" name="is_featured" value="{{ $event->is_featured === 'yes' ? 'no' : 'yes' }}">
+                  <button type="submit" class="ae-star {{ $event->is_featured === 'yes' ? 'is-on' : '' }}"
+                    aria-pressed="{{ $event->is_featured === 'yes' ? 'true' : 'false' }}"
+                    title="{{ $event->is_featured === 'yes' ? __('Remove from featured') : __('Feature on the home page') }}">
+                    <i class="{{ $event->is_featured === 'yes' ? 'fas' : 'far' }} fa-star" aria-hidden="true"></i>
+                    <span>{{ $event->is_featured === 'yes' ? __('Featured') : __('Feature') }}</span>
+                  </button>
+                </form>
+              </div>
+
+              <div class="ae-actions">
+                @unless ($event->isArchived())
+                  <a class="ae-icon-btn" href="{{ route('admin.event_builder.edit', ['id' => $event->id]) }}" title="{{ __('Edit event') }}">
+                    <i class="fas fa-pen" aria-hidden="true"></i><span>{{ __('Edit') }}</span>
+                  </a>
+                  @if ($event->event_type == 'venue')
+                    <a class="ae-icon-btn" href="{{ route('admin.event.ticket', ['language' => $langCode, 'event_id' => $event->id, 'event_type' => $event->event_type]) }}" title="{{ __('Manage tickets') }}">
+                      <i class="fas fa-ticket-alt" aria-hidden="true"></i><span>{{ __('Tickets') }}</span>
+                    </a>
+                  @endif
+                  <div class="dropdown">
+                    <button class="ae-icon-btn ae-icon-btn--more" type="button" id="eventActions-{{ $event->id }}" data-toggle="dropdown"
+                      aria-haspopup="true" aria-expanded="false" aria-label="{{ __('More actions for :title', ['title' => $event->title]) }}">
+                      <i class="fas fa-ellipsis-h" aria-hidden="true"></i>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-right ae-menu" aria-labelledby="eventActions-{{ $event->id }}">
+                      <a class="dropdown-item" target="_blank" rel="noopener" href="{{ route('admin.event.preview', ['slug' => $event->slug, 'id' => $event->id]) }}">
+                        <i class="fas fa-external-link-alt" aria-hidden="true"></i>{{ __('Preview page') }}
+                      </a>
+                      @if (in_array($lifecycle, ['scheduled', 'cancellation_pending'], true))
+                        <div class="dropdown-divider"></div>
+                        <button type="button" class="dropdown-item text-danger" data-toggle="modal" data-target="#cancelEventModal-{{ $event->id }}">
+                          <i class="fas fa-ban" aria-hidden="true"></i>{{ __('Cancel event') }}
+                        </button>
+                      @endif
+                      <form class="deleteForm" action="{{ route('admin.event_management.delete_event', ['id' => $event->id]) }}" method="post">
+                        @csrf
+                        <button type="submit" class="dropdown-item text-danger deleteBtn" data-action="delete-event">
+                          <i class="fas fa-trash-alt" aria-hidden="true"></i>{{ __('Delete event') }}
+                        </button>
+                      </form>
+                    </div>
+                  </div>
+                @else
+                  <a class="ae-icon-btn" target="_blank" rel="noopener" href="{{ route('admin.event.preview', ['slug' => $event->slug, 'id' => $event->id]) }}" title="{{ __('Preview') }}">
+                    <i class="fas fa-eye" aria-hidden="true"></i><span>{{ __('View') }}</span>
+                  </a>
+                @endunless
+              </div>
+            </div>
+          @endforeach
+        </div>
+
+        @foreach ($events as $event)
+          @if (!$event->isArchived() && in_array($event->lifecycle_status ?: 'scheduled', ['scheduled', 'cancellation_pending'], true))
+            @include('shared.event-cancellation-dialog', ['cancelUrl' => route('admin.event_cancellations.store', $event->id)])
+          @endif
+        @endforeach
+      @endif
+
+      @if ($events->hasPages())
+        <div class="admin-events__footer">{{ $events->withQueryString()->links() }}</div>
+      @endif
+    </section>
   </div>
 @endsection
