@@ -7330,3 +7330,5 @@ html body .page[data-page=home] #spot-link:hover {
 .page[data-page=home] .band #home-wall .hcard .flyer>.p{position:absolute!important;inset:0;height:100%!important}
 .page[data-page=home] .band #home-wall .hcard .flyer img{object-fit:cover!important}
 @media (max-width:600px){.page[data-page=home] .band #home-wall .hcard .flyer{aspect-ratio:16/10!important}}
+.page[data-page=home] .spot--v2 .spot-tag,.page[data-page=home] .hcard .hcard-tag{background:#fff!important;color:var(--hs-ink,#0B2447)!important}
+html body .page[data-page=home] .spot--v2 .spot-kicker{font-size:11px!important}
