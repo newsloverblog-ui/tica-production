@@ -7388,10 +7388,16 @@ html body .page[data-page=home] .band #home-wall.grid4 .cardbody h3{display:bloc
   .page[data-page=home] .spot--v2 .spot-live{margin-top:4px!important;gap:6px!important}
   .page[data-page=home] .spot--v2 #spot-cd .cdf,.page[data-page=home] .spot--v2 .spot-live .stk:not([hidden]){padding:4px 10px!important;font-size:12.5px!important}
   .page[data-page=home] .spot--v2 #spot-cd .cdf svg,.page[data-page=home] .spot--v2 .spot-live .stk::before{width:15px!important;height:15px!important}
-  html body .page[data-page=home] .spot--v2 .spot-side{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;grid-template-areas:"from nav" "price link"!important;align-items:center!important;gap:2px 12px!important;padding:12px 16px 16px!important;border:0!important}
+  html body .page[data-page=home] .spot--v2 .spot-side{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;grid-template-areas:"from link" "price link"!important;align-items:center!important;gap:2px 12px!important;padding:12px 16px 16px!important;border:0!important}
   html body .page[data-page=home] .spot--v2 .spot-from{grid-area:from!important;margin:0!important;font-size:13px!important}
   html body .page[data-page=home] .spot--v2 #spot-price{grid-area:price!important;margin:0!important;font-size:24px!important}
   html body .page[data-page=home] .spot--v2 #spot-link{grid-area:link!important;width:auto!important;min-height:44px!important;margin:0!important;padding:0 20px!important}
-  html body .page[data-page=home] .spot--v2 .spot-nav:not([hidden]){grid-area:nav!important;justify-self:end!important;display:flex!important;width:auto!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important;gap:6px!important;font-size:12px!important}
-  html body .page[data-page=home] .spot--v2 .spot-nav button{width:30px!important;height:30px!important}
+  /* pager sits on the photo (top right) so it needs no row of its own */
+  html body .page[data-page=home] .spot--v2 .spot-side{position:static!important}
+  html body .page[data-page=home] .spot--v2 .spot-nav:not([hidden]){grid-area:auto!important;grid-row:auto!important;grid-column:auto!important;position:absolute!important;top:12px!important;right:12px!important;bottom:auto!important;left:auto!important;z-index:3;display:flex!important;align-items:center;width:auto!important;min-height:0!important;margin:0!important;padding:3px!important;border:0!important;border-radius:999px!important;background:rgba(255,255,255,.95)!important;gap:2px!important;color:var(--hs-ink,#0B2447)!important;font-size:12px!important;font-weight:600;box-shadow:0 2px 8px rgba(11,36,71,.18)}
+  html body .page[data-page=home] .spot--v2 .spot-nav button{width:28px!important;height:28px!important;min-height:0!important;border:0!important;background:transparent!important}
+  html body .page[data-page=home] .spot--v2 .spot-nav #spot-count{padding:0 2px}
+  html body .page[data-page=home] .spot--v2 .spot-live{flex-direction:row!important;flex-wrap:wrap!important;justify-content:flex-start!important;align-items:center!important}
+  html body .page[data-page=home] .spot--v2 .spot-body{min-height:0!important;height:auto!important;justify-content:flex-start!important}
+  html body .page[data-page=home] .spot--v2 .spot-side{margin-top:12px!important;border-top:1px solid var(--hs-line,#E2E8F1)!important}
 }
