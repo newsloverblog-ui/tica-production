@@ -7607,3 +7607,18 @@ html body .site-nav .logo img{width:auto!important;aspect-ratio:66/40!important;
 
 /* Featured event card: brand orange border */
 html body .page[data-page=home] .spot.spot--v2{border:2px solid var(--accent-500,#E39A55)!important}
+
+/* Featured card: thin brand border, and on phones and tablets it overlaps the
+   bottom of the hero the same way it does on desktop. */
+html body .page[data-page=home] .spot.spot--v2{border:1px solid var(--accent-500,#E39A55)!important}
+@media (max-width:1100px){
+  html body .page[data-page=home] .spot-wrap{position:relative!important;z-index:3!important}
+}
+@media (max-width:600px){
+  html body .page[data-page=home] .h-in{min-height:500px!important;padding:48px 0 104px!important}
+  html body .page[data-page=home] .spot-wrap{margin-top:-64px!important}
+}
+@media (min-width:601px) and (max-width:1100px){
+  html body .page[data-page=home] .h-in{padding-bottom:120px!important}
+  html body .page[data-page=home] .spot-wrap{margin-top:-72px!important}
+}
