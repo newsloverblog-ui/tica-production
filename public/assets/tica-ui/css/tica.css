@@ -7352,3 +7352,23 @@ html body .page[data-page=home] .spot--v2 .spot-kicker{font-size:11px!important}
 .page[data-page=home] .home-categories .moods .catc i svg{width:20px!important;height:20px!important}
 .page[data-page=home] .home-categories .moods .catc b{font-size:16px!important}
 @media (max-width:600px){.page[data-page=home] .spot--v2 .spot-media{aspect-ratio:16/9!important}.page[data-page=home] .home-categories .moods .catc{padding:14px!important}}
+
+/* Event page: Hosted by card */
+.hostcard{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 22px;border-radius:16px;background:#F5F7FB}
+.hostcard .host{min-width:0;gap:16px}
+.hostcard .host i{flex:none;width:52px;height:52px;border-radius:50%;background:var(--tica-blue,#2E4FD8);color:#fff;font-size:20px;font-weight:700}
+.hostcard .host-id{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hostcard .host-name{display:inline-flex;align-items:center;gap:8px;color:#0B2447;font-size:18px;font-weight:650;overflow-wrap:anywhere}
+.hostcard .host-name svg{flex:none;width:18px;height:18px}
+.hostcard .host-name svg circle{fill:none}
+.hostcard .host-name svg path{stroke:#2E4FD8;stroke-width:2.4}
+.hostcard .host-id small{color:var(--tica-fg-secondary,#4A5568);font-size:14px;font-weight:500}
+.hostcard .host-contact{flex:none;min-height:48px;padding:0 22px;border-radius:12px;background:#fff;color:#0B2447;font-size:16px;font-weight:600;white-space:nowrap}
+.host-report{margin:14px 0 0}
+.host-report a.rep{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--tica-fg-secondary,#4A5568);font-size:15px;font-weight:500;text-decoration:none}
+.host-report a.rep:hover{color:#0B2447;text-decoration:underline;text-underline-offset:3px}
+.host-report svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:600px){
+  .hostcard{flex-direction:column;align-items:stretch;padding:18px}
+  .hostcard .host-contact{justify-content:center;width:100%}
+}
