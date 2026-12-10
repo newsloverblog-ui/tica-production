@@ -129,7 +129,6 @@
 @endverbatim
   <div class="org"{!! $tsOff('organisers') !!}><div class="wrap org-in">
     <div class="org-copy">
-      <p class="h-kicker h-kicker--warm">For organisers</p>
       <h2 class="display{{ count($tsOrganizerTitleLines) === 2 ? ' org-title--split' : '' }}">
         @foreach ($tsOrganizerTitleLines as $tsOrganizerTitleLine)
           <span>{{ trim($tsOrganizerTitleLine) }}</span>
@@ -160,11 +159,11 @@
   <!-- E-ticket -->
 @endverbatim
   <div class="wrap h-sec tk"{!! $tsOff('eticket') !!}>
-    <div class="tk-art tk-art--single" aria-hidden="true">
-      <img loading="lazy" decoding="async" src="/assets/tica-ui/img/event-phone-concert-pexels-v3.webp" width="1200" height="1800" alt="">
+    <div class="tk-art duo-art" aria-hidden="true">
+      <div class="da-main tk-entry-main"><img loading="lazy" decoding="async" src="/assets/tica-ui/img/event-phone-concert-pexels-v3.webp" width="1200" height="1800" alt=""></div>
+      <div class="da-sub tk-entry-detail"><img loading="lazy" decoding="async" src="/assets/tica-ui/img/event-ticket-check-pexels-v1.webp" width="900" height="1350" alt=""></div>
     </div>
     <div class="tk-copy">
-      <p class="h-kicker">For ticket buyers</p>
       <h2 class="display">@foreach ($tsEticketTitleLines as $tsEticketTitleLine)<span>{{ $tsEticketTitleLine }}</span>@endforeach</h2>
       @if ($tsHome['eticket_steps'])<ol class="tk-steps">@foreach ($tsHome['eticket_steps'] as $tsP)
         <li><b>{{ $tsP['title'] }}</b>@if ($tsP['text'])<span>{{ $tsP['text'] }}</span>@endif</li>@endforeach

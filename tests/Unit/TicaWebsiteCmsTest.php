@@ -116,10 +116,10 @@ class TicaWebsiteCmsTest extends TestCase
         $home = file_get_contents(resource_path('views/tica-ui/pages/home.blade.php'));
         $styles = file_get_contents(public_path('assets/tica-ui/css/tica.css'));
 
-        // The ticket-buyer section shows one photo since the Dec 2026 redesign.
-        $this->assertStringContainsString('event-phone-concert-pexels-v3.webp', $home);
-        $this->assertStringContainsString('tk-art tk-art--single', $home);
-        $this->assertFileExists(public_path('assets/tica-ui/img/event-phone-concert-pexels-v3.webp'));
+        foreach (['event-phone-concert-pexels-v3.webp', 'event-ticket-check-pexels-v1.webp'] as $asset) {
+            $this->assertStringContainsString($asset, $home);
+            $this->assertFileExists(public_path("assets/tica-ui/img/{$asset}"));
+        }
 
         $this->assertStringNotContainsString('tk-pass-qr', $home);
         $this->assertStringNotContainsString('Ticket ready', $home);
