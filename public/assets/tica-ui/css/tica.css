@@ -7580,3 +7580,27 @@ html body .rows .row .flyer .p>:is(b,em,strong,small){display:none!important}
   html body .page[data-page=home] .spot--v2 #spot-price{font-size:20px!important}
   html body .page[data-page=home] .spot--v2 #spot-link{height:40px!important;min-height:40px!important}
 }
+
+/* Header logo: the image file has wide transparent margins, so crop them off
+   and line the visible mark up with the page edge. */
+html body .site-nav .logo{width:auto!important}
+html body .site-nav .logo img{width:auto!important;aspect-ratio:66/40!important;object-fit:cover!important;object-position:50% 50%!important}
+
+/* Phone event cards: show the countdown and a Buy tickets button again */
+@media (max-width:600px){
+  html body .grid4:not(#a1):not(#a2) .card .buy{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:var(--space-2) var(--space-3)!important;margin-top:var(--space-1)!important;padding-top:0!important}
+  html body .grid4:not(#a1):not(#a2) .card .buy-meta{display:flex!important;flex-direction:column!important;gap:2px!important;min-width:0!important}
+  html body .grid4:not(#a1):not(#a2) .card .buy-meta .cdm{display:block!important;color:#5B6678!important;font-size:13px!important;font-weight:500!important;line-height:1.3!important;white-space:nowrap}
+  html body .grid4:not(#a1):not(#a2) .card .buy-meta .cdm:empty{display:none!important}
+  html body .grid4:not(#a1):not(#a2) .card .buy .get{display:inline-flex!important;position:relative!important;z-index:2!important;align-items:center!important;justify-content:center!important;min-height:40px!important;padding:0 16px!important;border-radius:10px!important;background:#2E4FD8!important;color:#fff!important;font-size:14px!important;font-weight:600!important;text-decoration:none!important;white-space:nowrap!important}
+}
+@media (max-width:600px){
+  html body .grid4:not(#a1):not(#a2) .card .buy{flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:var(--space-3)!important}
+  html body .grid4:not(#a1):not(#a2) .card .buy-meta{flex-direction:row!important;flex-wrap:wrap!important;align-items:baseline!important;column-gap:var(--space-2)!important;row-gap:2px!important}
+  html body .grid4:not(#a1):not(#a2) .card .buy-meta .cdm::before{content:"·";margin-right:var(--space-2)}
+  html body .grid4:not(#a1):not(#a2) .card>.save{top:82px!important;bottom:auto!important}
+}
+@media (max-width:600px){
+  html body .grid4:not(#a1):not(#a2) .card .buy{width:100%!important}
+  html body .grid4:not(#a1):not(#a2) .card .buy .get{align-self:flex-start!important;margin:0!important}
+}
