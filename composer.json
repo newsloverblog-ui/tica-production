@@ -83,7 +83,13 @@
     },
     "optimize-autoloader": true,
     "preferred-install": "dist",
-    "sort-packages": true
+    "sort-packages": true,
+    "audit": {
+      "ignore": {
+        "PKSA-4hy6-m98j-dz9f": "False positive: the published range '>=12.45.0|<13.27.0' uses OR, so it matches every release. Fixed in 13.27.0; this project locks 13.46.0. Remove once the advisory range is corrected.",
+        "PKSA-8qx3-n5y5-vvnd": "False positive: the published range '<11.44.1|>=12|<12.1.1' uses OR, so it matches every release. Fixed in 12.1.1; this project locks 13.46.0. Remove once the advisory range is corrected."
+      }
+    }
   },
   "minimum-stability": "dev",
   "prefer-stable": true
