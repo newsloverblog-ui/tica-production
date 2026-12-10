@@ -7332,3 +7332,23 @@ html body .page[data-page=home] #spot-link:hover {
 @media (max-width:600px){.page[data-page=home] .band #home-wall .hcard .flyer{aspect-ratio:16/10!important}}
 .page[data-page=home] .spot--v2 .spot-tag,.page[data-page=home] .hcard .hcard-tag{background:#fff!important;color:var(--hs-ink,#0B2447)!important}
 html body .page[data-page=home] .spot--v2 .spot-kicker{font-size:11px!important}
+
+/* Compact homepage: featured card and category tiles kept short */
+.page[data-page=home] .spot.spot--v2>.spot-media{min-height:0!important}
+.page[data-page=home] .spot--v2 .spot-body{gap:6px!important;padding:22px clamp(22px,2.6vw,36px)!important}
+.page[data-page=home] .spot--v2 .spot-body h2{margin:2px 0 4px!important;font-size:clamp(24px,2.3vw,32px)!important}
+.page[data-page=home] .spot--v2 .spot-line{font-size:15px!important;gap:10px!important}
+.page[data-page=home] .spot--v2 .spot-line svg{width:19px!important;height:19px!important}
+.page[data-page=home] .spot--v2 .spot-live{margin-top:6px!important;gap:8px!important}
+.page[data-page=home] .spot--v2 #spot-cd .cdf,.page[data-page=home] .spot--v2 .spot-live .stk:not([hidden]){padding:6px 12px!important;font-size:14px!important}
+.page[data-page=home] .spot--v2 .spot-side{gap:4px!important;padding:22px clamp(20px,2.2vw,30px)!important}
+.page[data-page=home] .spot--v2 #spot-price{font-size:clamp(28px,2.6vw,36px)!important}
+.page[data-page=home] .spot--v2 #spot-link{min-height:46px!important;margin-top:8px!important}
+.page[data-page=home] .spot--v2 .spot-nav{margin-top:4px!important}
+.page[data-page=home] .spot--v2 .spot-nav button{width:32px!important;height:32px!important}
+@media (min-width:1101px){.page[data-page=home] .spot.spot--v2{max-height:260px}.page[data-page=home] .spot.spot--v2>*{min-height:0}}
+.page[data-page=home] .home-categories .moods .catc{gap:2px!important;padding:16px 18px!important}
+.page[data-page=home] .home-categories .moods .catc i{width:40px!important;height:40px!important;margin:0 0 10px!important;border-radius:12px!important}
+.page[data-page=home] .home-categories .moods .catc i svg{width:20px!important;height:20px!important}
+.page[data-page=home] .home-categories .moods .catc b{font-size:16px!important}
+@media (max-width:600px){.page[data-page=home] .spot--v2 .spot-media{aspect-ratio:16/9!important}.page[data-page=home] .home-categories .moods .catc{padding:14px!important}}
