@@ -1,120 +1,98 @@
 @extends('backend.layout')
 
 @section('content')
-  @php
-    $isSuperAdmin = is_null($roleInfo ?? null);
-    $permissions = $isSuperAdmin ? [] : (array) json_decode($roleInfo->permissions ?? '[]', true);
-    $can = fn (string $permission) => $isSuperAdmin || in_array($permission, $permissions, true);
-  @endphp
-
-  <div class="as-page">
-    <header class="as-head">
+  <div class="cr-page">
+    <header class="cr-head">
       <div>
-        <p>{{ __('Settings') }}</p>
+        <p class="cr-eyebrow">{{ __('Settings') }}</p>
         <h1>{{ __('Control center') }}</h1>
-        <span>{{ __('Configure the platform, connected services, communication and admin access from one place.') }}</span>
+        <p class="cr-lede">{{ __('Every setting for TICA in one place. Pick an area, or search for the setting you need.') }}</p>
       </div>
-      <a class="as-site" href="{{ route('index') }}" target="_blank" rel="noopener">
+      <a class="cr-site" href="{{ route('index') }}" target="_blank" rel="noopener">
         {{ __('View website') }} <i class="fal fa-external-link" aria-hidden="true"></i>
       </a>
     </header>
 
-    <section class="as-section" aria-labelledby="as-platform">
-      <div class="as-section-head">
-        <h2 id="as-platform">{{ __('Platform and website') }}</h2>
-        <p>{{ __('How TICA works and what visitors see.') }}</p>
-      </div>
-      <div class="as-grid">
-        <a class="as-card" href="{{ route('admin.tica.platform') }}">
-          <i class="fal fa-sliders-h" aria-hidden="true"></i>
-          <span><b>{{ __('Platform settings') }}</b><small>{{ __('Fees, checkout, event features and organizer sign-up') }}</small></span>
-          <i class="fal fa-chevron-right" aria-hidden="true"></i>
-        </a>
-        <a class="as-card" href="{{ route('admin.basic_settings.general_settings') }}">
-          <i class="fal fa-palette" aria-hidden="true"></i>
-          <span><b>{{ __('Brand and contact') }}</b><small>{{ __('Logo, site name, contact details, time zone and currency') }}</small></span>
-          <i class="fal fa-chevron-right" aria-hidden="true"></i>
-        </a>
-        <a class="as-card" href="{{ route('admin.tica.website', ['tab' => 'home']) }}">
-          <i class="fal fa-globe" aria-hidden="true"></i>
-          <span><b>{{ __('Website content') }}</b><small>{{ __('Home page, navigation, footer, pages, blog and FAQs') }}</small></span>
-          <i class="fal fa-chevron-right" aria-hidden="true"></i>
-        </a>
-        <a class="as-card" href="{{ route('admin.basic_settings.seo', ['language' => $defaultLang->code]) }}">
-          <i class="fal fa-search" aria-hidden="true"></i>
-          <span><b>{{ __('Search engines') }}</b><small>{{ __('Descriptions and metadata used by search engines') }}</small></span>
-          <i class="fal fa-chevron-right" aria-hidden="true"></i>
-        </a>
-      </div>
-    </section>
+    @if ($status !== [])
+      <section class="cr-status" aria-label="{{ __('Status at a glance') }}">
+        @foreach ($status as $item)
+          @php $tag = $item['url'] ? 'a' : 'div'; @endphp
+          <{{ $tag }} class="cr-stat cr-stat--{{ $item['tone'] }}"@if ($item['url']) href="{{ $item['url'] }}"@endif>
+            <span class="cr-stat-label">{{ __($item['label']) }}</span>
+            <span class="cr-stat-value"><i aria-hidden="true"></i>{{ __($item['value']) }}</span>
+          </{{ $tag }}>
+        @endforeach
+      </section>
+    @endif
 
-    <section class="as-section" aria-labelledby="as-services">
-      <div class="as-section-head">
-        <h2 id="as-services">{{ __('Services and communication') }}</h2>
-        <p>{{ __('Payments, email, sign-in and customer messages.') }}</p>
-      </div>
-      <div class="as-grid">
-        @if ($isSuperAdmin)
-          <a class="as-card" href="{{ route('admin.integrations.index') }}">
-            <i class="fal fa-plug" aria-hidden="true"></i>
-            <span><b>{{ __('Integrations') }}</b><small>{{ __('Paystack, payouts, email, SMS, sign-in and storage') }}</small></span>
-            <i class="fal fa-chevron-right" aria-hidden="true"></i>
-          </a>
-        @elseif ($can('Payment Gateways'))
-          <a class="as-card" href="{{ route('admin.payment_gateways.online_gateways') }}">
-            <i class="fal fa-credit-card" aria-hidden="true"></i>
-            <span><b>{{ __('Payment methods') }}</b><small>{{ __('Payment providers available at checkout') }}</small></span>
-            <i class="fal fa-chevron-right" aria-hidden="true"></i>
-          </a>
-        @endif
-        <a class="as-card" href="{{ route('admin.basic_settings.mail_templates') }}">
-          <i class="fal fa-envelope-open-text" aria-hidden="true"></i>
-          <span><b>{{ __('Email templates') }}</b><small>{{ __('Tickets, receipts, reminders and account messages') }}</small></span>
-          <i class="fal fa-chevron-right" aria-hidden="true"></i>
-        </a>
-        @if ($can('Push Notification'))
-          <a class="as-card" href="{{ route('admin.user_management.push_notification.settings') }}">
-            <i class="fal fa-bell" aria-hidden="true"></i>
-            <span><b>{{ __('Push notifications') }}</b><small>{{ __('Browser notification setup and campaigns') }}</small></span>
-            <i class="fal fa-chevron-right" aria-hidden="true"></i>
-          </a>
-        @endif
-        <a class="as-card" href="{{ route('admin.basic_settings.maintenance_mode') }}">
-          <i class="fal fa-tools" aria-hidden="true"></i>
-          <span><b>{{ __('Maintenance mode') }}</b><small>{{ __('Temporarily pause the public website while work is completed') }}</small></span>
-          <i class="fal fa-chevron-right" aria-hidden="true"></i>
-        </a>
-      </div>
-    </section>
+    <div class="cr-search">
+      <label class="sr-only" for="cr-search-input">{{ __('Search settings') }}</label>
+      <i class="fal fa-search" aria-hidden="true"></i>
+      <input id="cr-search-input" type="search" autocomplete="off" placeholder="{{ __('Search settings, for example “email” or “fees”') }}">
+    </div>
+    <p class="cr-empty" id="cr-empty" role="status" hidden>{{ __('No settings match your search.') }}</p>
 
-    <section class="as-section" aria-labelledby="as-access">
-      <div class="as-section-head">
-        <h2 id="as-access">{{ __('Access and operations') }}</h2>
-        <p>{{ __('Admin permissions, language and operational tools.') }}</p>
+    @if ($groups === [])
+      <p class="cr-empty">{{ __('Your role does not include any settings. Ask a super admin if you need access.') }}</p>
+    @else
+      <div class="cr-layout">
+        <nav class="cr-jump" aria-label="{{ __('Settings areas') }}">
+          <ul>
+            @foreach ($groups as $group)
+              <li><a href="#cr-{{ $group['id'] }}"><i class="fal {{ $group['icon'] }}" aria-hidden="true"></i>{{ __($group['label']) }}</a></li>
+            @endforeach
+          </ul>
+        </nav>
+
+        <div class="cr-groups">
+          @foreach ($groups as $group)
+            <section class="cr-group" id="cr-{{ $group['id'] }}" aria-labelledby="cr-{{ $group['id'] }}-title">
+              <div class="cr-group-head">
+                <h2 id="cr-{{ $group['id'] }}-title">{{ __($group['label']) }}</h2>
+                <p>{{ __($group['summary']) }}</p>
+              </div>
+              <ul class="cr-list">
+                @foreach ($group['items'] as $item)
+                  <li>
+                    <a class="cr-row" href="{{ $item['url'] }}">
+                      <i class="fal {{ $item['icon'] }}" aria-hidden="true"></i>
+                      <span><b>{{ __($item['label']) }}</b><small>{{ __($item['summary']) }}</small></span>
+                      <i class="fal fa-chevron-right" aria-hidden="true"></i>
+                    </a>
+                  </li>
+                @endforeach
+              </ul>
+            </section>
+          @endforeach
+        </div>
       </div>
-      <div class="as-grid">
-        @if ($can('Admin Management'))
-          <a class="as-card" href="{{ route('admin.admin_management.registered_admins') }}">
-            <i class="fal fa-user-shield" aria-hidden="true"></i>
-            <span><b>{{ __('Admins and roles') }}</b><small>{{ __('Admin accounts, roles and permission boundaries') }}</small></span>
-            <i class="fal fa-chevron-right" aria-hidden="true"></i>
-          </a>
-        @endif
-        @if ($can('Language Management'))
-          <a class="as-card" href="{{ route('admin.language_management') }}">
-            <i class="fal fa-language" aria-hidden="true"></i>
-            <span><b>{{ __('Languages') }}</b><small>{{ __('Public and admin interface translations') }}</small></span>
-            <i class="fal fa-chevron-right" aria-hidden="true"></i>
-          </a>
-        @endif
-        @if ($can('PWA Settings'))
-          <a class="as-card" href="{{ route('admin.pwa.scanner') }}">
-            <i class="fal fa-mobile-alt" aria-hidden="true"></i>
-            <span><b>{{ __('Gate scanner app') }}</b><small>{{ __('Name and installable app icons for gate teams') }}</small></span>
-            <i class="fal fa-chevron-right" aria-hidden="true"></i>
-          </a>
-        @endif
-      </div>
-    </section>
+    @endif
   </div>
+@endsection
+
+@section('script')
+  <script>
+    (function () {
+      var input = document.getElementById('cr-search-input');
+      var empty = document.getElementById('cr-empty');
+      if (!input) return;
+      var groups = [].slice.call(document.querySelectorAll('.cr-group'));
+      input.addEventListener('input', function () {
+        var term = input.value.trim().toLowerCase();
+        var shown = 0;
+        groups.forEach(function (group) {
+          var title = group.querySelector('h2').textContent.toLowerCase();
+          var visible = 0;
+          [].forEach.call(group.querySelectorAll('.cr-list > li'), function (row) {
+            var match = !term || title.indexOf(term) !== -1 || row.textContent.toLowerCase().indexOf(term) !== -1;
+            row.hidden = !match;
+            if (match) visible++;
+          });
+          group.hidden = visible === 0;
+          shown += visible;
+        });
+        empty.hidden = shown !== 0;
+      });
+    })();
+  </script>
 @endsection

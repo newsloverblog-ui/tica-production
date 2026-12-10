@@ -83,7 +83,7 @@ $(function ($) {
 
     var destinations = [];
     var seen = {};
-    $('.sidebar .nav-primary a[href]').each(function () {
+    $('.sidebar .nav-primary a[href], .sidebar .tica-admin-search-only a[href]').each(function () {
       var $link = $(this);
       var href = String($link.attr('href') || '').trim();
       if (!href || href.charAt(0) === '#') return;
@@ -91,7 +91,8 @@ $(function ($) {
       var label = $.trim($link.find('.sub-item, p').first().text());
       if (!label) return;
 
-      var parent = $.trim($link.closest('.nav-item').children('a').find('p').first().text());
+      var parent = $.trim($link.closest('.nav-item').children('a').find('p').first().text())
+        || $.trim(String($link.closest('[data-search-parent]').attr('data-search-parent') || ''));
       var key = href + '|' + label;
       if (seen[key]) return;
       seen[key] = true;

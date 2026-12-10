@@ -32,14 +32,16 @@ class AdminSidebarPresentationTest extends TestCase
     public function test_sidebar_uses_the_shared_event_builder_and_one_outline_icon_family(): void
     {
         $sidebar = file_get_contents(resource_path('views/backend/partials/side-navbar.blade.php'));
+        $navigation = file_get_contents(app_path('Support/AdminNavigation.php'));
 
-        $this->assertStringContainsString("href=\"{{ route('admin.event_builder') }}\"", $sidebar);
-        $this->assertStringNotContainsString("href=\"{{ route('admin.choose-event-type'", $sidebar);
+        $this->assertStringContainsString("'Create event', null, 'admin.event_builder')", $navigation);
+        $this->assertStringNotContainsString("'admin.choose-event-type')", $navigation);
+        $this->assertStringContainsString('<i class="fal {{ $item[\'icon\'] }}"', $sidebar);
         $this->assertStringNotContainsString('class="la ', $sidebar);
         $this->assertStringNotContainsString('class="fas ', $sidebar);
         $this->assertStringNotContainsString('class="fab ', $sidebar);
-        $this->assertStringContainsString("{{ __('Audience') }}", $sidebar);
-        $this->assertStringNotContainsString("{{ __('System updates') }}", $sidebar);
+        $this->assertStringContainsString("['label' => 'Audience'", $navigation);
+        $this->assertStringNotContainsString('System updates', $navigation);
     }
 
     public function test_sidebar_search_returns_direct_keyboard_accessible_destinations(): void
@@ -63,10 +65,14 @@ class AdminSidebarPresentationTest extends TestCase
 
         $this->assertNotNull($route);
         $this->assertContains('auth:admin', $route->gatherMiddleware());
-        $this->assertContains('permission:Basic Settings', $route->gatherMiddleware());
-        $this->assertStringContainsString("{{ __('Platform and website') }}", $view);
-        $this->assertStringContainsString("{{ __('Services and communication') }}", $view);
-        $this->assertStringContainsString("{{ __('Access and operations') }}", $view);
+        $permission = collect($route->gatherMiddleware())->first(fn ($m) => is_string($m) && str_starts_with($m, 'permission:'));
+        $this->assertNotNull($permission, 'The control center must stay behind a permission check.');
+        $this->assertContains('Basic Settings', explode(',', substr($permission, 11)));
+        $navigation = file_get_contents(app_path('Support/AdminNavigation.php'));
+        $this->assertStringContainsString("'label' => 'Business and brand'", $navigation);
+        $this->assertStringContainsString("'label' => 'Payments and payouts'", $navigation);
+        $this->assertStringContainsString("'label' => 'Access and security'", $navigation);
+        $this->assertStringContainsString('@foreach ($groups as $group)', $view);
         $this->assertNull(app('router')->getRoutes()->getByName('admin.database.index'));
         $this->assertNull(app('router')->getRoutes()->getByName('admin.database.apply'));
         $this->assertStringNotContainsString('System updates', $view);

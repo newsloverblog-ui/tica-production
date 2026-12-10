@@ -29,11 +29,11 @@ class AdminRegistrationFormsTest extends TestCase
 
     public function test_admin_menu_groups_forms_with_events_and_marks_it_active(): void
     {
+        $navigation = file_get_contents(app_path('Support/AdminNavigation.php'));
         $sidebar = file_get_contents(resource_path('views/backend/partials/side-navbar.blade.php'));
 
-        $this->assertStringContainsString("'admin.registration_forms.*'", $sidebar);
-        $this->assertStringContainsString("route('admin.registration_forms.index')", $sidebar);
-        $this->assertStringContainsString("request()->routeIs('admin.registration_forms.*') ? 'active'", $sidebar);
+        $this->assertStringContainsString("\$this->link('event-forms', 'Registration forms', null, 'admin.registration_forms.index', [], ['admin.registration_forms.*'])", $navigation);
+        $this->assertStringContainsString("\$isActive(\$child) ? 'active' : ''", $sidebar);
     }
 
     public function test_shared_form_views_switch_to_admin_routes_and_layout(): void
