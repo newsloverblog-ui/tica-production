@@ -57,11 +57,13 @@ for (const [role, paths] of Object.entries(plan) as [Role, string[]][]) {
           await expect(page.getByText('E-ticket sent to your email', { exact: true })).toHaveCount(0);
           const hero = page.locator('.h-in h1');
           await expect(hero).toHaveCSS('font-family', /Montserrat/);
-          await expect(hero).toHaveCSS('font-weight', '700');
-          await expect(hero).toHaveCSS('font-size', test.info().project.name === 'desktop' ? '48px' : '32px');
+          const desktop = test.info().project.name === 'desktop';
+          // Phones use a calmer 30px semibold headline (Dec 2026 roomier phone layout).
+          await expect(hero).toHaveCSS('font-weight', desktop ? '700' : '600');
+          await expect(hero).toHaveCSS('font-size', desktop ? '48px' : '30px');
           await expect(page.locator('.h-in > p').first()).toHaveCSS('font-family', /Montserrat/);
           await expect(page.locator('.h-in > p').first()).toHaveCSS('font-weight', '400');
-          await expect(page.locator('.h-org')).toHaveCSS('font-size', '13px');
+          await expect(page.locator('.h-org')).toHaveCSS('font-size', desktop ? '13px' : '14px');
           await expect(page.locator('.h-org')).toHaveCSS('font-weight', '400');
           await expect(page.getByRole('button', { name: 'Search events', exact: true })).toHaveCSS('font-weight', '600');
           await expect(page.locator('.spot-body h2')).toHaveCSS('font-family', /Montserrat/);
@@ -111,7 +113,7 @@ for (const [role, paths] of Object.entries(plan) as [Role, string[]][]) {
           await expect(page.locator('.cd-card h2').first()).toHaveCSS('font-weight', '600');
           await expect(page.locator('.cd-kpi-value').first()).toHaveCSS('font-family', /Montserrat/);
           await expect(page.locator('.cd-kpi-value').first()).toHaveCSS('font-variant-numeric', 'tabular-nums');
-          await expect(page.locator('.cd-kpi-value').first()).toHaveCSS('font-weight', '650');
+          await expect(page.locator('.cd-kpi-value').first()).toHaveCSS('font-weight', '600');
           await expect(page.locator('.cd-btn.primary')).toHaveCSS('background-color', 'rgb(47, 91, 216)');
         }
         if (role === 'admin' && path === '/admin/transcation') {
@@ -137,7 +139,7 @@ for (const [role, paths] of Object.entries(plan) as [Role, string[]][]) {
         if (role === 'owner' && path === '/organizer/finance') {
           await expect(page.locator('#fin-balance-h')).toHaveCSS('font-family', /Montserrat/);
           await expect(page.locator('#fin-balance-h')).toHaveCSS('font-variant-numeric', 'tabular-nums');
-          await expect(page.locator('#fin-balance-h')).toHaveCSS('font-weight', '650');
+          await expect(page.locator('#fin-balance-h')).toHaveCSS('font-weight', '600');
         }
         if (role === 'guest' && path === '/discover') {
           if (test.info().project.name === 'desktop') {
