@@ -91,7 +91,7 @@ class GatewayLedgerBackfillService
         }
 
         $candidateQuery = Transaction::query()
-            ->where('booking_id', $intent->booking_id)
+            ->where('booking_id', (string) $intent->booking_id)
             ->where('transcation_type', 1);
         if ($apply) {
             $candidateQuery->lockForUpdate();

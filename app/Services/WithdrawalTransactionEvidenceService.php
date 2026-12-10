@@ -18,7 +18,7 @@ class WithdrawalTransactionEvidenceService
         array $expectedPaymentStatuses = [0]
     ): Transaction {
         $transactions = Transaction::query()
-            ->where('booking_id', $withdrawal->id)
+            ->where('booking_id', (string) $withdrawal->id)
             ->where('transcation_type', 3)
             ->orderBy('id')
             ->lockForUpdate()

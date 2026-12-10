@@ -82,7 +82,7 @@ class OfflineLedgerBackfillService
         }
 
         $candidateQuery = Transaction::query()
-            ->where('booking_id', $booking->id)
+            ->where('booking_id', (string) $booking->id)
             ->where('transcation_type', 1);
         if ($apply) {
             $candidateQuery->lockForUpdate();
