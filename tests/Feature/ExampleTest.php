@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 use Throwable;
 
@@ -17,7 +18,13 @@ class ExampleTest extends TestCase
   {
     try {
       DB::connection()->getPdo();
+      $ready = Schema::hasTable('languages');
     } catch (Throwable $exception) {
+      $ready = false;
+    }
+    if (!$ready) {
+      // A reachable but empty database (such as SQLite in memory) has none of
+      // the application's tables, so the full page cannot render.
       $this->markTestSkipped('The full home-page smoke test requires the production-like MySQL fixture database.');
     }
 
