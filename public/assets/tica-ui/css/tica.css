@@ -7562,3 +7562,21 @@ html body .page[data-page=home] :is(.org-copy,.tk-copy)>p{margin-bottom:var(--sp
 
 /* Discover list photos: just the photo at every size (the name and date are already beside it) */
 html body .rows .row .flyer .p>:is(b,em,strong,small){display:none!important}
+
+/* Phone hero: taller, with room between heading, text, search and link.
+   Featured card: compact so it stays well below the hero's height. */
+@media (max-width:600px){
+  html body .page[data-page=home] .h-frame{height:auto!important;min-height:0!important}
+  html body .page[data-page=home] .h-in{min-height:460px!important;padding:56px 0 48px!important;display:flex!important;flex-direction:column!important;justify-content:center!important}
+  html body .page[data-page=home] .h-in>h1{margin:0 0 var(--space-4)!important}
+  html body .page[data-page=home] .h-in>p:not(.h-org){margin:0 0 var(--space-6)!important}
+  html body .page[data-page=home] .h-in>.hero-search{margin:0!important}
+  html body .page[data-page=home] .h-in>.h-org{margin:var(--space-6) 0 0!important}
+  html body .page[data-page=home] .spot.spot--v2>.spot-media{height:112px!important}
+  html body .page[data-page=home] .spot--v2 .spot-body{padding:var(--space-3) var(--space-4) 0!important;gap:2px!important}
+  html body .page[data-page=home] .spot--v2 .spot-body h2{font-size:18px!important;margin:0 0 2px!important}
+  html body .page[data-page=home] .spot--v2 .spot-line{margin:2px 0 0!important}
+  html body .page[data-page=home] .spot--v2 .spot-side{margin-top:var(--space-2)!important;padding:var(--space-2) var(--space-4) var(--space-3)!important}
+  html body .page[data-page=home] .spot--v2 #spot-price{font-size:20px!important}
+  html body .page[data-page=home] .spot--v2 #spot-link{height:40px!important;min-height:40px!important}
+}
