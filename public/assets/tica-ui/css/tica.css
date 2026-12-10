@@ -7348,3 +7348,23 @@ html body .page[data-page=home] .band #home-wall.grid4 .cardbody h3{display:-web
 .grid4 .card .cardbody h3{-webkit-line-clamp:1!important;white-space:nowrap;text-overflow:ellipsis;display:block!important}
 html body .page[data-page=home] .band #home-wall.grid4 .cardbody h3{display:block!important}
 .grid4 .card .tag~.cdate{padding-right:92px}
+
+/* Event page: Hosted by card */
+.hostcard{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 22px;border-radius:16px;background:#F5F7FB}
+.hostcard .host{min-width:0;gap:16px}
+.hostcard .host i{flex:none;width:52px;height:52px;border-radius:50%;background:var(--tica-blue,#2E4FD8);color:#fff;font-size:20px;font-weight:700}
+.hostcard .host-id{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hostcard .host-name{display:inline-flex;align-items:center;gap:8px;color:#0B2447;font-size:18px;font-weight:650;overflow-wrap:anywhere}
+.hostcard .host-name svg{flex:none;width:18px;height:18px}
+.hostcard .host-name svg circle{fill:none}
+.hostcard .host-name svg path{stroke:#2E4FD8;stroke-width:2.4}
+.hostcard .host-id small{color:var(--tica-fg-secondary,#4A5568);font-size:14px;font-weight:500}
+.hostcard .host-contact{flex:none;min-height:48px;padding:0 22px;border-radius:12px;background:#fff;color:#0B2447;font-size:16px;font-weight:600;white-space:nowrap}
+.host-report{margin:14px 0 0}
+.host-report a.rep{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--tica-fg-secondary,#4A5568);font-size:15px;font-weight:500;text-decoration:none}
+.host-report a.rep:hover{color:#0B2447;text-decoration:underline;text-underline-offset:3px}
+.host-report svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:600px){
+  .hostcard{flex-direction:column;align-items:stretch;padding:18px}
+  .hostcard .host-contact{justify-content:center;width:100%}
+}
