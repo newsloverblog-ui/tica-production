@@ -7368,3 +7368,19 @@ html body .page[data-page=home] .band #home-wall.grid4 .cardbody h3{display:bloc
   .hostcard{flex-direction:column;align-items:stretch;padding:18px}
   .hostcard .host-contact{justify-content:center;width:100%}
 }
+
+/* Calmer dashboard: flat, quiet fills. Blue marks actions and data; orange only flags something that needs attention. */
+html body .page[data-page=dashboard] .db{background:#F7F8FA!important}
+html body .page[data-page=dashboard] .od-av,html body .page[data-page=dashboard] .od-photo-frame{background:var(--tica-primary-soft)!important;color:var(--tica-primary)!important;font-weight:600!important}
+html body .page[data-page=dashboard] .od-setup{background:#fff!important;border:1px solid #E3E7ED!important}
+html body .page[data-page=dashboard] .db-ki,html body .page[data-page=dashboard] .od-ti{background:#F4F6FA!important}
+html body .page[data-page=dashboard] .db-chart .b i{background:#C9D6F4!important}
+html body .page[data-page=dashboard] .db-chart .b:last-child i{background:var(--tica-primary)!important}
+html body .page[data-page=dashboard] .bar>i,html body .page[data-page=dashboard] .od-bar>i{background:var(--tica-primary)!important}
+html body .page[data-page=dashboard] .od-dot{background:#D98A3D!important;box-shadow:none!important}
+html body .page[data-page=dashboard] .od-promo-studio,html body .page[data-page=dashboard] .od-package{background:#fff!important}
+html body .page[data-page=dashboard] :is(h1,h2,h3){font-weight:600!important}
+html body .page[data-page=create] .ce-subsection h2{font-size:clamp(1.0625rem,1.02rem + .2vw,1.1875rem)!important;font-weight:600!important;letter-spacing:0!important}
+html body .page[data-page=create] .ce-q{font-size:.875rem;font-weight:500;color:var(--soft,#3f4e66)}
+html body .page[data-page=create] :is(.ce-mode,.ce-payer) b{font-size:.9375rem!important;font-weight:600!important}
+html body .page[data-page=create] :is(.ce-mode,.ce-payer) small{font-size:.8125rem;line-height:1.45}
