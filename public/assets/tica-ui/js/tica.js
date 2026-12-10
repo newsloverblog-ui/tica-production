@@ -114,23 +114,11 @@ function cdTick(){
 }
 setInterval(cdTick,1000);
 function card(e){
-  return '<article class="card'+(e.sold?' soldout':'')+'"><a class="cardlink" href="'+esc(eventPath(e))+'" tabindex="-1" aria-hidden="true"><div class="flyer">'+e.art+'</div></a>'+
-  '<div class="cardbody">'+(e.tag?'<span class="tag">'+e.tag+'</span>':'')+'<p class="cdate">'+dstr(e)+', '+e.time+'</p><h3><a href="'+esc(eventPath(e))+'">'+esc(e.name)+'</a></h3><p class="meta">'+esc(e.venue)+(sameCity(e)?'':', '+esc(e.city))+'</p><p class="by">'+esc(e.by)+' '+(e.v?window.TICA_TICK:'')+'</p>'+
-  stockBlock(e)+'<div class="buy"><div class="buy-meta">'+(e.sold?'<span class="off">Sold out</span>':'<div class="price">'+(e.tiers.length>1?'From ':'')+e.price+'</div>')+cdMini(e)+'</div>'+(e.sold?'':'<a class="get" href="'+esc(eventPath(e))+'">Buy tickets</a>')+'<button class="save" type="button" data-save="'+e.slug+'" aria-pressed="'+(saved[e.slug]?'true':'false')+'" aria-label="Save '+esc(e.name)+'">'+window.TICA_HEART+'</button></div></div></article>';
-}
-/* Homepage "Popular events" card: category and save on the picture, then
-   date, name, place, organiser, and the price beside a soft Buy button. */
-function homeCard(e){
-  var href=esc(eventPath(e)),label=esc(e.label||CATS[e.cat]||'');
-  var pin='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
-  return '<article class="hcard'+(e.sold?' soldout':'')+'"><a class="hcard-media" href="'+href+'" tabindex="-1" aria-hidden="true"><div class="flyer">'+e.art+'</div></a>'+
-    (label?'<span class="hcard-tag">'+label+'</span>':'')+
-    '<button class="save hcard-save" type="button" data-save="'+e.slug+'" aria-pressed="'+(saved[e.slug]?'true':'false')+'" aria-label="Save '+esc(e.name)+'">'+window.TICA_HEART+'</button>'+
-    '<div class="hcard-body"><p class="hcard-date">'+[dstr(e),e.time].filter(Boolean).join(' · ')+'</p>'+
-    '<h3><a href="'+href+'">'+esc(e.name)+'</a></h3>'+
-    '<p class="hcard-loc">'+pin+'<span>'+esc(e.venue)+(sameCity(e)?'':', '+esc(e.city))+'</span></p>'+
-    (e.by?'<p class="hcard-by">by '+esc(e.by)+(e.v?' <span class="hcard-tick" aria-label="Verified organiser" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>':'')+'</p>':'')+
-    '<div class="hcard-foot"><b class="hcard-price">'+(e.sold?'Sold out':(e.tiers.length>1?'From ':'')+e.price)+'</b><a class="hcard-buy" href="'+href+'">'+(e.sold?'View event':'Buy ticket')+'</a></div></div></article>';
+  var href=esc(eventPath(e));
+  return '<article class="card'+(e.sold?' soldout':'')+'"><a class="cardlink" href="'+href+'" tabindex="-1" aria-hidden="true"><div class="flyer">'+e.art+'</div></a>'+
+  '<button class="save" type="button" data-save="'+e.slug+'" aria-pressed="'+(saved[e.slug]?'true':'false')+'" aria-label="Save '+esc(e.name)+'">'+window.TICA_HEART+'</button>'+
+  '<div class="cardbody">'+(e.tag?'<span class="tag">'+e.tag+'</span>':'')+'<p class="cdate">'+dstr(e)+', '+e.time+'</p><h3><a href="'+href+'">'+esc(e.name)+'</a></h3><p class="meta">'+esc(e.venue)+(sameCity(e)?'':', '+esc(e.city))+'</p><p class="by">'+esc(e.by)+' '+(e.v?window.TICA_TICK:'')+'</p>'+
+  stockBlock(e)+'<div class="buy"><div class="buy-meta">'+(e.sold?'<span class="off">Sold out</span>':'<div class="price">'+(e.tiers.length>1?'From ':'')+e.price+'</div>')+cdMini(e)+'</div>'+(e.sold?'':'<a class="get" href="'+href+'">Buy tickets</a>')+'</div></div></article>';
 }
 function row(e){
   return '<a class="row'+(e.sold?' soldout':'')+'" href="'+esc(eventPath(e))+'" data-slug="'+e.slug+'"><div><h3>'+esc(e.name)+'</h3><div class="line">'+ICON.cal+'<span>'+dstr(e)+', '+e.time+'</span></div><div class="line">'+ICON.pin+'<span>'+esc(e.venue)+(sameCity(e)?'':', '+esc(e.city))+'</span></div><div class="rowprice">'+(e.sold?'Sold out':e.price)+' '+cdMini(e)+'</div>'+stockBlock(e)+'</div><div class="flyer" aria-hidden="true">'+e.art+'</div></a>';
@@ -266,7 +254,7 @@ function weekendRange(){
 function tabRender(t,announce){
   var wk=weekendRange();
   var list=EV.filter(function(e){var d=eventDate(e);return t==='all'||(t==='free'?e.n===0:t==='weekend'?d.slice(0,10)>=wk[0]&&d.slice(0,10)<=wk[1]:d.startsWith(t))}).slice(0,8);
-  $('home-wall').innerHTML=list.length?list.map(homeCard).join(''):'<p class="h-empty">No upcoming events match this filter.</p>';
+  $('home-wall').innerHTML=list.length?list.map(card).join(''):'<p class="h-empty">No upcoming events match this filter.</p>';
   homeTabs.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.tab===t?'true':'false')});
   if(announce)$('home-wall-status').textContent=list.length===1?'1 event':list.length+' events';
 }
