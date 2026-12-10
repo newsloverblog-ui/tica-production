@@ -7604,3 +7604,6 @@ html body .site-nav .logo img{width:auto!important;aspect-ratio:66/40!important;
   html body .grid4:not(#a1):not(#a2) .card .buy{width:100%!important}
   html body .grid4:not(#a1):not(#a2) .card .buy .get{align-self:flex-start!important;margin:0!important}
 }
+
+/* Featured event card: brand orange border */
+html body .page[data-page=home] .spot.spot--v2{border:2px solid var(--accent-500,#E39A55)!important}
