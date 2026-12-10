@@ -15,8 +15,7 @@
     "isolatedModules": true,
     "noEmit": true,
     "jsx": "react-jsx",
-    "baseUrl": ".",
-    "paths": {"@/*": ["resources/js/*"]}
+    "paths": {"@/*": ["./resources/js/*"]}
   },
   "include": ["resources/js/**/*.ts", "resources/js/**/*.tsx", "vite.config.js"]
 }
