@@ -107,6 +107,9 @@ class WebhookObservabilityTest extends TestCase
 
     public function test_pruner_deletes_only_receipts_older_than_the_retention_window(): void
     {
+        // Freeze the clock: the boundary receipt must be exactly 90 days old
+        // when the command computes its cutoff, not a second older.
+        $this->freezeSecond();
         config()->set('operations.webhook_receipt_retention_days', 90);
         foreach ([
             ['body' => 'expired', 'received_at' => now()->subDays(91)],

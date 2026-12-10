@@ -239,6 +239,9 @@ body.orgshell .btn-hot:hover{background:var(--t-blue-hover)!important}
 body.orgshell .btn-line{background:var(--t-surface)!important;border:1px solid var(--t-line-strong)!important;color:var(--t-ink)!important}
 body.orgshell .btn-line:hover{background:var(--t-subtle)!important}
 body.orgshell .od-red,body.orgshell .od-lk.red{color:var(--t-red)!important}
+body.orgshell .btn.od-red{background:#B42318!important;border:1px solid #B42318!important;color:#fff!important}
+body.orgshell .btn.od-red:hover{background:#912018!important;border-color:#912018!important;color:#fff!important}
+body.orgshell .btn.od-red:disabled{opacity:.6}
 body.orgshell input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),body.orgshell select,body.orgshell textarea{border:1px solid var(--t-line-strong);border-radius:var(--t-radius-sm);box-shadow:none;background:var(--t-surface);font-size:15px}
 body.orgshell input:focus,body.orgshell select:focus,body.orgshell textarea:focus{outline:none;border-color:var(--t-blue);box-shadow:var(--t-focus)}
 body.orgshell .od-dlg{border-radius:var(--t-radius);box-shadow:var(--t-shadow-pop);border:0}
