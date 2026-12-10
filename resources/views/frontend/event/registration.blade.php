@@ -25,18 +25,50 @@
     $registrationAction = $registrationAction ?? ($isAllocatedRegistration ? request()->fullUrl() : route('event.registration.store', $event));
     $eventDetailsUrl = $event->information?->slug ? route('event.details', [$event->information->slug, $event->id]) : route('index');
   @endphp
-  <main class="registration-shell">
-    <div class="registration-container">
-      @unless ($embedMode ?? false)<a class="registration-back" href="{{ $eventDetailsUrl }}"><i class="fas fa-arrow-left" aria-hidden="true"></i>{{ __('Back to event') }}</a>@endunless
+  @php
+    $eventImage = $event->thumbnail ? \App\Support\PublicImage::flyer($event->thumbnail) : null;
+    $eventDate = $event->start_date ? \Carbon\Carbon::parse($event->start_date)->translatedFormat('D, d M Y') : __('To be announced');
+    $eventTime = $event->start_time ? \Carbon\Carbon::parse($event->start_time)->format('g:i A') : __('To be announced');
+    $eventVenue = ($event->event_type ?? '') === 'online'
+      ? __('Online')
+      : collect([$event->information?->address, $event->information?->city])->map(fn ($v) => trim((string) $v))->filter()->unique()->implode(', ');
+  @endphp
+  <main class="registration-shell registration-shell--form">
+    @unless ($embedMode ?? false)
+      <header class="registration-hero">
+        @if ($eventImage)<div class="registration-hero-bg" style="background-image:url('{{ $eventImage }}')" aria-hidden="true"></div>@endif
+        <div class="registration-container registration-hero-in">
+          <a class="registration-back" href="{{ $eventDetailsUrl }}"><i class="fas fa-arrow-left" aria-hidden="true"></i>{{ __('Back to event') }}</a>
+          <div class="registration-hero-main">
+            @if ($eventImage)<img class="registration-hero-flyer" src="{{ $eventImage }}" alt="" width="132" height="132">@endif
+            <div class="registration-hero-copy">
+              <span class="registration-kicker">{{ $isAllocatedRegistration ? __('Allocated place') : __('Event registration') }}</span>
+              <h1>{{ $eventTitle }}</h1>
+              <ul class="registration-hero-meta">
+                <li><i class="far fa-calendar" aria-hidden="true"></i>{{ $eventDate }}</li>
+                <li><i class="far fa-clock" aria-hidden="true"></i>{{ $eventTime }}</li>
+                @if ($eventVenue)<li><i class="fas fa-map-marker-alt" aria-hidden="true"></i>{{ $eventVenue }}</li>@endif
+              </ul>
+            </div>
+          </div>
+        </div>
+      </header>
+    @endunless
+    <div class="registration-container registration-body">
       <div class="registration-grid">
-        <aside class="registration-summary">
-          <span class="registration-kicker">{{ __('Corporate registration') }}</span>
-          <h1>{{ $eventTitle }}</h1>
-          @if ($form->intro)<p>{{ $form->intro }}</p>@endif
-          <dl>
-            <div><dt><i class="far fa-calendar" aria-hidden="true"></i>{{ __('Date') }}</dt><dd>{{ $event->start_date ? \Carbon\Carbon::parse($event->start_date)->translatedFormat('D, d M Y') : __('To be announced') }}</dd></div>
-            <div><dt><i class="far fa-clock" aria-hidden="true"></i>{{ __('Time') }}</dt><dd>{{ $event->start_time ? \Carbon\Carbon::parse($event->start_time)->format('g:i A') : __('To be announced') }}</dd></div>
-          </dl>
+        <aside class="registration-summary" aria-label="{{ __('About this registration') }}">
+          @if ($embedMode ?? false)
+            <span class="registration-kicker">{{ __('Event registration') }}</span>
+            <h1>{{ $eventTitle }}</h1>
+            <p class="registration-summary-when">{{ $eventDate }} · {{ $eventTime }}@if ($eventVenue) · {{ $eventVenue }}@endif</p>
+          @endif
+          <h2 class="registration-summary-title">{{ __('How it works') }}</h2>
+          @if ($form->intro)<p class="registration-summary-intro">{{ $form->intro }}</p>@endif
+          <ol class="registration-steps">
+            <li><b>1</b><span><strong>{{ __('Fill in your details') }}</strong>{{ __('Your contact details, then everyone who is coming.') }}</span></li>
+            <li><b>2</b><span><strong>{{ $form->approval_mode === 'manual' ? __('The organiser reviews it') : __('It is confirmed straight away') }}</strong>{{ $form->approval_mode === 'manual' ? __('You will hear back once they have checked it.') : __('No waiting for approval.') }}</span></li>
+            <li><b>3</b><span><strong>{{ __('Check your email') }}</strong>{{ __('We send the confirmation to the email you give.') }}</span></li>
+          </ol>
           <div class="registration-process-note"><i class="fas fa-shield-alt" aria-hidden="true"></i><span>{{ $form->approval_mode === 'manual' ? __('Your request will be reviewed by the organizer before it is confirmed.') : __('Your registration will be confirmed immediately after submission.') }}</span></div>
           @if ($isAllocatedRegistration)
             <div class="registration-process-note"><i class="fas fa-building" aria-hidden="true"></i><span>{{ __('Your place was allocated by :sponsor. This private form is tied to your email address.', ['sponsor' => $allocationClaim->allocation->sponsor_name]) }}</span></div>

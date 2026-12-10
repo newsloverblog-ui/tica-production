@@ -53,10 +53,10 @@
 
 .coupon-btn:hover { text-decoration: none; }
 .coupon-btn-mark { font-size: 18px; font-weight: 400; line-height: 1; }
-.coupon-btn--primary { border-color: var(--coupon-blue); background: var(--coupon-blue); color: #fff; }
+.coupon-btn--primary { border-color: var(--coupon-blue, #2d5fce); background: var(--coupon-blue, #2d5fce); color: #fff; }
 .coupon-btn--primary:hover,
 .coupon-btn--primary:focus { border-color: #244fac; background: #244fac; color: #fff; }
-.coupon-btn--quiet { background: #fff; color: var(--coupon-text); }
+.coupon-btn--quiet { background: #fff; color: var(--coupon-text, #46546b); }
 .coupon-btn--quiet:hover,
 .coupon-btn--quiet:focus { border-color: #c9d3e1; background: var(--coupon-soft); color: var(--coupon-ink); }
 

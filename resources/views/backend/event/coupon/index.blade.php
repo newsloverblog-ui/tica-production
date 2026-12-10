@@ -56,10 +56,10 @@
       </div>
       <div class="coupon-pagination">{{ $coupons->links() }}</div>
     </section>
-  </div>
 
-  @include('backend.event.coupon.create')
-  @include('backend.event.coupon.edit')
+    @include('backend.event.coupon.create')
+    @include('backend.event.coupon.edit')
+  </div>
 @endsection
 
 @section('script')
