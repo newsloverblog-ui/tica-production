@@ -130,7 +130,7 @@ class PaymentRefundService
             $ledger = Transaction::whereKey($refund->transaction_id)
                 ->where('gateway', $intent->gateway)
                 ->where('gateway_reference', $intent->reference)
-                ->where('booking_id', $booking->id)
+                ->where('booking_id', (string) $booking->id)
                 ->where('transcation_type', 1)
                 ->lockForUpdate()
                 ->first();
@@ -248,7 +248,7 @@ class PaymentRefundService
 
             $transaction = Transaction::where('gateway', $intent->gateway)
                 ->where('gateway_reference', $intent->reference)
-                ->where('booking_id', $booking->id)
+                ->where('booking_id', (string) $booking->id)
                 ->where('transcation_type', 1)
                 ->lockForUpdate()
                 ->first();

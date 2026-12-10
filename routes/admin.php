@@ -392,6 +392,10 @@ Route::prefix('/admin')->middleware(['auth:admin', 'Deactive:admin', 'adminLang'
     Route::get('/privacy-requests', 'BackEnd\CustomerPrivacyRequestController@index')->name('admin.customer_privacy_requests.index');
     Route::post('/privacy-requests/{privacyRequest}', 'BackEnd\CustomerPrivacyRequestController@update')->name('admin.customer_privacy_requests.update');
 
+    Route::get('/message-everyone', 'BackEnd\BroadcastController@index')->name('admin.broadcast.index');
+    Route::post('/message-everyone', 'BackEnd\BroadcastController@store')
+      ->middleware('throttle:5,1')->name('admin.broadcast.store');
+
     Route::prefix('/customer/{id}')->group(function () {
       Route::post('/update-email-status', 'BackEnd\CustomerManagementController@updateEmailStatus')->name('admin.customer_management.customer.update_email_status');
 

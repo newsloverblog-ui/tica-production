@@ -12,6 +12,10 @@
         <p>{{ __('Manage customer accounts, verification and booking access.') }}</p>
       </div>
       <div class="directory-header-actions">
+        <a class="directory-btn directory-btn--quiet" href="{{ route('admin.broadcast.index', ['audience' => 'customers']) }}">
+          <i class="far fa-paper-plane" aria-hidden="true"></i>
+          <span class="directory-btn__label">{{ __('Message all customers') }}</span>
+        </a>
         <a class="directory-btn directory-btn--primary customer-add-action" href="{{ route('admin.organizer_management.add_customer') }}">
           <i class="fas fa-plus" aria-hidden="true"></i>
           <span class="directory-btn__label">{{ __('Add customer') }}</span>

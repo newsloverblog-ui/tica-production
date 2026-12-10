@@ -17,6 +17,10 @@ class BookingExportQueryService
         $snapshotAt = !empty($filters['financial_snapshot_at'])
             ? CarbonImmutable::parse((string) $filters['financial_snapshot_at'])
             : CarbonImmutable::now();
+        // transactions.booking_id is a text column; Postgres will not compare it with a number.
+        $bookingIdText = in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)
+            ? 'CAST(bookings.id AS CHAR)'
+            : 'CAST(bookings.id AS VARCHAR(191))';
 
         return Booking::query()
             ->join('event_contents', function ($join) use ($languageId) {
@@ -42,13 +46,13 @@ class BookingExportQueryService
             )
             ->addSelect([
                 'ledger_gateway' => DB::table('transactions')
-                    ->select('gateway')->whereColumn('transactions.booking_id', 'bookings.id')
+                    ->select('gateway')->whereRaw('transactions.booking_id = ' . $bookingIdText)
                     ->where('transcation_type', 1)->orderByDesc('transactions.id')->limit(1),
                 'ledger_reference' => DB::table('transactions')
-                    ->select('gateway_reference')->whereColumn('transactions.booking_id', 'bookings.id')
+                    ->select('gateway_reference')->whereRaw('transactions.booking_id = ' . $bookingIdText)
                     ->where('transcation_type', 1)->orderByDesc('transactions.id')->limit(1),
                 'ledger_charged_amount' => DB::table('transactions')
-                    ->selectRaw('grand_total + COALESCE(tax, 0)')->whereColumn('transactions.booking_id', 'bookings.id')
+                    ->selectRaw('grand_total + COALESCE(tax, 0)')->whereRaw('transactions.booking_id = ' . $bookingIdText)
                     ->where('transcation_type', 1)->orderByDesc('transactions.id')->limit(1),
                 'snapshot_refunded_amount' => DB::table('payment_refunds')
                     ->selectRaw('COALESCE(SUM(amount), 0)')
