@@ -369,7 +369,8 @@ class AdvancedTicketingModuleTest extends TestCase
         $this->assertStringContainsString('$seat->section?->price_override', $quoteService);
         $this->assertStringContainsString('$booking->ticket_reservation_token ?: null', $manualPayment);
         $this->assertStringContainsString("'payment_rejected'", $manualPayment);
-        $this->assertStringContainsString("\$show('logo')", file_get_contents(resource_path('views/frontend/event/invoice.blade.php')));
+        // The receipt always carries the TICA logo (redesigned 3 Dec); it no longer reads per-ticket design toggles.
+        $this->assertStringContainsString('class="receipt-logo"', file_get_contents(resource_path('views/frontend/event/invoice.blade.php')));
         $this->assertStringContainsString("TicaUiController@adminCreate", $adminRoutes);
         $this->assertStringContainsString("TicaOrganizerController@updateAdminEvent", $adminRoutes);
         $this->assertStringContainsString("TicketNumberAllocator::class)->invalidate", file_get_contents(app_path('Services/PaymentRefundService.php')));

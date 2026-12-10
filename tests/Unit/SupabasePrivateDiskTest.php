@@ -37,6 +37,9 @@ class SupabasePrivateDiskTest extends TestCase
             ]),
             $base . 'object/info/tica-private-files/kyc/3/missing.jpg' => Http::response(['error' => 'not_found'], 404),
             $base . 'object/tica-private-files' => Http::response([]),
+            // Laravel's exists() also asks whether a missing path is a folder.
+            $base . 'object/list/tica-private-files' => Http::response([]),
+            '*' => Http::response(['error' => 'unexpected request'], 500),
         ]);
 
         $disk = $this->disk();
