@@ -23,6 +23,7 @@
     <link rel="stylesheet" href="{{ asset('assets/tica-ui/css/human-ui.css') }}?v={{ tica_asset_version('assets/tica-ui/css/human-ui.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/tica-ui/css/dashboard-consistency.css') }}?v={{ tica_asset_version('assets/tica-ui/css/dashboard-consistency.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/tica-ui/css/typography.css') }}?v={{ tica_asset_version('assets/tica-ui/css/typography.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/tica-ui/css/admin-control-room.css') }}?v={{ tica_asset_version('assets/tica-ui/css/admin-control-room.css') }}">
   </head>
 
   <body class="tica-control-center tica-admin" data-background-color="white">{{-- The TICA design is light-only --}}
@@ -45,6 +46,9 @@
       <div class="main-panel">
         <div class="content">
           <main class="page-inner" id="tica-main-content" tabindex="-1">
+            @if (!request()->routeIs('admin.settings.index') && request()->routeIs(...\App\Support\AdminNavigation::settingsRoutes()) && \Illuminate\Support\Facades\Route::has('admin.settings.index') && (new \App\Support\AdminNavigation())->canOpen('admin.settings.index'))
+              <a class="cr-back" href="{{ route('admin.settings.index') }}"><i class="fal fa-arrow-left" aria-hidden="true"></i>{{ __('Control center') }}</a>
+            @endif
             @yield('content')
           </main>
         </div>

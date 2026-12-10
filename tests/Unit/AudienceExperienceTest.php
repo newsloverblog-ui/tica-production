@@ -22,7 +22,7 @@ class AudienceExperienceTest extends TestCase
         $this->assertStringNotContainsString("DB::table('booking_tickets')", $controller);
         $this->assertStringContainsString('data-audience-row', $directory);
         $this->assertStringContainsString('Customer accounts and ticket buyers are kept separate', $directory);
-        $this->assertStringContainsString("__('Subscribers')", $sidebar);
+        $this->assertStringContainsString("'Subscribers', 'fa-user-friends', 'admin.audience.index'", file_get_contents(app_path('Support/AdminNavigation.php')));
         $this->assertStringContainsString('Create newsletter email', $composer);
         $this->assertStringNotContainsString('Mail to Subscribers', $sidebar);
     }

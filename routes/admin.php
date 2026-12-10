@@ -29,8 +29,12 @@ Route::prefix('/admin')->middleware(['auth:admin', 'Deactive:admin', 'adminLang'
     Route::post('/{key}/test', 'BackEnd\IntegrationController@test')->where('key', '[a-z_]+')->middleware('throttle:10,1')->name('admin.integrations.test');
     Route::post('/{key}/generate', 'BackEnd\IntegrationController@generate')->where('key', '[a-z_]+')->middleware('throttle:5,1')->name('admin.integrations.generate');
   });
+  // The control center lists only the settings each role can open, so any
+  // role with at least one settings area can reach it.
+  Route::get('/settings', 'BackEnd\AdminSettingsController@index')
+    ->middleware('permission:Basic Settings,Payment Gateways,Withdraw Method,Event Bookings,Support Ticket,Organizer Mangement,Push Notification,Admin Management,Language Management,PWA Settings,Advertise,Event Management,Custom Pages,Blog Management,FAQ Management,Transaction')
+    ->name('admin.settings.index');
   Route::middleware('permission:Basic Settings')->group(function () {
-    Route::get('/settings', 'BackEnd\AdminSettingsController@index')->name('admin.settings.index');
     Route::get('/platform-settings', 'BackEnd\TicaPlatformController@show')->name('admin.tica.platform');
     Route::post('/platform-settings', 'BackEnd\TicaPlatformController@update')->name('admin.tica.platform.update');
     Route::get('/website', 'BackEnd\TicaWebsiteController@show')->name('admin.tica.website');
