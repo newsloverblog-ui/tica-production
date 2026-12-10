@@ -61,25 +61,27 @@
   <div class="wrap spot-wrap"{!! $tsOff('spotlight') !!}>
 @verbatim
 
-    <div class="spot" role="group" aria-roledescription="carousel" aria-label="Featured events">
-      <div class="spot-flyer" id="spot-flyer" aria-hidden="true"></div>
-      <div class="spot-body">
-        <div class="spot-copy">
-          <span class="spot-kicker">Featured event</span>
-          <h2 id="spot-name"></h2>
-          <p id="spot-date"></p>
-          <p id="spot-meta"></p>
-        </div>
-        <div class="spot-live"><div id="spot-cd"></div><div class="stk" id="spot-stock"></div></div>
-        <div class="spot-buy">
-          <b id="spot-price"></b>
-          <a class="btn btn-hot" id="spot-link" href="/discover">Get tickets</a>
-        </div>
+    <div class="spot spot--v2" role="group" aria-roledescription="carousel" aria-label="Featured events">
+      <div class="spot-media">
+        <div class="spot-flyer" id="spot-flyer" aria-hidden="true"></div>
+        <span class="spot-tag" id="spot-tag"></span>
       </div>
-      <div class="spot-nav">
-        <button type="button" id="spot-prev" aria-label="Previous featured event"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <span id="spot-count" aria-hidden="true"></span>
-        <button type="button" id="spot-next" aria-label="Next featured event"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <div class="spot-body">
+        <span class="spot-kicker">Featured event</span>
+        <h2 id="spot-name"></h2>
+        <p class="spot-line"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span id="spot-date"></span></p>
+        <p class="spot-line"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="spot-meta"></span></p>
+        <div class="spot-live"><div id="spot-cd"></div><div class="stk" id="spot-stock"></div></div>
+      </div>
+      <div class="spot-side">
+        <span class="spot-from" id="spot-from">Tickets from</span>
+        <b id="spot-price"></b>
+        <a class="btn btn-hot" id="spot-link" href="/discover">Get tickets</a>
+        <div class="spot-nav">
+          <button type="button" id="spot-prev" aria-label="Previous featured event"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <span id="spot-count" aria-hidden="true"></span>
+          <button type="button" id="spot-next" aria-label="Next featured event"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
       </div>
       <p class="sr" id="spot-status" role="status"></p>
     </div>
@@ -90,7 +92,7 @@
   <div class="wrap h-sec home-categories"{!! $tsOff('categories') !!}>
 @verbatim
 
-    <h2 class="display">Browse by category</h2>
+    <div class="head"><h2 class="display">Browse by category</h2><a class="seeall seeall--arrow" href="/discover">All categories</a></div>
     <div class="moods" id="home-cats"></div>
   </div>
 
@@ -99,17 +101,18 @@
   <div class="band"{!! $tsOff('popular') !!}>
 @verbatim
 <div class="wrap h-sec">
-    <div class="head">
-      <h2 class="display">Popular events</h2>
-      <a class="seeall" href="/discover">Browse events</a>
+    <div class="head head--sub">
+      <div><h2 class="display">Popular events</h2><p class="head-sub">What people across Nigeria are getting tickets for</p></div>
+      <a class="seeall seeall--arrow" href="/discover">Browse all events</a>
     </div>
     <div class="tabs" role="group" aria-label="Filter popular events">
       <button type="button" class="tab" data-tab="all" aria-pressed="true">All</button>
+      <button type="button" class="tab" data-tab="weekend" aria-pressed="false">This weekend</button>
       <button type="button" class="tab" data-tab="this-month" aria-pressed="false">This month</button>
       <button type="button" class="tab" data-tab="next-month" aria-pressed="false">Next month</button>
       <button type="button" class="tab" data-tab="free" aria-pressed="false">Free</button>
     </div>
-    <div class="grid4" id="home-wall"></div>
+    <div class="hgrid" id="home-wall"></div>
     <p class="sr" id="home-wall-status" role="status"></p>
   </div></div>
 
@@ -126,6 +129,7 @@
 @endverbatim
   <div class="org"{!! $tsOff('organisers') !!}><div class="wrap org-in">
     <div class="org-copy">
+      <p class="h-kicker h-kicker--warm">For organisers</p>
       <h2 class="display{{ count($tsOrganizerTitleLines) === 2 ? ' org-title--split' : '' }}">
         @foreach ($tsOrganizerTitleLines as $tsOrganizerTitleLine)
           <span>{{ trim($tsOrganizerTitleLine) }}</span>
@@ -156,11 +160,11 @@
   <!-- E-ticket -->
 @endverbatim
   <div class="wrap h-sec tk"{!! $tsOff('eticket') !!}>
-    <div class="tk-art duo-art" aria-hidden="true">
-      <div class="da-main tk-entry-main"><img loading="lazy" decoding="async" src="/assets/tica-ui/img/event-phone-concert-pexels-v3.webp" width="1200" height="1800" alt=""></div>
-      <div class="da-sub tk-entry-detail"><img loading="lazy" decoding="async" src="/assets/tica-ui/img/event-ticket-check-pexels-v1.webp" width="900" height="1350" alt=""></div>
+    <div class="tk-art tk-art--single" aria-hidden="true">
+      <img loading="lazy" decoding="async" src="/assets/tica-ui/img/event-phone-concert-pexels-v3.webp" width="1200" height="1800" alt="">
     </div>
     <div class="tk-copy">
+      <p class="h-kicker">For ticket buyers</p>
       <h2 class="display">@foreach ($tsEticketTitleLines as $tsEticketTitleLine)<span>{{ $tsEticketTitleLine }}</span>@endforeach</h2>
       @if ($tsHome['eticket_steps'])<ol class="tk-steps">@foreach ($tsHome['eticket_steps'] as $tsP)
         <li><b>{{ $tsP['title'] }}</b>@if ($tsP['text'])<span>{{ $tsP['text'] }}</span>@endif</li>@endforeach
