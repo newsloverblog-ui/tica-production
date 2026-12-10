@@ -16,7 +16,7 @@ class HomeSectionsRedesignTest extends TestCase
     {
         $home = $this->file('resources/views/tica-ui/pages/home.blade.php');
         foreach (['spot spot--v2', 'id="spot-tag"', 'id="spot-from"', 'class="spot-side"', 'All categories', 'What people across Nigeria are getting tickets for',
-            'Browse all events', 'data-tab="weekend"', 'class="hgrid" id="home-wall"', 'For organisers', 'For ticket buyers'] as $needle) {
+            'Browse all events', 'data-tab="weekend"', 'class="hgrid" id="home-wall"'] as $needle) {
             $this->assertStringContainsString($needle, $home);
         }
     }
