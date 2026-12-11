@@ -7636,3 +7636,9 @@ html body .page[data-page=home] .grid4:not(#a1):not(#a2) .card .buy .get:hover{b
 html body .page[data-page=home] .grid4:not(#a1):not(#a2) .card .buy .get:active{transform:none}
 html body .page[data-page=home] .grid4:not(#a1):not(#a2) .card .buy .get:focus-visible{outline:2px solid #2E4FD8;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){html body .page[data-page=home] .grid4:not(#a1):not(#a2) .card .buy .get:hover{transform:none}}
+
+/* Event page host card: the organiser's own profile photo, when they have
+   one, covers the initial. If the photo fails to load the initial shows. */
+.host i{position:relative;overflow:hidden}
+.host i.has-photo{background:#EEF1F6;color:transparent}
+.host i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}

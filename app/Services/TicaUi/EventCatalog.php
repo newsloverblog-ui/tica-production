@@ -272,6 +272,7 @@ class EventCatalog
         'venue' => $venue,
         'time' => $time,
         'by' => $byName,
+        'byPhoto' => $organizer?->avatar_url,
         'v' => $organizer && $organizer->kyc_status === 'verified' ? 1 : 0,
         'price' => $tiers === [] ? __('Free') : $this->money((float) $minimum, $content->currency ?? null),
         'cur' => [
