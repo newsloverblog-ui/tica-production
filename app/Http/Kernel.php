@@ -73,6 +73,7 @@ class Kernel extends HttpKernel
     'tica.no-shop' => \App\Http\Middleware\TicaShopRemoved::class,
     'tica.retired' => \App\Http\Middleware\TicaRetiredAdminPage::class,
     'permission' => \App\Http\Middleware\HasPermission::class,
+    'operations' => \App\Http\Middleware\OperationsEnabled::class,
     'webhook.receipt' => \App\Http\Middleware\TrackWebhookReceipt::class,
     'payment.gateway' => \App\Http\Middleware\EnsurePaymentGatewayAllowed::class,
     'audit.configuration' => \App\Http\Middleware\AuditConfigurationChanges::class,

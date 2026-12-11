@@ -20,9 +20,7 @@
       </form>
     </div>
     <div class="card-body">
-      <div class="alert alert-warning">
-        {{ __('Never mark a request fulfilled until approved deletion/anonymization work is complete and retention exceptions are documented. Fulfilment archives the customer account but preserves required financial and audit history.') }}
-      </div>
+      <p class="adm-note mb-3">{{ __('Mark a request fulfilled only after the deletion work is done and any retention exceptions are written down.') }}</p>
       @forelse ($requests as $privacyRequest)
         <div class="border rounded p-3 mb-4">
           <div class="row">

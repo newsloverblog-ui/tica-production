@@ -46,7 +46,7 @@ const ALL_ADMIN = [
   '/admin/admin-management/registered-admins', '/admin/admin-management/role-permissions', '/admin/directory-exports',
   '/admin/advertise/tica-promotions', '/admin/advertise/advertisements', '/admin/advertise/settings', '/admin/coupons', '/admin/announcement-popups',
   '/admin/audience', '/admin/subscribers', '/admin/mail-for-subscribers', '/admin/push-notification/settings', '/admin/push-notification/notification-for-visitors',
-  '/admin/analytics/funnel', '/admin/support/tickets', '/admin/operations/audit-logs', '/admin/operations/exports', '/admin/operations/incidents', '/admin/operations/webhooks',
+  '/admin/analytics/funnel', '/admin/support/tickets',
   '/admin/website?tab=home', '/admin/menu-builder', '/admin/custom-pages', '/admin/faq-management', '/admin/blog-management/blogs', '/admin/blog-management/categories',
   '/admin/home-page/hero-section', '/admin/home-page/partner', '/admin/home-page/section-customization', '/admin/footer/content', '/admin/footer/quick-links',
   '/admin/shop-management/products', '/admin/shop-management/orders', '/admin/shop-management/category', '/admin/shop-management/coupon', '/admin/shop-management/shipping',

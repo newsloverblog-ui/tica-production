@@ -21,7 +21,6 @@
       <a href="{{ route('admin.product_order.report') }}" class="btn btn-primary btn-sm">{{ __('Create export') }}</a>
     </div>
     <div class="card-body">
-      <div class="alert alert-info">{{ __('Refresh while an export is queued or processing. Download links are signed and short-lived.') }}</div>
       <div class="table-responsive">
         <table class="table table-striped">
           <thead><tr><th>{{ __('Requested') }}</th><th>{{ __('Format') }}</th><th>{{ __('Rows') }}</th><th>{{ __('Status') }}</th><th>{{ __('Expires') }}</th><th>{{ __('Attempts') }}</th><th></th></tr></thead>

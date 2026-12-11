@@ -21,7 +21,6 @@
       <a href="{{ route('admin.event_cancellations.index') }}" class="btn btn-primary btn-sm">{{ __('Cancellation reviews') }}</a>
     </div>
     <div class="card-body">
-      <div class="alert alert-info">{{ __('Refresh while an export is queued or processing. Downloads use short-lived signed links and are not browser-cacheable.') }}</div>
       <div class="table-responsive">
         <table class="table table-striped">
           <thead><tr><th>{{ __('Requested') }}</th><th>{{ __('Cancellation request') }}</th><th>{{ __('Filter') }}</th><th>{{ __('Format') }}</th><th>{{ __('Rows') }}</th><th>{{ __('Status') }}</th><th>{{ __('Expires') }}</th><th></th></tr></thead>

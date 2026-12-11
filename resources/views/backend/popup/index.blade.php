@@ -50,9 +50,7 @@
               @if (count($popups) == 0)
                 <h3 class="text-center mt-3">{{ __('NO POPUP FOUND') . '!' }}</h3>
               @else
-                <div class="alert alert-warning text-center" role="alert">
-                  <strong class="text-dark">{{ __('All activated popups will be appear in UI according to serial number') }}</strong>
-                </div>
+                <p class="adm-note">{{ __('Active popups show in order of their serial number.') }}</p>
 
                 <div class="table-responsive">
                   <table class="table table-striped mt-3" id="basic-datatables">

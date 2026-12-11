@@ -54,9 +54,12 @@
     <div class="card-header">
       <div class="row align-items-center">
         <div class="col-lg-4">
-          <div class="card-title d-inline-block">{{ __('Payment reconciliation runs') }}</div>
-          <a href="{{ route('admin.settlement_reconciliation.index') }}" class="btn btn-sm btn-secondary ml-2">{{ __('Bank settlements') }}</a>
-          <a href="{{ route('admin.reconciliation_exports.index') }}" class="btn btn-sm btn-outline-secondary ml-2">{{ __('Export history') }}</a>
+          <div class="card-title">{{ __('Payment reconciliation runs') }}</div>
+          <p class="adm-note">{{ __('Resolve every mismatch before finance close.') }}</p>
+          <div class="adm-actions mt-2">
+            <a href="{{ route('admin.settlement_reconciliation.index') }}" class="btn btn-sm btn-secondary">{{ __('Bank settlements') }}</a>
+            <a href="{{ route('admin.reconciliation_exports.index') }}" class="btn btn-sm btn-outline-secondary">{{ __('Export history') }}</a>
+          </div>
         </div>
         <div class="col-lg-8">
           <form method="get" class="form-inline justify-content-lg-end">
@@ -79,9 +82,6 @@
       </div>
     </div>
     <div class="card-body">
-      <div class="alert alert-info">
-        {{ __('Runs compare successful Paystack and Flutterwave charges with local payment intents, bookings and sale-ledger identities. Resolve every mismatch before finance close.') }}
-      </div>
       <form method="post" action="{{ route('admin.payment_reconciliation.export') }}" class="form-inline justify-content-end mb-3">
         @csrf
         <input type="hidden" name="gateway" value="{{ request('gateway') }}">

@@ -167,9 +167,11 @@
             <nav class="transaction-toolbar__links" aria-label="{{ __('Transaction tools') }}">
               <a href="{{ route('admin.payment_reconciliation.index') }}" class="btn btn-sm btn-outline-primary">{{ __('Reconciliation') }}</a>
               <a href="{{ route('admin.funnel_analytics.index') }}" class="btn btn-sm btn-outline-primary">{{ __('Conversion analytics') }}</a>
-              <a href="{{ route('admin.audit_logs.index') }}" class="btn btn-sm btn-outline-primary">{{ __('Audit history') }}</a>
-              <a href="{{ route('admin.operational_incidents.index') }}" class="btn btn-sm btn-outline-primary">{{ __('Incidents') }}</a>
-              <a href="{{ route('admin.webhook_operations.index') }}" class="btn btn-sm btn-outline-primary">{{ __('Webhooks') }}</a>
+              @if (\App\Http\Middleware\OperationsEnabled::enabled())
+                <a href="{{ route('admin.audit_logs.index') }}" class="btn btn-sm btn-outline-primary">{{ __('Audit history') }}</a>
+                <a href="{{ route('admin.operational_incidents.index') }}" class="btn btn-sm btn-outline-primary">{{ __('Incidents') }}</a>
+                <a href="{{ route('admin.webhook_operations.index') }}" class="btn btn-sm btn-outline-primary">{{ __('Webhooks') }}</a>
+              @endif
             </nav>
           </div>
           <form action="{{ route('admin.transcation') }}" method="get" class="transaction-filters">

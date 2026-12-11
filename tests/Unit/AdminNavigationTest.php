@@ -48,7 +48,7 @@ class AdminNavigationTest extends TestCase
         $nav = new AdminNavigation($this->superAdmin(), 'en');
 
         $labels = array_column($nav->sidebar(), 'label');
-        $this->assertSame([null, 'Events and sales', 'Money', 'People', 'Audience', 'Website', 'System'], $labels);
+        $this->assertSame([null, 'Events and sales', 'Money', 'People', 'Audience', 'Website', null], $labels);
         $this->assertContains(route('admin.settings.index'), $this->urls($nav->sidebar()));
 
         $areas = array_column($nav->controlCenter(), 'label');
@@ -114,5 +114,34 @@ class AdminNavigationTest extends TestCase
         foreach (['admin.basic_settings.mail_templates', 'admin.payment_gateways.online_gateways', 'admin.pwa.scanner', 'admin.admin_management.role_permissions'] as $name) {
             $this->assertTrue(collect($routes)->contains(fn ($pattern) => \Illuminate\Support\Str::is($pattern, $name)), $name);
         }
+    }
+
+    public function test_operations_are_hidden_unless_switched_on(): void
+    {
+        config(['tica.operations_enabled' => false]);
+        $nav = new AdminNavigation($this->superAdmin(), 'en');
+        $urls = array_merge($this->urls($nav->sidebar()), $this->urls($nav->controlCenter()));
+
+        $this->assertNotContains(route('admin.operational_incidents.index'), $urls);
+        $this->assertNotContains(route('admin.audit_logs.index'), $urls);
+        $this->assertNotContains('System', array_column($nav->sidebar(), 'label'));
+        $this->assertContains(route('admin.settings.index'), $urls);
+
+        foreach (['admin.operational_incidents.index', 'admin.webhook_operations.index', 'admin.audit_logs.index', 'admin.operations_exports.index'] as $name) {
+            $this->assertContains('operations', Route::getRoutes()->getByName($name)->gatherMiddleware(), $name);
+        }
+
+        try {
+            (new \App\Http\Middleware\OperationsEnabled())->handle(request(), fn () => response('ok'));
+            $this->fail('Operations pages must answer 404 while switched off.');
+        } catch (\Symfony\Component\HttpKernel\Exception\NotFoundHttpException) {
+            $this->addToAssertionCount(1);
+        }
+
+        config(['tica.operations_enabled' => true]);
+        $nav = new AdminNavigation($this->superAdmin(), 'en');
+        $this->assertSame('System', array_column($nav->sidebar(), 'label')[6]);
+        $this->assertContains(route('admin.operational_incidents.index'), $this->urls($nav->sidebar()));
+        $this->assertSame('ok', (new \App\Http\Middleware\OperationsEnabled())->handle(request(), fn () => response('ok'))->getContent());
     }
 }

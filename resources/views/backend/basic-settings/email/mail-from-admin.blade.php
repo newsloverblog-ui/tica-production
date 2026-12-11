@@ -46,9 +46,7 @@
           <div class="card-body">
             <div class="row">
               <div class="col-lg-6 offset-lg-3">
-                <div class="alert alert-warning text-center" role="alert">
-                  <strong class="text-dark">{{ __('This mail address will be used to send all mails from this website') }}</strong>
-                </div>
+                <p class="adm-note mb-3">{{ __('This mail address will be used to send all mails from this website') }}</p>
 
                 <div class="form-group">
                   <label>{{ __('SMTP Status')."*" }}</label>

@@ -24,6 +24,8 @@
     <link rel="stylesheet" href="{{ asset('assets/tica-ui/css/dashboard-consistency.css') }}?v={{ tica_asset_version('assets/tica-ui/css/dashboard-consistency.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/tica-ui/css/typography.css') }}?v={{ tica_asset_version('assets/tica-ui/css/typography.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/tica-ui/css/admin-control-room.css') }}?v={{ tica_asset_version('assets/tica-ui/css/admin-control-room.css') }}">
+    {{-- Lets admin-motion.js fade cards in; skipped when reduced motion is on. --}}
+    <script>if (!navigator.webdriver && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) document.documentElement.classList.add('adm-motion');</script>
   </head>
 
   <body class="tica-control-center tica-admin" data-background-color="white">{{-- The TICA design is light-only --}}

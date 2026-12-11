@@ -94,9 +94,7 @@
                                     @endif
                                 </div>
 
-                                <div class="alert alert-info" role="status">
-                                    {{ __('Public pages will show the maintenance notice. Authenticated administrators can continue to use the admin area; no public bypass URL is created.') }}
-                                </div>
+                                <p class="adm-note">{{ __('Admin stays open for signed-in administrators while the public site is down.') }}</p>
                             </form>
                         </div>
                     </div>

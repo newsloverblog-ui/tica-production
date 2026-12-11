@@ -12,7 +12,7 @@
       <div class="col-md-2 form-group"><label>{{ __('To') }}</label><input type="date" name="to_date" value="{{ $filters['to_date'] ?? '' }}" class="form-control"></div>
       <div class="col-md-3 form-group"><label>{{ __('Action') }}</label><input type="text" name="action" value="{{ $filters['action'] ?? '' }}" class="form-control" placeholder="configuration.changed"></div>
       <div class="col-md-2 form-group"><label>{{ __('Actor') }}</label><select name="actor_type" class="form-control"><option value="">{{ __('All actors') }}</option>@foreach(['admin','organizer','scanner','customer','web','system'] as $type)<option value="{{ $type }}" @selected(($filters['actor_type'] ?? '') === $type)>{{ ucfirst($type) }}</option>@endforeach</select></div>
-      <div class="col-md-3 form-group"><button class="btn btn-primary" type="submit">{{ __('Apply filters') }}</button> <a class="btn btn-link" href="{{ route('admin.audit_logs.index') }}">{{ __('Clear') }}</a></div>
+      <div class="col-md-3 form-group adm-actions"><button class="btn btn-primary" type="submit">{{ __('Apply filters') }}</button> <a class="btn btn-link" href="{{ route('admin.audit_logs.index') }}">{{ __('Clear') }}</a></div>
     </form>
     <form method="POST" action="{{ route('admin.audit_logs.export') }}" class="d-flex align-items-center mt-2">
       @csrf

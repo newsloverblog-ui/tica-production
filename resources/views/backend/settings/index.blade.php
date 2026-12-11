@@ -39,25 +39,25 @@
         <nav class="cr-jump" aria-label="{{ __('Settings areas') }}">
           <ul>
             @foreach ($groups as $group)
-              <li><a href="#cr-{{ $group['id'] }}"><i class="fal {{ $group['icon'] }}" aria-hidden="true"></i>{{ __($group['label']) }}</a></li>
+              <li><a href="#cr-{{ $group['id'] }}" data-spy="cr-{{ $group['id'] }}"@if ($loop->first) class="is-active" aria-current="true"@endif><i class="fal {{ $group['icon'] }}" aria-hidden="true"></i>{{ __($group['label']) }}</a></li>
             @endforeach
           </ul>
         </nav>
 
         <div class="cr-groups">
           @foreach ($groups as $group)
-            <section class="cr-group" id="cr-{{ $group['id'] }}" aria-labelledby="cr-{{ $group['id'] }}-title">
-              <div class="cr-group-head">
+            <section @class(['cr-group', 'cr-group--accent' => $loop->odd === false]) id="cr-{{ $group['id'] }}" aria-labelledby="cr-{{ $group['id'] }}-title">
+              <div class="cr-group-head adm-reveal">
                 <h2 id="cr-{{ $group['id'] }}-title">{{ __($group['label']) }}</h2>
                 <p>{{ __($group['summary']) }}</p>
               </div>
               <ul class="cr-list">
                 @foreach ($group['items'] as $item)
-                  <li>
-                    <a class="cr-row" href="{{ $item['url'] }}">
-                      <i class="fal {{ $item['icon'] }}" aria-hidden="true"></i>
-                      <span><b>{{ __($item['label']) }}</b><small>{{ __($item['summary']) }}</small></span>
-                      <i class="fal fa-chevron-right" aria-hidden="true"></i>
+                  <li class="adm-reveal">
+                    <a class="cr-card" href="{{ $item['url'] }}">
+                      <span class="cr-tile"><i class="fal {{ $item['icon'] }}" aria-hidden="true"></i></span>
+                      <span class="cr-card-text"><b>{{ __($item['label']) }}</b><small>{{ __($item['summary']) }}</small></span>
+                      <i class="fal fa-chevron-right cr-chev" aria-hidden="true"></i>
                     </a>
                   </li>
                 @endforeach
@@ -68,31 +68,4 @@
       </div>
     @endif
   </div>
-@endsection
-
-@section('script')
-  <script>
-    (function () {
-      var input = document.getElementById('cr-search-input');
-      var empty = document.getElementById('cr-empty');
-      if (!input) return;
-      var groups = [].slice.call(document.querySelectorAll('.cr-group'));
-      input.addEventListener('input', function () {
-        var term = input.value.trim().toLowerCase();
-        var shown = 0;
-        groups.forEach(function (group) {
-          var title = group.querySelector('h2').textContent.toLowerCase();
-          var visible = 0;
-          [].forEach.call(group.querySelectorAll('.cr-list > li'), function (row) {
-            var match = !term || title.indexOf(term) !== -1 || row.textContent.toLowerCase().indexOf(term) !== -1;
-            row.hidden = !match;
-            if (match) visible++;
-          });
-          group.hidden = visible === 0;
-          shown += visible;
-        });
-        empty.hidden = shown !== 0;
-      });
-    })();
-  </script>
 @endsection

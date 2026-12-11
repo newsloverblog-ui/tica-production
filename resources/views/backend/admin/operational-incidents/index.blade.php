@@ -17,7 +17,7 @@
       <div>
         <div class="card-title">{{ __('Incident history') }}</div>
         <small class="text-muted">{{ __('Repeated failures are grouped. Resolving an incident does not suppress a future occurrence.') }}</small>
-        <div class="mt-2"><a href="{{ route('admin.webhook_operations.index') }}" class="btn btn-sm btn-secondary">{{ __('Webhook ledger') }}</a><a href="{{ route('admin.operations_exports.index') }}" class="btn btn-sm btn-outline-secondary ml-2">{{ __('Export history') }}</a></div>
+        <div class="adm-actions mt-2"><a href="{{ route('admin.webhook_operations.index') }}" class="btn btn-sm btn-secondary">{{ __('Webhook ledger') }}</a><a href="{{ route('admin.operations_exports.index') }}" class="btn btn-sm btn-outline-secondary">{{ __('Export history') }}</a></div>
       </div>
       <form method="get" class="form-inline mt-2 mt-lg-0">
         <select name="status" class="form-control mr-2">
