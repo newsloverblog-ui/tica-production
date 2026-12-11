@@ -4463,6 +4463,17 @@ body.dashmode .workspace-menu,body.isuser.appmode .workspace-menu{display:grid}
   .od-side .od-nav-label,.page[data-page=account] .acd-nav-label{display:block!important}
   .page[data-page=account] .acd-me{display:flex}
 }
+
+/* ===== Dashboard header logo: larger (Dec 2026) =====
+   The word "tica" fills only the middle of the logo image (169x40, with
+   empty space either side), so the image is scaled up and the empty space
+   trimmed: the word shows about 28px tall on desktop and 26px on phones. */
+.workspace-brand-zone .logo{display:flex;align-items:center;width:55px;overflow:hidden}
+.workspace-brand-zone .logo img{width:139px!important;max-width:none;height:auto;margin-left:-43px}
+@media (max-width:860px){
+  .workspace-brand-zone .logo{width:51px}
+  .workspace-brand-zone .logo img{width:129px!important;margin-left:-40px}
+}
 @media (max-width:520px){
   .workspace-context strong{max-width:112px}
   .workspace-actions{padding-right:10px}
