@@ -7699,3 +7699,12 @@ html body .page[data-page=home] .band #home-wall.grid4 .card .buy{padding-top:18
   .acd-recommendation-footer strong{font-size:15px}
   .acd-recommendation-footer a{font-size:14px}
 }
+
+/* ===== Event page on phones: details before tickets (Dec 2026) =====
+   On phones the page is one column. Show the title, About this event, date,
+   venue and other details first, then the ticket panel, then the host card.
+   The fixed buy bar at the bottom still lets people jump to tickets. */
+@media (max-width:900px){
+  html body .page[data-page=event] .evcols2>.evright{order:4}
+  html body .page[data-page=event] .evcols2 .evc:has(.hostcard){order:5}
+}
