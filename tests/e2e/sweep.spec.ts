@@ -277,7 +277,7 @@ for (const [role, paths] of Object.entries(plan) as [Role, string[]][]) {
           await expect(page.locator('.acd-p[data-p="tickets"]')).toBeVisible();
         }
         if (role === 'customer' && path === '/account') {
-          await expect(page.locator('#ac-hi')).toHaveCSS('font-family', /Montserrat/);
+          await expect(page.locator('.acd-plan')).toHaveCount(0);
           await expect(page.getByRole('button', { name: /^Upcoming/ })).toHaveCSS('background-color', 'rgb(47, 91, 216)');
           const findOrder = page.getByRole('link', { name: 'Find an order' });
           await findOrder.click();
