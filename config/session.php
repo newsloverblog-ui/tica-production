@@ -36,6 +36,12 @@ return [
   'expire_on_close' => false,
 
   /*
+  | Admins are signed out after this many minutes without activity.
+  */
+
+  'admin_idle_minutes' => (int) env('ADMIN_IDLE_MINUTES', 30),
+
+  /*
   |--------------------------------------------------------------------------
   | Session Encryption
   |--------------------------------------------------------------------------
@@ -46,7 +52,7 @@ return [
   |
   */
 
-  'encrypt' => false,
+  'encrypt' => filter_var(env('SESSION_ENCRYPT', false), FILTER_VALIDATE_BOOL),
 
   /*
   |--------------------------------------------------------------------------

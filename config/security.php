@@ -2,6 +2,9 @@
 
 return [
     /* Enforce by default. Inline scripts remain temporarily allowed for the legacy UI. */
+    // Production sends plain http visits to https (see ForceHttps).
+    'force_https' => filter_var(env('FORCE_HTTPS', true), FILTER_VALIDATE_BOOL),
+
     'enforce_content_security_policy' => filter_var(env('CSP_ENFORCE', true), FILTER_VALIDATE_BOOL),
 
     'content_security_policy' => env(

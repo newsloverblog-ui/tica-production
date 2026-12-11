@@ -12,6 +12,9 @@
     <div class="au-seg" role="group" aria-label="Account type"><button type="button" data-role="att" aria-pressed="true">I'm attending</button><button type="button" data-role="org" aria-pressed="false">I'm organising</button></div><button class="au-g" type="button" data-demo><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22 12.200c0-.7-.1-1.400-.2-2H12v3.900h5.600a4.800 4.800 0 0 1-2.100 3.100v2.600h3.400c2-1.800 3.100-4.500 3.100-7.600z"/><path fill="#34A853" d="M12 22.500c2.800 0 5.200-.9 6.900-2.500l-3.400-2.600c-.9.600-2.100 1-3.500 1-2.700 0-5-1.800-5.800-4.300H3.200v2.700a10.500 10.500 0 0 0 8.800 5.700z"/><path fill="#FBBC05" d="M6.200 14.100a6.300 6.300 0 0 1 0-4.100V7.300H3.200a10.500 10.500 0 0 0 0 9.400z"/><path fill="#EA4335" d="M12 5.700c1.500 0 2.900.5 4 1.600l3-3A10.500 10.500 0 0 0 3.200 7.300l3 2.700c.8-2.500 3.100-4.300 5.800-4.300z"/></svg>Continue with Google</button><div class="au-or"><span>or</span></div>
     <div class="au-f"><label for="l-email">Email address</label><input id="l-email" name="l-email" type="email" autocomplete="off"><p class="au-err" id="l-email-e" hidden></p></div>
     <div class="au-f"><div class="au-lab"><label for="l-pass">Password</label><a href="/forgot">Forgot password?</a></div><div class="au-pw"><input id="l-pass" name="l-pass" type="password" autocomplete="off"><button type="button" class="au-eye" aria-pressed="false" aria-label="Show password">Show</button></div><p class="au-err" id="l-pass-e" hidden></p></div>
+    @endverbatim
+    @include('tica-ui.partials.captcha')
+@verbatim
     <button class="btn btn-hot au-go" type="submit"><span class="for-att">Log in</span><span class="for-org">Log in and create your event</span></button><div class="au-done" role="status" hidden></div>
     <p class="au-alt">New to TICA? <a href="/signup">Create an account</a></p>
   </form></div></div></section>

@@ -15,6 +15,9 @@
     <div class="au-f"><label for="s-email">Email address</label><input id="s-email" name="s-email" type="email" autocomplete="off"><p class="au-err" id="s-email-e" hidden></p></div>
     <div class="au-f"><label for="s-phone">Phone number</label><div class="au-tel"><span aria-hidden="true">+234</span><input id="s-phone" name="s-phone" type="tel" inputmode="tel" autocomplete="off" placeholder="801 234 5678" aria-label="Phone number, Nigeria code +234"></div><p class="au-err" id="s-phone-e" hidden></p></div>
     <div class="au-f"><div class="au-lab"><label for="s-pass">Password</label></div><div class="au-pw"><input id="s-pass" name="s-pass" type="password" autocomplete="off"><button type="button" class="au-eye" aria-pressed="false" aria-label="Show password">Show</button></div><div class="au-meter" aria-hidden="true"><i></i><i></i><i></i></div><p class="au-hint" id="pw-hint">Use at least 8 characters.</p><p class="au-err" id="s-pass-e" hidden></p></div>
+    @endverbatim
+    @include('tica-ui.partials.captcha')
+@verbatim
     <button class="btn btn-hot au-go" type="submit"><span class="for-att">Create account</span><span class="for-org">Register and create your event</span></button><div class="au-done" role="status" hidden></div>
     <p class="au-legal">By creating an account, you agree to our <a href="/policies/terms">Terms</a> and confirm you've read our <a href="/policies/privacy">Privacy policy</a>. Organisers also agree to the <a href="/policies/organisers">Organiser terms</a>.</p>
     <p class="au-alt">Already have an account? <a href="/login">Log in</a></p>
