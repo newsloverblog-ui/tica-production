@@ -7653,3 +7653,16 @@ html body .ft .ft-logo:focus-visible{outline:2px solid #fff;outline-offset:4px}
 /* Organiser payouts: how you get paid, as one plain line */
 .od-paid-how{margin:0 0 10px;color:var(--soft,#526079);font-size:14px;line-height:1.6}
 .od-paid-how b{color:var(--ink,#0B2447);font-weight:600}
+
+/* ===== Homepage event cards: taller and roomier (Dec 2026) =====
+   A portrait photo (most flyers are portrait) gives the event name and date
+   on the photo room to breathe, and the details below get more space. */
+html body .page[data-page=home] .band #home-wall.grid4 .flyer{aspect-ratio:4/5!important}
+html body .page[data-page=home] .band #home-wall.grid4 .cardbody{gap:8px!important;padding:22px 24px 24px!important}
+html body .page[data-page=home] .band #home-wall.grid4 .card .tag{margin:0 0 6px!important}
+html body .page[data-page=home] .band #home-wall.grid4 .card .cardbody h3{margin:2px 0 4px!important;line-height:1.35!important}
+html body .page[data-page=home] .band #home-wall.grid4 .card .buy{padding-top:22px!important}
+@media (max-width:600px){
+  html body .page[data-page=home] .band #home-wall.grid4 .flyer{aspect-ratio:1/1!important}
+  html body .page[data-page=home] .band #home-wall.grid4 .cardbody{padding:18px 18px 20px!important}
+}
