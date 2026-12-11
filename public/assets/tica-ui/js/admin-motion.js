@@ -14,6 +14,31 @@
   var reduced = !!navigator.webdriver || !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var canObserve = 'IntersectionObserver' in window;
 
+  /* ---------- Tag shared page parts ----------
+   * Pages built before the motion layer get the same fade, lift and count-up
+   * without editing every template: cards, stat tiles and plan cards. */
+  var REVEAL = [
+    '.page-inner > .card', '.page-inner > .row > [class*="col"] > .card', '.bk-grid > [class*="col"] > .card',
+    '.t-page-head', '.in-summary > span', '.in-section-head', '.in-connection', '.in-card',
+    '.directory-stats > article', '.organizer-summary__metric', '.directory-surface',
+    '.tpa-card', '.tpa-tabs', '.po-statistics', '.po-plan-card', '.at-stats > article', '.at-panel:not(.at-issue)'
+  ].join(',');
+  var LIFT = [
+    '.in-connection', '.in-card', '.in-summary > span', '.directory-stats > article', '.organizer-summary__metric',
+    '.po-plan-card', '.po-metric', '.at-stats > article'
+  ].join(',');
+  var COUNT = ['.directory-stats > article > strong', '.organizer-summary__metric > dd', '.at-stats > article > strong', '.po-metric > dd', '.in-summary > span > b'].join(',');
+
+  function initAutoTag() {
+    if (!document.body.classList.contains('tica-admin')) return;
+    [].forEach.call(document.querySelectorAll(LIFT), function (el) { el.classList.add('adm-lift'); });
+    if (reduced) return;
+    [].forEach.call(document.querySelectorAll(REVEAL), function (el) { el.classList.add('adm-reveal'); });
+    [].forEach.call(document.querySelectorAll(COUNT), function (el) {
+      if (!el.children.length && !el.hasAttribute('data-count')) el.setAttribute('data-count-text', '');
+    });
+  }
+
   /* ---------- Fade up ---------- */
   function initReveal() {
     var items = [].slice.call(document.querySelectorAll('.adm-reveal'));
@@ -234,6 +259,7 @@
   }
 
   ready(function () {
+    initAutoTag();
     initReveal();
     initCountUp();
     initSettings();
