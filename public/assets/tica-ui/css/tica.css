@@ -7708,3 +7708,51 @@ html body .page[data-page=home] .band #home-wall.grid4 .card .buy{padding-top:18
   html body .page[data-page=event] .evcols2>.evright{order:4}
   html body .page[data-page=event] .evcols2 .evc:has(.hostcard){order:5}
 }
+
+/* ===== Public pages: clearer text, calmer backgrounds (Dec 2026) =====
+   Titles in near-black, details in a softer grey, prices in brand blue,
+   white page backgrounds, plain white cards with a hairline border and a soft
+   shadow, and larger text with more room on phones. Applies to the home,
+   discover and event pages only. The selectors repeat :not(#x) so they
+   outrank the earlier overrides above. */
+:root{--pub-title:#101828;--pub-body:#344054;--pub-meta:#667085;--pub-line:#EAECF0;--pub-price:#2E4FD8}
+
+/* Backgrounds: white, no tinted bands behind lists */
+html body .page:is([data-page=home],[data-page=discover]) .band:not(#z1):not(#z2):not(#z3){background:#fff!important;border-block:0!important}
+html body .page[data-page=discover] .tint:not(#z1):not(#z2):not(#z3){background:#fff!important}
+
+/* Section headings */
+html body .page:is([data-page=home],[data-page=discover],[data-page=event]) h2.display:not(#z1):not(#z2):not(#z3){color:var(--pub-title)!important;font-weight:700!important}
+
+/* Event cards (home and discover grids) */
+html body .grid4:not(#z1):not(#z2):not(#z3) .card{border:1px solid var(--pub-line)!important;box-shadow:0 1px 3px rgba(16,24,40,.06)!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody h3,
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody h3 a{color:var(--pub-title)!important;font-size:17px!important;font-weight:700!important;line-height:1.35!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card :is(.cdate,.meta){color:var(--pub-meta)!important;font-size:15px!important;line-height:1.5!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .buy-meta .price{color:var(--pub-price)!important;font-size:17px!important;font-weight:700!important}
+
+/* Discover list rows (phones): roomier, like a ticket stub */
+html body .rows:not(#z1):not(#z2):not(#z3) .row{gap:16px!important;padding:20px!important;border:1px solid var(--pub-line)!important;border-radius:14px!important;box-shadow:0 1px 3px rgba(16,24,40,.06)!important;background:#fff!important}
+html body .rows:not(#z1):not(#z2):not(#z3) .row+.row{margin-top:4px}
+html body .rows:not(#z1):not(#z2):not(#z3) .row h3{margin:0 0 10px!important;color:var(--pub-title)!important;font-size:18px!important;font-weight:700!important;line-height:1.35!important}
+html body .rows:not(#z1):not(#z2):not(#z3) .row .line{gap:10px!important;margin:0 0 8px!important;color:var(--pub-meta)!important;font-size:15px!important;line-height:1.45!important}
+html body .rows:not(#z1):not(#z2):not(#z3) .row .line svg{width:18px;height:18px;flex:none;stroke:#98A2B3}
+html body .rows:not(#z1):not(#z2):not(#z3) .row .rowprice{margin-top:12px!important;color:var(--pub-price)!important;font-size:17px!important;font-weight:700!important}
+html body .rows:not(#z1):not(#z2):not(#z3) .row .rowprice .cdm{color:var(--pub-meta)!important;font-size:14px!important;font-weight:400!important}
+html body .rows:not(#z1):not(#z2):not(#z3) .row .flyer{width:112px!important;height:140px!important;border-radius:10px!important}
+
+/* Event page: airy description, lighter boxes, clear headings */
+html body .page[data-page=event] .evc:not(#z1):not(#z2):not(#z3){border-color:var(--pub-line)!important;box-shadow:none!important}
+html body .page[data-page=event] .evc:not(#z1):not(#z2):not(#z3) h2{color:var(--pub-title)!important;font-size:18px!important;font-weight:700!important}
+html body .page[data-page=event] .evc:not(#z1):not(#z2):not(#z3) p{color:var(--pub-body)!important;font-size:16px!important;line-height:1.7!important}
+html body .page[data-page=event] .evc:not(#z1):not(#z2):not(#z3) p+p{margin-top:14px!important}
+html body .page[data-page=event] .evtitle:not(#z1):not(#z2):not(#z3) h1{color:var(--pub-title)!important}
+html body .page[data-page=event] .dt3:not(#z1):not(#z2):not(#z3){background:#F9FAFB!important;border-color:var(--pub-line)!important}
+html body .page[data-page=event] .dt3:not(#z1):not(#z2):not(#z3) dt{color:var(--pub-meta)!important}
+html body .page[data-page=event] .dt3:not(#z1):not(#z2):not(#z3) dd{color:var(--pub-title)!important;font-size:15px!important}
+@media (min-width:901px){
+  html body .page[data-page=event] .evc:not(#z1):not(#z2):not(#z3) p{font-size:17px!important}
+}
+@media (max-width:600px){
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .buy-meta .price{font-size:16px!important}
+}
