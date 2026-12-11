@@ -1540,13 +1540,13 @@ document.addEventListener('click',function(ev){var b=ev.target.closest('[data-lo
         k==='forgot'?{role:role,email:v('f-email')}:
         {role:role,organisation:v('s-org'),name:v('s-name'),email:v('s-email'),phone:v('s-phone'),password:f.querySelector('#s-pass').value};
       var cap=f.querySelector('[name="g-recaptcha-response"]');if(cap)body['g-recaptcha-response']=cap.value;
-      var FIELD={login:{email:'l-email',password:'l-pass'},signup:{organisation:'s-org',name:'s-name',email:'s-email',phone:'s-phone',password:'s-pass'},forgot:{email:'f-email'}}[k];
+      var FIELD={login:{email:'l-email',password:'l-pass','g-recaptcha-response':'g-recaptcha-response'},signup:{organisation:'s-org',name:'s-name',email:'s-email',phone:'s-phone',password:'s-pass','g-recaptcha-response':'g-recaptcha-response'},forgot:{email:'f-email'}}[k];
       go.disabled=true;
       window.TICA_API('/tica-api/'+k,body).then(function(r){
         if(r.redirect){location.href=r.redirect;return}
         go.disabled=false;done(f,r.message||'Done.');
       },function(er){
-        go.disabled=false;var placed=false,errs=er.data&&er.data.errors||{};
+        go.disabled=false;if(cap&&window.grecaptcha)try{grecaptcha.reset()}catch(e){}var placed=false,errs=er.data&&er.data.errors||{};
         Object.keys(errs).forEach(function(key){var id=FIELD[key];if(id&&f.querySelector('#'+id)){err(f,id,errs[key][0]);if(!placed){f.querySelector('#'+id).focus();placed=true}}});
         if(!placed){var d=f.querySelector('.au-done');d.textContent=er.message;d.hidden=false;auSwitch(d,er.data&&er.data.switch_role)}
         else if(errs.email&&/log in as an? (organi[sz]er|customer)/i.test(errs.email[0])){auSwitch(f.querySelector('#s-email-e')||f.querySelector('.au-done'),/organi[sz]er\./i.test(errs.email[0])?'org':'att')}

@@ -14,7 +14,9 @@ class Kernel extends HttpKernel
    * @var array
    */
   protected $middleware = [
+    \App\Http\Middleware\CloudflareClientIp::class,
     \App\Http\Middleware\TrustProxies::class,
+    \App\Http\Middleware\ForceHttps::class,
     \App\Http\Middleware\RequestId::class,
     \App\Http\Middleware\BlockWebInstaller::class,
     \Illuminate\Http\Middleware\HandleCors::class,
@@ -35,6 +37,7 @@ class Kernel extends HttpKernel
       \App\Http\Middleware\EncryptCookies::class,
       \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
       \Illuminate\Session\Middleware\StartSession::class,
+      \App\Http\Middleware\AdminIdleTimeout::class,
       \Illuminate\View\Middleware\ShareErrorsFromSession::class,
       \App\Http\Middleware\VerifyCsrfToken::class,
       \Illuminate\Routing\Middleware\SubstituteBindings::class,

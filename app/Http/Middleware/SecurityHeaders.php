@@ -11,6 +11,11 @@ class SecurityHeaders
     {
         $response = $next($request);
 
+        // Do not tell visitors which PHP version the server runs.
+        if (!headers_sent()) {
+            header_remove('X-Powered-By');
+        }
+        $response->headers->remove('X-Powered-By');
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $frameAncestors = $request->attributes->get('secure_embed_frame_ancestors');
         if (!is_array($frameAncestors) || $frameAncestors === []) {

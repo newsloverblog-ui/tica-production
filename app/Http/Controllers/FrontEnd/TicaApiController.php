@@ -603,7 +603,7 @@ class TicaApiController extends Controller
 
   private function captchaRules(): array
   {
-    return (int) DB::table('basic_settings')->value('google_recaptcha_status') === 1
+    return \App\Support\TicaCaptcha::active()
       ? ['g-recaptcha-response' => ['required', 'captcha']]
       : [];
   }
