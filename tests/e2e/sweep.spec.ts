@@ -221,7 +221,8 @@ for (const [role, paths] of Object.entries(plan) as [Role, string[]][]) {
           await page.locator('#c-date').fill(date.toISOString().slice(0, 10));
           await page.locator('#c-time').fill('18:00');
           await page.locator('#c-venue').fill('QA Test Hall');
-          await page.locator('#c-city').fill('Lagos');
+          await page.locator('#c-state-sel').selectOption('Lagos');
+          await page.locator('#c-city-sel').selectOption('Lagos');
           await page.locator('#ce-next').click();
           await expect(page.locator('#ce-progress')).toContainText('Step 3 of 5');
           await page.locator('#c-price').fill('5000');

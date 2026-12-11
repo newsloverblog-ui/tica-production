@@ -64,11 +64,11 @@
         </div>
         <p class="hint" id="c-cur-note">Buyers pay in this currency. It's set from the country, and you can change it.</p>
         <div class="ce-in">
-          <div class="two">
-            <div class="inp"><label for="c-venue">Venue</label><input id="c-venue" name="address" type="text" placeholder="Where is it happening?"></div>
-            <div class="inp"><label for="c-city">City</label><input id="c-city" name="city" type="text" placeholder="Owerri"></div>
+          <div class="two ce-loc">
+            <div class="inp"><label for="c-state">State or region</label><select id="c-state-sel" hidden></select><input id="c-state" name="state" type="text" placeholder="Imo"></div>
+            <div class="inp"><label for="c-city">City</label><select id="c-city-sel" hidden></select><input id="c-city-other" type="text" maxlength="120" placeholder="Type the town's name" aria-label="Town name" hidden><input id="c-city" name="city" type="text" placeholder="Owerri"></div>
           </div>
-          <div class="inp"><label for="c-state">State or region</label><input id="c-state" name="state" type="text" placeholder="Imo"></div>
+          <div class="inp"><label for="c-venue">Venue</label><input id="c-venue" name="address" type="text" placeholder="Where is it happening?"></div>
         </div>
         <div class="ce-on" hidden>
           <div class="two">

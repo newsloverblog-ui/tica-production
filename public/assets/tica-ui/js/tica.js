@@ -2827,6 +2827,36 @@ function curOf(code){return OPTS.filter(function(o){return o.code===code})[0]||{
   cs.value=first;cc.value=map[first]||CD.code;
   cs.addEventListener('change',function(){if(map[cs.value])cc.value=map[cs.value];cc.dispatchEvent(new Event('change',{bubbles:true}))});
 })();
+/* Nigeria: state, then city, from fixed lists so every event spells the
+   place the same way. A town that isn't listed can still be typed; the
+   server tidies its capitals. Other countries keep the free text fields. */
+(function(){
+  var S=CD.nigeriaStates||{},states=Object.keys(S),cs=$('c-country'),ss=$('c-state-sel'),cy=$('c-city-sel'),other=$('c-city-other'),st=$('c-state'),ci=$('c-city'),OTHER='__other';
+  if(!ss||!cy||!states.length)return;
+  var low=function(v){return String(v||'').trim().replace(/\s+/g,' ').toLowerCase()},opt=function(v){return '<option>'+esc(v)+'</option>'};
+  var find=function(list,v){v=low(v);return list.filter(function(x){return low(x)===v})[0]||''};
+  ss.innerHTML='<option value="">Choose a state</option>'+states.map(opt).join('');
+  function fill(){var list=S[ss.value]||[];cy.innerHTML='<option value="">'+(ss.value?'Choose a city':'Choose a state first')+'</option>'+list.map(opt).join('')+(ss.value?'<option value="'+OTHER+'">My town isn\'t listed</option>':'');cy.disabled=!ss.value}
+  function city(){var typed=cy.value===OTHER;other.hidden=!typed;ci.value=typed?other.value.trim():cy.value;ci.dataset.focus=typed?'c-city-other':'c-city-sel';ci.dispatchEvent(new Event('input',{bubbles:true}))}
+  function fromText(){
+    var s=find(states,String(st.value).replace(/\s+state$/i,''))||(/^(fct|abuja|federal capital territory)$/.test(low(st.value))?'Abuja (FCT)':'');
+    if(!s&&ci.value)s=states.filter(function(k){return find(S[k],ci.value)})[0]||'';
+    ss.value=s;st.value=s||st.value;fill();
+    var c=find(S[s]||[],ci.value);
+    if(c)cy.value=c;else if(s&&ci.value.trim()){cy.value=OTHER;other.value=ci.value.trim()}else cy.value='';
+    other.hidden=cy.value!==OTHER;ci.dataset.focus=cy.value===OTHER?'c-city-other':'c-city-sel';st.dataset.focus='c-state-sel';
+  }
+  function mode(){
+    var ng=cs.value==='Nigeria';ss.hidden=cy.hidden=!ng;st.hidden=ci.hidden=ng;if(!ng)other.hidden=true;
+    ss.previousElementSibling.htmlFor=ng?'c-state-sel':'c-state';ss.previousElementSibling.textContent=ng?'State':'State or region';cy.previousElementSibling.htmlFor=ng?'c-city-sel':'c-city';
+    if(ng)fromText();else{delete ci.dataset.focus;delete st.dataset.focus}
+  }
+  ss.addEventListener('change',function(){st.value=ss.value;fill();cy.value='';other.value='';city()});
+  cy.addEventListener('change',function(){city();if(cy.value===OTHER)other.focus()});
+  other.addEventListener('input',city);
+  cs.addEventListener('change',mode);
+  window.TICA_LOC_SYNC=mode;mode();
+})();
 function curCode(){return $('c-cur').value||CD.code}
 function setCur(){var o=curOf(curCode());CUR=o.symbol;window.TICA_CUR=o.code===CD.code?null:{code:o.code,symbol:o.symbol,position:'left'};
   [].forEach.call(f.querySelectorAll('label[for^="c-price"],label[for^="c-teb"]:not([for^="c-tebe"])'),function(l){l.textContent=(/teb/.test(l.htmlFor)?'Early bird price':'Price')+' ('+CUR+')'});
@@ -3041,7 +3071,7 @@ function stage(i,focus){
   var top=f.querySelector('.ce-steps');if(top&&top.getBoundingClientRect().top<0)top.scrollIntoView({behavior:'smooth',block:'start'});
   if(focus){var x=$(STAGES[at]).querySelector('input:not([type=radio]):not([type=checkbox]),select,textarea');if(x)x.focus({preventScroll:true})}
 }
-function need(id,msg){var el=$(id);if(el&&!String(el.value).trim()){$('c-msg').textContent=msg;el.focus();return false}return true}
+function need(id,msg){var el=$(id);if(el&&!String(el.value).trim()){$('c-msg').textContent=msg;((el.hidden&&el.dataset.focus&&$(el.dataset.focus))||el).focus();return false}return true}
 function check(i){
   var m=mode();
   if(i===0){if($('c-name').value.trim().length<3){$('c-msg').textContent='Give your event a name first.';$('c-name').focus();return false}return true}
@@ -3125,7 +3155,7 @@ function fillEdit(){
   var registrationToggle=$('c-use-registration');if(registrationToggle){registrationToggle.checked=!!E.registration_form_id;registrationToggle.disabled=E.entry==='corporate';registrationToggle.setAttribute('aria-expanded',String(registrationToggle.checked));$('ce-registration-fields').hidden=!registrationToggle.checked;set('c-reg-form',E.registration_form_id||'');ceFormPicked()}
   if(E.country){var cs=$('c-country');if(![].some.call(cs.options,function(o){return o.value===E.country}))cs.insertAdjacentHTML('beforeend','<option>'+esc(E.country)+'</option>');cs.value=E.country}
   if(E.currency)set('c-cur',E.currency);
-  set('c-venue',E.address);set('c-city',E.city);set('c-state',E.state);set('c-link',E.online_join_url);set('c-rev',E.join_reveal_minutes);
+  set('c-venue',E.address);set('c-city',E.city);set('c-state',E.state);if(window.TICA_LOC_SYNC)TICA_LOC_SYNC();set('c-link',E.online_join_url);set('c-rev',E.join_reveal_minutes);
   if(E.online_join_url){var lk=E.online_join_url.toLowerCase(),pl=/zoom\./.test(lk)?'Zoom':/meet\.google/.test(lk)?'Google Meet':/youtu/.test(lk)?'YouTube Live':/instagram/.test(lk)?'Instagram Live':'Other link';set('c-plat',pl)}
   if(E.multiple){$('c-multi').checked=true;$('c-multi').dispatchEvent(new Event('change'));$('ce-dates').innerHTML='';(E.dates||[]).forEach(function(d){var r=dateRow();if(d.id)r.dataset.dateId=d.id;r.querySelector('.ce-md').value=d.date;r.querySelector('.ce-mt').value=d.start;r.querySelector('.ce-med').value=d.end_date===d.date?'':d.end_date||'';r.querySelector('.ce-me').value=d.end})}
   else{set('c-date',E.start_date);set('c-time',E.start_time);set('c-edate',E.end_date===E.start_date?'':E.end_date);set('c-etime',E.end_time)}
