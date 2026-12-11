@@ -4476,6 +4476,11 @@ body.dashmode .workspace-menu,body.isuser.appmode .workspace-menu{display:grid}
 .page[data-page=create] .ce-del:hover{background:#fef3f2}
 .page[data-page=create] .ce-lock{margin:6px 0 0;color:#8a4b14;font-size:12.5px}
 .page[data-page=create] .ce-sold{grid-column:1/-1;margin:-4px 0 0;color:var(--tica-fg-secondary);font-size:12.5px}
+.page[data-page=create] .ce-resume{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;margin:0 0 18px;padding:14px 16px;border:1px solid #cddbf2;border-radius:12px;background:#f5f8fd}
+.page[data-page=create] .ce-resume p{flex:1 1 280px;margin:0;color:var(--tica-fg-secondary);font-size:13.5px;line-height:1.45}
+.page[data-page=create] .ce-resume b{display:block;margin-bottom:2px;color:#12213a;font-size:14.5px;font-weight:600}
+.page[data-page=create] .ce-resume-actions{display:flex;flex-wrap:wrap;gap:12px}
+.page[data-page=create] .ce-resume-actions .btn{min-height:40px}
 
 /* Advanced ticketing: a quiet configuration surface around one visual seat-map tool. */
 .page[data-page=create] .ce-entry-state{display:none}
