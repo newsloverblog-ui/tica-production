@@ -206,6 +206,7 @@
   @endif
   {{-- Cookie alert dialog end --}}
 
+  @include('partials.live-chat')
 </body>
 
 </html>
