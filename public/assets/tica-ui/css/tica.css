@@ -7610,12 +7610,12 @@ html body .site-nav .logo img{width:auto!important;aspect-ratio:66/40!important;
   html body .grid4:not(#a1):not(#a2) .card .buy .get{align-self:flex-start!important;margin:0!important}
 }
 
-/* Featured card: hairline brand border, and on phones and tablets it overlaps
+/* Featured card: hairline blue border, and on phones and tablets it overlaps
    the bottom of the hero the same way it does on desktop. Standard screens
-   can't draw under 1px, so they get a softer orange that reads as finer. */
-html body .page[data-page=home] .spot.spot--v2{border:1px solid rgba(227,154,85,.6)!important}
+   can't draw under 1px, so they get a light blue that reads as finer. */
+html body .page[data-page=home] .spot.spot--v2{border:1px solid rgba(15,76,158,.28)!important}
 @media (min-resolution:2dppx){
-  html body .page[data-page=home] .spot.spot--v2{border-width:.5px!important;border-color:var(--accent-500,#E39A55)!important}
+  html body .page[data-page=home] .spot.spot--v2{border-width:.5px!important;border-color:rgba(15,76,158,.55)!important}
 }
 @media (max-width:1100px){
   html body .page[data-page=home] .spot-wrap{position:relative!important;z-index:3!important}
