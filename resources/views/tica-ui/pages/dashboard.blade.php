@@ -133,10 +133,8 @@
           </section>
           <section class="t-card" aria-labelledby="od-sched-h">
             <div class="t-card__head"><h2 class="t-card__title" id="od-sched-h">How you get paid</h2></div>
-            <div class="od-radio" role="radiogroup" aria-labelledby="od-sched-h">
-              <label><input type="radio" name="od-sched" value="auto" checked><span><b>Automatically</b><small>We send each event's sales to your bank as soon as they're released.</small></span></label>
-              <label><input type="radio" name="od-sched" value="manual"><span><b>When I ask</b><small>Money waits in your balance until you press Withdraw.</small></span></label>
-            </div>
+            {{-- Payouts are sent when the organiser asks. An "Automatically" choice was shown here but nothing acted on it, so it is hidden until automatic payouts exist. --}}
+            <p class="od-paid-how"><b>When you ask.</b> Money waits in your balance until you press Withdraw. We then send it to your bank account.</p>
             <p class="t-help">Transfers are free. Payouts pause for 24 hours after a bank account change, to protect you from fraud.</p>
           </section>
         </div>

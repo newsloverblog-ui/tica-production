@@ -7650,3 +7650,6 @@ html body .ft .ft-logo{display:inline-block;margin:0 0 var(--space-4,20px);line-
 html body .ft .ft-logo img{display:block;width:120px;height:auto}
 html body .ft .ft-logo:focus-visible{outline:2px solid #fff;outline-offset:4px}
 @media (max-width:600px){html body .ft .ft-logo img{width:104px}}
+/* Organiser payouts: how you get paid, as one plain line */
+.od-paid-how{margin:0 0 10px;color:var(--soft,#526079);font-size:14px;line-height:1.6}
+.od-paid-how b{color:var(--ink,#0B2447);font-weight:600}
