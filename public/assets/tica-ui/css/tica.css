@@ -7644,3 +7644,9 @@ html body .page[data-page=home] .grid4:not(#a1):not(#a2) .card .buy .get:focus-v
 .host i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 /* Create event: typed town box sits just under the city list */
 .page[data-page=create] .ce-loc #c-city-other{margin-top:8px}
+
+/* Footer: white TICA logo above the tagline */
+html body .ft .ft-logo{display:inline-block;margin:0 0 var(--space-4,20px);line-height:0;border-radius:6px}
+html body .ft .ft-logo img{display:block;width:120px;height:auto}
+html body .ft .ft-logo:focus-visible{outline:2px solid #fff;outline-offset:4px}
+@media (max-width:600px){html body .ft .ft-logo img{width:104px}}
