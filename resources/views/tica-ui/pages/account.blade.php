@@ -20,18 +20,7 @@
     <div class="acd-main">
       <!-- OVERVIEW -->
       <div class="acd-p" data-p="overview">
-        <section class="acd-plan" aria-labelledby="ac-hi">
-          <div>
-            <p class="acd-plan-label">Your next plan</p>
-            <h1 id="ac-hi">Your tickets</h1>
-            <p class="acd-plan-date" id="acd-today"></p>
-          </div>
-          <dl class="acd-plan-metrics">
-            <div><dt>Upcoming events</dt><dd id="ac-event-count">0</dd></div>
-            <div><dt>Tickets ready</dt><dd id="ac-ticket-count">0</dd></div>
-            <div><dt>Next event</dt><dd id="ac-next-date">—</dd></div>
-          </dl>
-        </section>
+        <h1 class="acd-overview-title">Overview</h1>
         <div class="acd-ticket-toolbar">
           <div class="ac-tabs acd-ticket-tabs" role="group" aria-label="Show tickets">
             <button type="button" data-tab="up" aria-pressed="true">Upcoming</button>

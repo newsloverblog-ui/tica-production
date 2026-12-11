@@ -75,5 +75,7 @@ window.TICA_HEART="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12
 <script defer src="{{ asset('assets/tica-ui/js/tica.js') }}?v={{ tica_asset_version('assets/tica-ui/js/tica.js') }}"></script>
 @if ($adminShell)
 @includeIf('backend.partials.scripts')
+@else
+@include('partials.live-chat')
 @endif
 </body></html>
