@@ -43,7 +43,7 @@
     </ul>
   </div>
 
-  <div class="row">
+  <div class="row bk-grid">
     @php
       $position = $booking->currencyTextPosition;
       $currency = $booking->currencyText;
@@ -59,10 +59,8 @@
               </div>
             </div>
             <div class="col-lg-4">
-              <a class="btn btn-info btn-sm float-right d-inline-block mr-2" href="{{ url()->previous() }}">
-                <span class="btn-label">
-                  <i class="fas fa-backward"></i>
-                </span>
+              <a class="btn btn-outline-primary btn-sm float-right bk-back" href="{{ url()->previous() }}">
+                <i class="fas fa-arrow-left" aria-hidden="true"></i>
                 {{ __('Back') }}
               </a>
             </div>
@@ -73,7 +71,7 @@
           <div class="payment-information">
             <div class="row mb-2">
               <div class="col-lg-4">
-                <strong>{{ __('Event') . ' :' }}</strong>
+                <strong>{{ __('Event') }}</strong>
               </div>
               <div class="col-lg-8">
                 @if (!empty($eventInfos))
@@ -87,7 +85,7 @@
 
             <div class="row">
               <div class="col-lg-4">
-                <strong>{{ __('Booking Date') . ' :' }}</strong>
+                <strong>{{ __('Booking Date') }}</strong>
               </div>
               <div class="col-lg-8">
                 {{ FullDateTime($booking->created_at) }}
@@ -95,7 +93,7 @@
             </div>
             <div class="row">
               <div class="col-lg-4">
-                <strong>{{ __('Event Start Date') . ' :' }}</strong>
+                <strong>{{ __('Event Start Date') }}</strong>
               </div>
               <div class="col-lg-8">
                 {{ $booking->event_date }}
@@ -104,7 +102,7 @@
             @if (@$booking->evnt->date_type == 'single')
               <div class="row">
                 <div class="col-lg-4">
-                  <strong>{{ __('Event End Date') . ' :' }}</strong>
+                  <strong>{{ __('Event End Date') }}</strong>
                 </div>
                 <div class="col-lg-8">
                   {{ Carbon\Carbon::parse(@$booking->evnt->end_date . @$booking->evnt->end_time)->format('D, M d, Y h:i A') }}
@@ -113,7 +111,7 @@
 
               <div class="row">
                 <div class="col-lg-4">
-                  <strong>{{ __('Duration') . ' :' }}</strong>
+                  <strong>{{ __('Duration') }}</strong>
                 </div>
                 <div class="col-lg-8">
                   {{ @$booking->evnt->duration }}
@@ -131,7 +129,7 @@
               @endphp
               <div class="row">
                 <div class="col-lg-4">
-                  <strong>{{ __('Event End Date') . ' :' }}</strong>
+                  <strong>{{ __('Event End Date') }}</strong>
                 </div>
                 <div class="col-lg-8">
                   @if (!empty($evnt))
@@ -141,7 +139,7 @@
               </div>
               <div class="row">
                 <div class="col-lg-4">
-                  <strong>{{ __('Duration') . ' :' }}</strong>
+                  <strong>{{ __('Duration') }}</strong>
                 </div>
                 <div class="col-lg-8">
                   @if (!empty($evnt))
@@ -153,8 +151,7 @@
 
             <div class="row mb-2">
               <div class="col-lg-4">
-                <strong>{{ __('Early Bird Discount') }} <span class="text-success">(-)</span>
-                  :</strong></strong>
+                <strong>{{ __('Early Bird Discount') }} <span class="text-success">(-)</span></strong>
               </div>
               <div class="col-lg-8">
                 @if (!is_null($booking->early_bird_discount))
@@ -166,7 +163,7 @@
             </div>
             <div class="row mb-2">
               <div class="col-lg-4">
-                <strong>{{ __('Coupon Discount') }} <span class="text-success">(-)</span> :</strong>
+                <strong>{{ __('Coupon Discount') }} <span class="text-success">(-)</span></strong>
               </div>
               <div class="col-lg-8">
                 @if (!is_null($booking->discount))
@@ -179,7 +176,7 @@
 
             <div class="row mb-2">
               <div class="col-lg-4">
-                <strong>{{ __('Booking fee') }} :</strong>
+                <strong>{{ __('Booking fee') }}</strong>
               </div>
               <div class="col-lg-8">
                 @if (!is_null($booking->tax))
@@ -195,7 +192,7 @@
 
             <div class="row mb-2">
               <div class="col-lg-4">
-                <strong>{{ __('Customer Paid') . ' :' }}</strong>
+                <strong>{{ __('Customer Paid') }}</strong>
               </div>
               <div class="col-lg-8">
                 @if (!is_null($booking->price))
@@ -209,7 +206,7 @@
             @if (!empty($booking->organizer_id))
               <div class="row mb-2">
                 <div class="col-lg-4">
-                  <strong>{{ __('Organizer-paid booking fee') }} : </strong>
+                  <strong>{{ __('Organizer-paid booking fee') }}</strong>
                 </div>
                 <div class="col-lg-8">
                   @if (!is_null($booking->commission))
@@ -223,7 +220,7 @@
 
               <div class="row mb-2">
                 <div class="col-lg-4">
-                  <strong>{{ __('Received by Organization') }} : </strong>
+                  <strong>{{ __('Received by Organization') }}</strong>
                 </div>
                 <div class="col-lg-8">
                   @if (!is_null($booking->price - $booking->commission))
@@ -239,7 +236,7 @@
 
             <div class="row mb-2">
               <div class="col-lg-4">
-                <strong>{{ __('Paid via') . ' :' }}</strong>
+                <strong>{{ __('Paid via') }}</strong>
               </div>
               <div class="col-lg-8">
                 @if (!is_null($booking->paymentMethod))
@@ -252,7 +249,7 @@
 
             <div class="row mb-2">
               <div class="col-lg-4">
-                <strong>{{ __('Quantity') . ' :' }}</strong>
+                <strong>{{ __('Quantity') }}</strong>
               </div>
               <div class="col-lg-8">
                 @if (!is_null($booking->quantity))
@@ -265,7 +262,7 @@
 
             <div class="row mb-2">
               <div class="col-lg-4">
-                <strong>{{ __('Payment Status') . ' :' }}</strong>
+                <strong>{{ __('Payment Status') }}</strong>
               </div>
               <div class="col-lg-8">
                 @if ($booking->paymentStatus == 'completed')
@@ -324,7 +321,7 @@
             @endphp
             <div class="row mb-2">
               <div class="col-lg-4">
-                <strong>{{ __('Username') . ' :' }}</strong>
+                <strong>{{ __('Username') }}</strong>
               </div>
               <div class="col-lg-8">
                 @if ($customer)
@@ -343,7 +340,7 @@
 
             <div class="row mb-2">
               <div class="col-lg-4">
-                <strong>{{ __('Name') . ' :' }}</strong>
+                <strong>{{ __('Name') }}</strong>
               </div>
               <div class="col-lg-8">
                 {{ $booking->fname . ' ' . $booking->lname }}
@@ -352,7 +349,7 @@
 
             <div class="row mb-2">
               <div class="col-lg-4">
-                <strong>{{ __('Email') . ' :' }}</strong>
+                <strong>{{ __('Email') }}</strong>
               </div>
               <div class="col-lg-8">
                 {{ $booking->email }}
@@ -361,7 +358,7 @@
 
             <div class="row mb-2">
               <div class="col-lg-4">
-                <strong>{{ __('Phone') . ' :' }}</strong>
+                <strong>{{ __('Phone') }}</strong>
               </div>
               <div class="col-lg-8">
                 {{ $booking->phone }}
@@ -370,7 +367,7 @@
 
             <div class="row mb-2">
               <div class="col-lg-4">
-                <strong>{{ __('Address') . ' :' }}</strong>
+                <strong>{{ __('Address') }}</strong>
               </div>
               <div class="col-lg-8">
                 {{ $booking->address }}
@@ -379,7 +376,7 @@
 
             <div class="row mb-2">
               <div class="col-lg-4">
-                <strong>{{ __('City') . ' :' }}</strong>
+                <strong>{{ __('City') }}</strong>
               </div>
               <div class="col-lg-8">
                 {{ $booking->city }}
@@ -388,7 +385,7 @@
 
             <div class="row mb-2">
               <div class="col-lg-4">
-                <strong>{{ __('State') . ' :' }}</strong>
+                <strong>{{ __('State') }}</strong>
               </div>
               <div class="col-lg-8">
                 @if (!is_null($booking->state))
@@ -401,7 +398,7 @@
 
             <div class="row">
               <div class="col-lg-4">
-                <strong>{{ __('Country') . ' :' }}</strong>
+                <strong>{{ __('Country') }}</strong>
               </div>
               <div class="col-lg-8">
                 {{ $booking->country }}
@@ -424,7 +421,7 @@
             <div class="payment-information">
               <div class="row mb-2">
                 <div class="col-lg-4">
-                  <strong>{{ __('Username') . ' :' }}</strong>
+                  <strong>{{ __('Username') }}</strong>
                 </div>
                 <div class="col-lg-8">
                   <a
@@ -434,7 +431,7 @@
 
               <div class="row mb-2">
                 <div class="col-lg-4">
-                  <strong>{{ __('Email') . ' :' }}</strong>
+                  <strong>{{ __('Email') }}</strong>
                 </div>
                 <div class="col-lg-8">
                   {{ @$booking->organizer->email }}
@@ -443,7 +440,7 @@
 
               <div class="row mb-2">
                 <div class="col-lg-4">
-                  <strong>{{ __('Phone') . ' :' }}</strong>
+                  <strong>{{ __('Phone') }}</strong>
                 </div>
                 <div class="col-lg-8">
                   {{ @$booking->organizer->phone }}
@@ -459,7 +456,7 @@
 
               <div class="row mb-2">
                 <div class="col-lg-4">
-                  <strong>{{ __('Address') . ' :' }}</strong>
+                  <strong>{{ __('Address') }}</strong>
                 </div>
                 <div class="col-lg-8">
                   {{ @$organizer_info->address }}
@@ -468,7 +465,7 @@
 
               <div class="row mb-2">
                 <div class="col-lg-4">
-                  <strong>{{ __('City') . ' :' }}</strong>
+                  <strong>{{ __('City') }}</strong>
                 </div>
                 <div class="col-lg-8">
                   {{ @$organizer_info->city }}
@@ -477,7 +474,7 @@
 
               <div class="row mb-2">
                 <div class="col-lg-4">
-                  <strong>{{ __('State') . ' :' }}</strong>
+                  <strong>{{ __('State') }}</strong>
                 </div>
                 <div class="col-lg-8">
                   {{ @$organizer_info->state }}
@@ -486,7 +483,7 @@
 
               <div class="row">
                 <div class="col-lg-4">
-                  <strong>{{ __('Country') . ' :' }}</strong>
+                  <strong>{{ __('Country') }}</strong>
                 </div>
                 <div class="col-lg-8">
                   {{ @$organizer_info->country }}

@@ -354,7 +354,7 @@
                         </tr>
 
                         @if ($paymentIntent && $paymentIntent->status === 'completed' && $remainingRefund > 0)
-                          <tr><td colspan="10" class="p-0 border-0">
+                          <tr class="adm-modal-row" aria-hidden="true"><td colspan="10" class="p-0 border-0">
                           <div class="modal fade" id="refundModal{{ $transcation->id }}" tabindex="-1" role="dialog"
                             aria-labelledby="refundModalLabel{{ $transcation->id }}" aria-hidden="true">
                             <div class="modal-dialog" role="document">

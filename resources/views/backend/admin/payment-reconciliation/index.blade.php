@@ -51,48 +51,49 @@
   </div>
 
   <div class="card">
-    <div class="card-header">
-      <div class="row align-items-center">
-        <div class="col-lg-4">
-          <div class="card-title">{{ __('Payment reconciliation runs') }}</div>
-          <p class="adm-note">{{ __('Resolve every mismatch before finance close.') }}</p>
-          <div class="adm-actions mt-2">
-            <a href="{{ route('admin.settlement_reconciliation.index') }}" class="btn btn-sm btn-secondary">{{ __('Bank settlements') }}</a>
-            <a href="{{ route('admin.reconciliation_exports.index') }}" class="btn btn-sm btn-outline-secondary">{{ __('Export history') }}</a>
-          </div>
-        </div>
-        <div class="col-lg-8">
-          <form method="get" class="form-inline justify-content-lg-end">
-            <select name="gateway" class="form-control mr-2 mb-2">
-              <option value="">{{ __('All gateways') }}</option>
-              @foreach (['paystack' => 'Paystack', 'flutterwave' => 'Flutterwave'] as $value => $label)
-                <option value="{{ $value }}" @selected(request('gateway') === $value)>{{ __($label) }}</option>
-              @endforeach
-            </select>
-            <input type="date" name="date" value="{{ request('date') }}" class="form-control mr-2 mb-2">
-            <select name="status" class="form-control mr-2 mb-2">
-              <option value="">{{ __('All statuses') }}</option>
-              @foreach (['matched', 'mismatched', 'failed', 'running'] as $status)
-                <option value="{{ $status }}" @selected(request('status') === $status)>{{ __(ucfirst($status)) }}</option>
-              @endforeach
-            </select>
-            <button class="btn btn-primary mb-2" type="submit">{{ __('Filter') }}</button>
-          </form>
-        </div>
+    <div class="card-header adm-card-head">
+      <div class="adm-card-head__text">
+        <div class="card-title">{{ __('Payment reconciliation runs') }}</div>
+        <p class="adm-note">{{ __('Resolve every mismatch before finance close.') }}</p>
+      </div>
+      <div class="adm-actions">
+        <a href="{{ route('admin.settlement_reconciliation.index') }}" class="btn btn-sm btn-outline-secondary">{{ __('Bank settlements') }}</a>
+        <a href="{{ route('admin.reconciliation_exports.index') }}" class="btn btn-sm btn-outline-secondary">{{ __('Export history') }}</a>
       </div>
     </div>
-    <div class="card-body">
-      <form method="post" action="{{ route('admin.payment_reconciliation.export') }}" class="form-inline justify-content-end mb-3">
+    <div class="adm-toolbar">
+      <form method="get" class="adm-toolbar__filters">
+        <label class="sr-only" for="payment-run-gateway">{{ __('Gateway') }}</label>
+        <select id="payment-run-gateway" name="gateway" class="form-control">
+          <option value="">{{ __('All gateways') }}</option>
+          @foreach (['paystack' => 'Paystack', 'flutterwave' => 'Flutterwave'] as $value => $label)
+            <option value="{{ $value }}" @selected(request('gateway') === $value)>{{ __($label) }}</option>
+          @endforeach
+        </select>
+        <label class="sr-only" for="payment-run-date">{{ __('Run date') }}</label>
+        <input id="payment-run-date" type="date" name="date" value="{{ request('date') }}" class="form-control">
+        <label class="sr-only" for="payment-run-status">{{ __('Status') }}</label>
+        <select id="payment-run-status" name="status" class="form-control">
+          <option value="">{{ __('All statuses') }}</option>
+          @foreach (['matched', 'mismatched', 'failed', 'running'] as $status)
+            <option value="{{ $status }}" @selected(request('status') === $status)>{{ __(ucfirst($status)) }}</option>
+          @endforeach
+        </select>
+        <button class="btn btn-primary" type="submit">{{ __('Filter') }}</button>
+      </form>
+      <form method="post" action="{{ route('admin.payment_reconciliation.export') }}" class="adm-toolbar__export">
         @csrf
         <input type="hidden" name="gateway" value="{{ request('gateway') }}">
         <input type="hidden" name="date" value="{{ request('date') }}">
         <input type="hidden" name="status" value="{{ request('status') }}">
-        <label class="mr-2" for="payment-run-export-format">{{ __('Export current results') }}</label>
-        <select id="payment-run-export-format" name="format" class="form-control mr-2" required>
+        <label for="payment-run-export-format">{{ __('Export current results') }}</label>
+        <select id="payment-run-export-format" name="format" class="form-control" required>
           <option value="csv">CSV</option><option value="xlsx">XLSX</option>
         </select>
-        <button class="btn btn-primary" type="submit">{{ __('Queue private export') }}</button>
+        <button class="btn btn-outline-primary" type="submit">{{ __('Queue private export') }}</button>
       </form>
+    </div>
+    <div class="card-body">
       <div class="table-responsive">
         <table class="table table-striped mt-3">
           <thead><tr>

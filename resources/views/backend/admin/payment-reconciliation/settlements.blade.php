@@ -13,30 +13,35 @@
   </div>
 
   <div class="card">
-    <div class="card-header"><div class="row align-items-center">
-      <div class="col-lg-4"><div class="card-title">{{ __('Paystack bank settlements') }}</div><p class="adm-note">{{ __('Review mismatches before confirming a bank payout.') }}</p><div class="adm-actions mt-2"><a href="{{ route('admin.reconciliation_exports.index') }}" class="btn btn-sm btn-outline-secondary">{{ __('Export history') }}</a></div></div>
-      <div class="col-lg-8"><form method="get" class="form-inline justify-content-lg-end">
-        <input type="date" name="date" value="{{ request('date') }}" class="form-control mr-2 mb-2">
-        <select name="status" class="form-control mr-2 mb-2">
+    <div class="card-header adm-card-head">
+      <div class="adm-card-head__text"><div class="card-title">{{ __('Paystack bank settlements') }}</div><p class="adm-note">{{ __('Review mismatches before confirming a bank payout.') }}</p></div>
+      <div class="adm-actions"><a href="{{ route('admin.reconciliation_exports.index') }}" class="btn btn-sm btn-outline-secondary">{{ __('Export history') }}</a></div>
+    </div>
+    <div class="adm-toolbar">
+      <form method="get" class="adm-toolbar__filters">
+        <label class="sr-only" for="settlement-date">{{ __('Settlement date') }}</label>
+        <input id="settlement-date" type="date" name="date" value="{{ request('date') }}" class="form-control">
+        <label class="sr-only" for="settlement-status">{{ __('Result') }}</label>
+        <select id="settlement-status" name="status" class="form-control">
           <option value="">{{ __('All results') }}</option>
           @foreach (['matched', 'mismatched', 'failed', 'pending'] as $status)
             <option value="{{ $status }}" @selected(request('status') === $status)>{{ __(ucfirst($status)) }}</option>
           @endforeach
         </select>
-        <button class="btn btn-primary mb-2">{{ __('Filter') }}</button>
-      </form></div>
-    </div></div>
-    <div class="card-body">
-      <form method="post" action="{{ route('admin.settlement_reconciliation.export') }}" class="form-inline justify-content-end mb-3">
+        <button class="btn btn-primary">{{ __('Filter') }}</button>
+      </form>
+      <form method="post" action="{{ route('admin.settlement_reconciliation.export') }}" class="adm-toolbar__export">
         @csrf
         <input type="hidden" name="date" value="{{ request('date') }}">
         <input type="hidden" name="status" value="{{ request('status') }}">
-        <label class="mr-2" for="settlement-export-format">{{ __('Export current results') }}</label>
-        <select id="settlement-export-format" name="format" class="form-control mr-2" required>
+        <label for="settlement-export-format">{{ __('Export current results') }}</label>
+        <select id="settlement-export-format" name="format" class="form-control" required>
           <option value="csv">CSV</option><option value="xlsx">XLSX</option>
         </select>
-        <button class="btn btn-primary" type="submit">{{ __('Queue private export') }}</button>
+        <button class="btn btn-outline-primary" type="submit">{{ __('Queue private export') }}</button>
       </form>
+    </div>
+    <div class="card-body">
       <div class="table-responsive"><table class="table table-striped">
         <thead><tr><th>{{ __('Settlement') }}</th><th>{{ __('Date') }}</th><th>{{ __('Gateway status') }}</th><th>{{ __('Result') }}</th><th>{{ __('Processed') }}</th><th>{{ __('Fees') }}</th><th>{{ __('Effective') }}</th><th>{{ __('Transactions') }}</th><th>{{ __('Mismatches') }}</th><th></th></tr></thead>
         <tbody>

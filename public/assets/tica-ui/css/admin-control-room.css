@@ -184,9 +184,110 @@ body.tica-admin .cd-up-pill--later{background:#F1F3F7;color:#4B5468}
 }
 
 /* ---------- Reduced motion: no movement anywhere ---------- */
+/* ---------- Admin pages: one calm surface for cards, tables, menus and toolbars ---------- */
+body.tica-admin .page-inner>.page-header .page-title{font-size:26px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+body.tica-admin .page-inner .card{border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+body.tica-admin .page-inner .card>.card-header{padding:20px 24px;border-bottom:1px solid #EEF1F6;background:transparent}
+body.tica-admin .page-inner .card>.card-header .card-title{font-size:18px;font-weight:600;line-height:1.35;color:var(--ink);overflow-wrap:anywhere}
+body.tica-admin .page-inner .card>.card-body{padding:20px 24px}
+body.tica-admin .adm-card-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px}
+body.tica-admin .adm-card-head .card-title{margin:0}
+body.tica-admin .adm-card-head .adm-note{margin:4px 0 0}
+body.tica-admin .adm-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:14px 24px;border-bottom:1px solid #EEF1F6;background:#FAFBFD}
+body.tica-admin .adm-toolbar>form{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0}
+body.tica-admin .adm-toolbar :is(input,select).form-control{width:auto;min-width:0;height:40px;margin:0}
+body.tica-admin .adm-toolbar__export .form-control{min-width:96px}
+body.tica-admin .adm-toolbar label{margin:0;color:var(--muted);font-size:13px}
+
+/* Tables: quiet header, roomy rows, a soft hover instead of stripes */
+body.tica-admin .page-inner .table{margin-bottom:0}
+body.tica-admin .page-inner .table thead th{padding:12px 14px!important;border-top:0!important;border-bottom:1px solid var(--border)!important;background:#F7F9FC;color:var(--muted)!important;font-size:12.5px;letter-spacing:0;white-space:nowrap}
+body.tica-admin .page-inner .table tbody td{padding:13px 14px!important;border-top:1px solid #EEF1F6!important;vertical-align:middle}
+body.tica-admin .page-inner .table-striped tbody tr:nth-of-type(odd){background:transparent}
+body.tica-admin .page-inner .table tbody tr{transition:background-color var(--dur) var(--ease)}
+body.tica-admin .page-inner .table tbody tr:hover{background:#F7F9FD}
+body.tica-admin .page-inner .table .adm-modal-row,body.tica-admin .page-inner .table .adm-modal-row>td{height:0!important;padding:0!important;border:0!important;background:transparent!important;line-height:0}
+body.tica-admin .transaction-export .form-control{width:104px}
+body.tica-admin .card-header .transaction-filters :is(input,select).form-control{width:100%;min-width:0}
+body.tica-admin .transaction-filters>label{min-width:0;grid-template-columns:minmax(0,1fr)}
+body.tica-admin .card-header form.transaction-filters{flex-wrap:wrap}
+@media (max-width:1199px){
+  body.tica-admin .transaction-filters>label{flex:1 1 calc(50% - 10px)}
+  body.tica-admin .transaction-filters>.btn{flex:1 1 100%}
+}
+@media (max-width:575px){
+  body.tica-admin .transaction-filters>label{flex-basis:100%}
+}
+@media (min-width:1200px){
+  body.tica-admin .transaction-filters>label{flex:1 1 0}
+  body.tica-admin .transaction-filters>label:first-child{flex-grow:1.4}
+  body.tica-admin .transaction-filters>.btn{flex:none}
+}
+
+/* Menus: icon and label never touch; a short fade as they open */
+body.tica-admin .dropdown-menu{padding:6px;border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 32px rgba(17,24,39,.12)}
+body.tica-admin .dropdown-menu.show{animation:adm-menu-in 160ms var(--ease)}
+body.tica-admin .dropdown-item{display:flex!important;align-items:center;gap:10px;min-height:38px;border-radius:8px;transition:background-color var(--dur) var(--ease),color var(--dur) var(--ease)}
+body.tica-admin .dropdown-item>:is(i,svg,.fas,.far,.fal){flex:none;width:16px;margin:0!important;text-align:center;color:var(--muted)}
+body.tica-admin .dropdown-item:hover>:is(i,svg,.fas,.far,.fal){color:var(--brand)}
+body.tica-admin .dropdown-item.text-danger>:is(i,svg,.fas,.far,.fal){color:#B42318}
+@keyframes adm-menu-in{from{opacity:0;translate:0 -4px}to{opacity:1;translate:0 0}}
+
+/* Buttons: icon and text spaced evenly, no heavy weights */
+body.tica-admin .page-inner :is(.btn,.directory-btn,.at-btn,.po-button,.tpa-btn){display:inline-flex;align-items:center;justify-content:center;gap:8px}
+body.tica-admin .page-inner .btn-block{display:flex}
+body.tica-admin .page-inner :is(.btn,.directory-btn,.at-btn,.po-button,.tpa-btn)>i{margin:0!important}
+body.tica-admin .page-inner :is(.at-btn,.directory-btn,.po-button){font-weight:600}
+body.tica-admin .page-inner .bulk-delete.d-inline-block{display:inline-flex!important}
+@media (min-width:1100px){
+  body.tica-admin .tica-directory-page--customers .directory-filter{flex-wrap:nowrap}
+  body.tica-admin .tica-directory-page--customers .directory-search{flex:1 1 200px;min-width:0}
+}
+body.tica-admin .page-inner .badge{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:500}
+
+/* Ticket management header: a quiet trail instead of shouting capitals */
+body.tica-admin .at-head p{color:var(--muted);font-size:13px;font-weight:500;text-transform:none;letter-spacing:0}
+body.tica-admin .at-head h1{font-weight:600}
+body.tica-admin .page-inner .at-btn{font-size:14px}
+body.tica-admin .at-table th{font-weight:500}
+body.tica-admin .in-card__top{flex-wrap:wrap;row-gap:8px}
+body.tica-admin .in-card__identity{flex:1 1 auto}
+
+/* Integrations: rows and cards answer the pointer */
+body.tica-admin .in-connection__open{transition:transform var(--dur) var(--ease),color var(--dur) var(--ease)}
+body.tica-admin .in-connection:hover .in-connection__open{transform:translateX(4px);color:var(--brand)}
+body.tica-admin .in-summary>span{transition:transform var(--dur) var(--ease),box-shadow var(--dur) var(--ease),border-color var(--dur) var(--ease)}
+
+/* Booking details: main card beside stacked billing and organizer cards */
+body.tica-admin .bk-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:0 24px;align-items:start;margin:0}
+body.tica-admin .bk-grid>[class*="col-"]{flex:none;width:auto;max-width:none;padding:0}
+body.tica-admin .bk-grid>[class*="col-"]:first-of-type{grid-row:span 2}
+body.tica-admin .bk-grid .card{margin-bottom:24px}
+body.tica-admin .bk-grid .card-header>.row{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;margin:0}
+body.tica-admin .bk-grid .card-header>.row>[class*="col-"]{flex:1 1 auto;width:auto;max-width:none;padding:0}
+body.tica-admin .bk-grid .card-header>.row>[class*="col-"]:last-child{flex:none}
+body.tica-admin .bk-grid .bk-back{float:none!important}
+body.tica-admin .payment-information>.row{display:grid;grid-template-columns:minmax(130px,38%) minmax(0,1fr);align-items:baseline;gap:4px 16px;margin:0!important;padding:12px 0;border-bottom:1px solid #EEF1F6}
+body.tica-admin .payment-information>.row:last-child{border-bottom:0}
+body.tica-admin .payment-information>.row>[class*="col-"]{flex:none;width:auto;max-width:none;padding:0;overflow-wrap:anywhere}
+body.tica-admin .payment-information>.row strong{color:var(--muted);font-size:13.5px;font-weight:500}
+body.tica-admin .payment-information>.row>[class*="col-"]:last-child{color:var(--ink);font-size:14.5px}
+@media (max-width:1199px){
+  body.tica-admin .bk-grid{grid-template-columns:minmax(0,1fr)}
+  body.tica-admin .bk-grid>[class*="col-"]:first-of-type{grid-row:auto}
+}
+@media (max-width:575px){
+  body.tica-admin .payment-information>.row{grid-template-columns:minmax(0,1fr);gap:2px}
+  body.tica-admin .adm-toolbar{padding:14px 16px}
+  body.tica-admin .adm-toolbar>form,body.tica-admin .adm-toolbar :is(input,select).form-control{width:100%}
+  body.tica-admin .adm-toolbar__export>label{flex:1 1 100%}
+  body.tica-admin .adm-toolbar>form>.btn{flex:1 1 auto}
+  body.tica-admin .page-inner .card>.card-header,body.tica-admin .page-inner .card>.card-body{padding:16px}
+}
+
 @media (prefers-reduced-motion:reduce){
   body.tica-admin *,body.tica-admin *::before,body.tica-admin *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
   html.adm-motion body.tica-admin .adm-reveal{opacity:1!important}
-  body.tica-admin .adm-lift:hover,body.tica-admin .cr-card:hover,body.tica-admin a.cr-stat:hover,body.tica-admin .cr-card:hover .cr-chev{transform:none!important}
+  body.tica-admin .adm-lift:hover,body.tica-admin .in-connection:hover .in-connection__open,body.tica-admin .cr-card:hover,body.tica-admin a.cr-stat:hover,body.tica-admin .cr-card:hover .cr-chev{transform:none!important}
   body.tica-admin :is(.btn,.cd-btn,.cr-site,.t-btn,.tpa-btn,.directory-btn,.tw-add):active{transform:none!important}
 }
