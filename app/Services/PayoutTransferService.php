@@ -134,7 +134,7 @@ class PayoutTransferService
         if (!$approval) {
             throw new RuntimeException('A fresh approval is required for the current payout amount and beneficiary.');
         }
-        if ((int) $approval['admin_id'] === $adminId) {
+        if (config('payouts.require_second_admin', false) && (int) $approval['admin_id'] === $adminId) {
             throw new RuntimeException('A different admin must release this payout.');
         }
         return $approval;

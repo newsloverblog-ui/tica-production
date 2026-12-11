@@ -93,6 +93,7 @@ class PayoutTransferServiceTest extends TestCase
         });
         (require database_path('migrations/2026_11_02_180000_create_payout_disputes_table.php'))->up();
         (require database_path('migrations/2026_11_10_120000_add_security_hold_to_organizer_payout_accounts.php'))->up();
+        config()->set('payouts.require_second_admin', true);
         [, $account, $withdrawal] = $this->payoutFixture();
         $withdrawal->forceFill(['release_approval' => null])->save();
         Auth::guard('admin')->setUser(Admin::findOrFail(999));
@@ -251,6 +252,7 @@ class PayoutTransferServiceTest extends TestCase
     public function test_manual_release_requires_distinct_active_admins_and_current_terms(): void
     {
         Queue::fake();
+        config()->set('payouts.require_second_admin', true);
         [, $account, $withdrawal] = $this->payoutFixture();
         $service = new PayoutTransferService();
         foreach ([999 => 'different admin', 101 => 'active admin'] as $admin => $reason) {
@@ -265,6 +267,54 @@ class PayoutTransferServiceTest extends TestCase
         $account->update(['account_number_hash' => hash('sha256', 'changed fixture')]);
         $this->expectExceptionMessage('A fresh approval is required');
         $service->queue($withdrawal->id, 19);
+    }
+
+    public function test_one_admin_can_approve_and_send_in_one_step(): void
+    {
+        Queue::fake();
+        Schema::create('withdraw_payment_methods', function (Blueprint $table): void {
+            $table->id();
+            $table->string('name');
+        });
+        (require database_path('migrations/2026_11_02_180000_create_payout_disputes_table.php'))->up();
+        (require database_path('migrations/2026_11_10_120000_add_security_hold_to_organizer_payout_accounts.php'))->up();
+        [, $account, $withdrawal] = $this->payoutFixture('recipient-for-one-admin-test');
+        $withdrawal->forceFill(['release_approval' => null])->save();
+        Auth::guard('admin')->setUser(Admin::findOrFail(999));
+        $controller = new class extends WithdrawController {
+            public function getCurrencyInfo()
+            {
+                return (object) ['base_currency_symbol' => '₦', 'base_currency_symbol_position' => 'left'];
+            }
+        };
+        $data = $controller->review($withdrawal->id)->getData();
+        $html = view('backend.withdraw.history.view', $data + ['errors' => new \Illuminate\Support\ViewErrorBag()])->render();
+        $this->assertStringContainsString(route('admin.withdraw.approve_and_send', $withdrawal->id), $html);
+        $this->assertStringContainsString('Approve and send 9,800.00 NGN', $html);
+        $this->assertStringContainsString(route('admin.withdraw.approve_and_record', $withdrawal->id), $html);
+        $this->assertStringNotContainsString('A different authorized admin', $html);
+
+        $fingerprint = app(PayoutTransferService::class)->approvalFingerprint($withdrawal, $account);
+        $send = Request::create(route('admin.withdraw.approve_and_send', $withdrawal->id), 'POST', ['review_fingerprint' => $fingerprint]);
+        $response = $controller->approveAndSend($send, $withdrawal->id, app(PayoutTransferService::class));
+
+        $this->assertTrue($response->getSession()->get('payout_review_notice.success'));
+        $this->assertSame(999, $withdrawal->fresh()->release_approval['admin_id']);
+        $this->assertDatabaseCount('payout_transfers', 1);
+        $this->assertSame(999, (int) PayoutTransfer::query()->sole()->requested_by_admin_id);
+    }
+
+    public function test_one_admin_can_approve_and_record_an_outside_payment(): void
+    {
+        Queue::fake();
+        [, $account, $withdrawal] = $this->payoutFixture('recipient-for-one-admin-record');
+        $withdrawal->forceFill(['release_approval' => null])->save();
+        $service = new PayoutTransferService();
+        $service->approveRelease($withdrawal->id, 999, $service->approvalFingerprint($withdrawal, $account));
+        $paid = $service->recordExternalPayment($withdrawal->id, 'BANK-REF-1', 999);
+
+        $this->assertSame(Withdraw::STATUS_PAID, (int) $paid->status);
+        $this->assertSame('BANK-REF-1', $paid->payout_reference);
     }
 
     public function test_pause_stops_dispatch_and_reconciles_a_stranded_original_reference(): void

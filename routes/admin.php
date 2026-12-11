@@ -323,6 +323,10 @@ Route::prefix('/admin')->middleware(['auth:admin', 'Deactive:admin', 'adminLang'
     Route::post('withdraw/withdraw-request/paystack/{id}', 'BackEnd\WithdrawController@submitPaystack')->name('admin.withdraw.submit_paystack');
     Route::post('withdraw/withdraw-request/release-approval/{id}', 'BackEnd\WithdrawController@approveRelease')
       ->middleware('permission:Transaction')->name('admin.withdraw.approve_release');
+    Route::post('withdraw/withdraw-request/approve-and-send/{id}', 'BackEnd\WithdrawController@approveAndSend')
+      ->whereNumber('id')->middleware('permission:Transaction')->name('admin.withdraw.approve_and_send');
+    Route::post('withdraw/withdraw-request/approve-and-record/{id}', 'BackEnd\WithdrawController@approveAndRecord')
+      ->whereNumber('id')->middleware('permission:Transaction')->name('admin.withdraw.approve_and_record');
     Route::post('withdraw/disputes/{dispute}/review', 'BackEnd\WithdrawController@reviewDispute')->name('admin.withdraw.disputes.review');
   });
 

@@ -87,6 +87,7 @@ class WithdrawController extends Controller
     $canManagePayout = (int) ($payoutAdmin?->status) === 1 && $payoutAdmin->hasPermission('Withdraw Method');
     $canApprovePayout = $canManagePayout && $payoutAdmin->hasPermission('Transaction');
     $transfersEnabled = (bool) config('payouts.paystack_transfers_enabled');
+    $requireSecondAdmin = (bool) config('payouts.require_second_admin', false);
     $transfers = app(PayoutTransferService::class);
     $payoutReviews = [];
 
@@ -118,10 +119,12 @@ class WithdrawController extends Controller
       $fingerprint = $blocker === null ? $transfers->approvalFingerprint($withdrawal, $account) : null;
       $approval = $fingerprint !== null ? $transfers->currentApproval($withdrawal, $account) : null;
       $approved = $approval !== null;
-      $canRelease = $approved && (int) $approval['admin_id'] !== (int) $payoutAdmin->id;
+      $canRelease = $approved && (!$requireSecondAdmin || (int) $approval['admin_id'] !== (int) $payoutAdmin->id);
 
       $payoutReviews[$withdrawal->id] = [
         'approved' => $approved,
+        'one_step' => !$requireSecondAdmin,
+        'transfers' => $transfersEnabled,
         'can_approve' => $fingerprint !== null && $canApprovePayout && !$approved,
         'can_queue' => $canRelease && $transfersEnabled,
         'can_record_external' => $canRelease && !$withdrawal->latestPayoutTransfer,
@@ -314,6 +317,50 @@ class WithdrawController extends Controller
     }
 
     return $this->payoutNotice(__('Withdrawal approved. A different authorized admin can release it before the approval expires.'));
+  }
+
+  /** One admin approves and sends the payout through the provider in one step. */
+  public function approveAndSend(Request $request, int $id, PayoutTransferService $transfers)
+  {
+    $validated = $request->validate(
+      ['review_fingerprint' => ['required', 'string', 'size:64']],
+      ['review_fingerprint.*' => __('Reopen the withdrawal and review the amount and destination before approving.')]
+    );
+    if (config('payouts.require_second_admin', false)) {
+      return $this->payoutNotice(__('A second admin must release this payout. Approve it, then ask another admin to send it.'), false, 'approve');
+    }
+    $adminId = (int) Auth::guard('admin')->id();
+    try {
+      $transfers->approveRelease($id, $adminId, $validated['review_fingerprint']);
+      $transfer = $transfers->queue($id, $adminId);
+    } catch (RuntimeException $exception) {
+      return $this->payoutFailure($exception, 'approve');
+    }
+
+    return $this->payoutNotice(__('Payout approved and sent through :provider. It moves to Paid when the provider confirms the transfer.', [
+      'provider' => ucfirst((string) $transfer->gateway),
+    ]));
+  }
+
+  /** One admin approves and records a payout already sent outside TICA. */
+  public function approveAndRecord(Request $request, int $id, PayoutTransferService $transfers)
+  {
+    $validated = $request->validateWithBag('external', [
+      'review_fingerprint' => ['required', 'string', 'size:64'],
+      'payout_reference' => ['required', 'string', 'max:191'],
+    ]);
+    if (config('payouts.require_second_admin', false)) {
+      return $this->payoutNotice(__('A second admin must release this payout. Approve it, then ask another admin to record the payment.'), false, 'external');
+    }
+    $adminId = (int) Auth::guard('admin')->id();
+    try {
+      $transfers->approveRelease($id, $adminId, $validated['review_fingerprint']);
+      $withdrawal = $transfers->recordExternalPayment($id, $validated['payout_reference'], $adminId);
+    } catch (RuntimeException $exception) {
+      return $this->payoutFailure($exception, 'external');
+    }
+
+    return $this->notifyWithdrawalDecision($withdrawal, true);
   }
 
   public function reviewDispute(
