@@ -81,6 +81,71 @@ test.describe('edge cases (owner)', () => {
     expect(problems).toEqual([]);
   });
 
+  test('an unfinished event is kept in the browser and comes back after a reload', async ({ page }) => {
+    const problems = watch(page);
+    const name = `QA unfinished ${Date.now()}`;
+    await page.addInitScript(() => {
+      if (window.top !== window) return;
+      localStorage.setItem('tica_consent_v1', JSON.stringify({ v: 1, at: new Date().toISOString(), p: false, a: false, m: false }));
+    });
+    await page.goto('/create', { waitUntil: 'networkidle' });
+    const fresh = page.locator('#ce-resume-no');
+    if (await fresh.isVisible()) await fresh.click();
+
+    await page.fill('#c-name', name);
+    await page.click('#ce-next');
+    const future = new Date();
+    future.setDate(future.getDate() + 21);
+    await page.fill('#c-date', future.toISOString().slice(0, 10));
+    await page.fill('#c-time', '19:00');
+    await page.fill('#c-venue', 'QA Draft Hall');
+    await page.fill('#c-city', 'Lagos');
+    await page.click('#ce-next');
+    await page.fill('#c-price', '2500');
+    await page.click('#ce-add');
+    await page.locator('#ce-tiers > .ce-tier').nth(1).locator('input').first().fill('VIP');
+    await page.waitForFunction(() => Object.keys(localStorage).some((k) => k.startsWith('tica_event_draft:')
+      && (localStorage.getItem(k) || '').includes('VIP')));
+
+    await page.reload({ waitUntil: 'networkidle' });
+    await expect(page.locator('#ce-resume')).toContainText(name);
+    await page.click('#ce-resume-go');
+    await expect(page.locator('#ce-resume')).toHaveCount(0);
+    await expect(page.locator('#ce-tix')).toBeVisible();
+    await expect(page.locator('#c-price')).toHaveValue('2500');
+    await expect(page.locator('#ce-tiers > .ce-tier')).toHaveCount(2);
+    await expect(page.locator('#ce-tiers > .ce-tier').nth(1).locator('input').first()).toHaveValue('VIP');
+    await page.click('#ce-back');
+    await expect(page.locator('#c-venue')).toHaveValue('QA Draft Hall');
+    await expect(page.locator('#c-time')).toHaveValue('19:00');
+    await page.click('#ce-back');
+    await expect(page.locator('#c-name')).toHaveValue(name);
+
+    // Leaving with unsaved changes asks first.
+    const asked = new Promise<string>((resolve) => page.once('dialog', (d) => { resolve(d.type()); d.dismiss(); }));
+    await page.fill('#c-name', `${name} edited`);
+    await page.close({ runBeforeUnload: true });
+    expect(await asked).toBe('beforeunload');
+    expect(problems).toEqual([]);
+  });
+
+  test('saving a draft clears the kept copy', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (window.top !== window) return;
+      localStorage.setItem('tica_consent_v1', JSON.stringify({ v: 1, at: new Date().toISOString(), p: false, a: false, m: false }));
+    });
+    await page.goto('/create', { waitUntil: 'networkidle' });
+    const fresh = page.locator('#ce-resume-no');
+    if (await fresh.isVisible()) await fresh.click();
+    await page.fill('#c-name', `QA kept draft ${Date.now()}`);
+    await page.waitForFunction(() => Object.keys(localStorage).some((k) => k.startsWith('tica_event_draft:')));
+    await page.click('#ce-draft');
+    await expect(page.locator('#ce-success')).toBeVisible({ timeout: 20_000 });
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('tica_event_draft:')).length)).toBe(0);
+    await page.goto('/create', { waitUntil: 'networkidle' });
+    await expect(page.locator('#ce-resume')).toHaveCount(0);
+  });
+
   test('large event artwork is optimized before the request reaches hosting', async ({ page }) => {
     const sourceFlyer = fs.readFileSync(path.resolve('public/assets/front/images/favicon.png'));
     const largeFlyer = Buffer.concat([sourceFlyer, Buffer.alloc(6 * 1024 * 1024)]);

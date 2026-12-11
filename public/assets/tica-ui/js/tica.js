@@ -3076,6 +3076,7 @@ function showCreateSuccess(r,draft){
 }
 function save(draft){
   var msg=$('c-msg'),btns=f.querySelectorAll('.ce-go .btn');setCreateMessage(draft?'Saving your draft…':'Publishing your event…','working');
+  if(window.TICA_EVENT_SAVING)TICA_EVENT_SAVING(true);
   [].forEach.call(btns,function(b){b.disabled=true});
   prepareEventPayload(draft).then(function(fd){
     var req={method:'POST',credentials:'same-origin',headers:{'Accept':'application/json','X-CSRF-TOKEN':TICA_DATA.csrf,'X-Requested-With':'XMLHttpRequest'},body:fd};
@@ -3085,8 +3086,10 @@ function save(draft){
   .then(function(r){
     if(!r||!r.event_id||!r.name){var incomplete=new Error('Your session may have expired. Sign in again, then publish the event.');incomplete.data=r||{};throw incomplete}
     window.TICA_NEW={name:r.name,status:r.status};
+    if(window.TICA_EVENT_SAVED)TICA_EVENT_SAVED();
     setCreateMessage('');showCreateSuccess(r,draft);
   },function(er){
+    if(window.TICA_EVENT_SAVING)TICA_EVENT_SAVING(false);
     [].forEach.call(btns,function(b){b.disabled=false});
     var errs=er.data&&er.data.errors||{},k=Object.keys(errs)[0],text=k?errs[k][0]:er.message;
     var id=k&&(FIELDS[k]||FIELDS[k.split('.')[0]]);if(id)stage(stageOf(id));else if(k&&/^tiers/.test(k))stage(2);setCreateMessage(text||'We couldn\'t save your event. Try again.','error');
@@ -3166,6 +3169,63 @@ function fillEdit(){
 }
 try{fillEdit()}catch(err){if(window.console)console.error('Event editor could not fill every field',err);var cm=$('c-msg');if(cm)cm.textContent='Some saved details could not be shown. Refresh the page; if this keeps happening, contact support.'}
 upd();stage(0);
+/* Unfinished events: progress is kept in this browser until the event is saved,
+   so a closed tab or dropped connection doesn't lose the organiser's work. Seat
+   maps and images aren't kept. Leaving with unsaved changes asks first. */
+(function(){
+  var dirty=false,saving=false,timer=null,KEY=null,MAX_AGE=14*864e5;
+  try{if(!EDIT&&window.localStorage){var u=TICA_DATA.user||{};KEY='tica_event_draft:'+(ADMIN?'admin':'u'+(u.id||'guest'))}}catch(e){KEY=null}
+  function controls(){return [].filter.call(f.querySelectorAll('input,select,textarea'),function(el){return el.type!=='file'&&el.type!=='hidden'&&el.type!=='submit'&&el.type!=='button'&&!el.closest('.ce-seat-sections,.ce-admin-edit,#ce-resume')})}
+  function kind(el){return el.tagName+':'+(el.type||'')}
+  function snapshot(){
+    if(!KEY)return;
+    var files=[].some.call(f.querySelectorAll('input[type=file]'),function(x){return x.files&&x.files.length});
+    var data={v:1,t:Date.now(),at:at,reached:reached,name:$('c-name').value.trim(),images:files,
+      tiers:f.querySelectorAll('#ce-tiers>.ce-tier').length,dates:$('c-multi').checked?$('ce-dates').children.length:0,
+      people:$('ce-people').querySelectorAll('.ce-person').length,agenda:f.querySelectorAll('#ce-agenda-editor .ce-agenda-row').length,
+      fields:controls().map(function(el){return [kind(el),el.type==='checkbox'||el.type==='radio'?(el.checked?1:0):el.value]})};
+    try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
+  }
+  function forget(){if(KEY)try{localStorage.removeItem(KEY)}catch(e){}}
+  function later(){if(!KEY)return;clearTimeout(timer);timer=setTimeout(snapshot,700)}
+  function touched(e){if(!e.isTrusted||saving)return;dirty=true;var b=$('ce-resume');if(b&&!b.contains(e.target)){b.remove()}later()}
+  f.addEventListener('input',touched);f.addEventListener('change',touched);
+  f.addEventListener('click',function(e){if(e.target.closest('.ce-rm,.ce-agenda-remove,#ce-add,#ce-add-date,#ce-add-person,#ce-add-agenda,button[class*=remove]'))touched(e)});
+  window.addEventListener('pagehide',function(){if(dirty&&!saving)snapshot()});
+  window.addEventListener('beforeunload',function(e){if(dirty&&!saving){e.preventDefault();e.returnValue=''}});
+  window.TICA_EVENT_SAVED=function(){dirty=false;saving=true;clearTimeout(timer);forget()};
+  window.TICA_EVENT_SAVING=function(on){saving=!!on};
+  function restore(d){
+    var multi=$('c-multi');
+    if(d.dates>0){multi.checked=true;multi.dispatchEvent(new Event('change',{bubbles:true}));while($('ce-dates').children.length<d.dates)dateRow();while($('ce-dates').children.length>d.dates)$('ce-dates').lastElementChild.remove()}
+    var tiers=function(){return f.querySelectorAll('#ce-tiers>.ce-tier')};
+    while(tiers().length<Math.min(d.tiers,MAX_TYPES))$('ce-add').click();
+    while(tiers().length>d.tiers)tiers()[tiers().length-1].remove();
+    while($('ce-people').querySelectorAll('.ce-person').length<d.people)personRow();
+    while(f.querySelectorAll('#ce-agenda-editor .ce-agenda-row').length<d.agenda)agendaRow();
+    var list=controls();
+    (d.fields||[]).forEach(function(item,i){
+      var el=list[i];if(!el||kind(el)!==item[0]||el.disabled)return;
+      if(el.type==='checkbox'||el.type==='radio'){if(el.checked===!!item[1])return;el.checked=!!item[1]}
+      else{if(el.tagName==='SELECT'&&![].some.call(el.options,function(o){return o.value===item[1]}))return;if(el.value===item[1])return;el.value=item[1]}
+      el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));
+    });
+    dirty=true;upd();stage(Math.min(d.reached||0,STAGES.length-1));stage(Math.min(d.at||0,STAGES.length-1),false);
+    setCreateMessage(d.images?'Your progress is back. Add your flyer and photos again before you save.':'Your progress is back. Save a draft or publish when you\'re ready.');
+  }
+  if(!KEY)return;
+  var saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){saved=null}
+  if(!saved||saved.v!==1||!saved.fields||Date.now()-saved.t>MAX_AGE){forget();return}
+  var when=new Date(saved.t),today=new Date().toDateString()===when.toDateString(),
+      time=when.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),
+      label=(today?'today':when.toLocaleDateString([],{day:'numeric',month:'short'}))+' at '+time,
+      box=document.createElement('div');
+  box.className='ce-resume';box.id='ce-resume';box.setAttribute('role','region');box.setAttribute('aria-label','Unfinished event');
+  box.innerHTML='<p><b>Pick up where you left off?</b><span>'+(saved.name?'“'+esc(saved.name)+'” ':'An event ')+'wasn\'t saved. Your progress from '+esc(label)+' is kept in this browser.</span></p><div class="ce-resume-actions"><button type="button" class="btn btn-hot" id="ce-resume-go">Restore</button><button type="button" class="btn btn-line" id="ce-resume-no">Start fresh</button></div>';
+  var steps=f.querySelector('.ce-steps');(steps||f.firstElementChild).insertAdjacentElement('beforebegin',box);
+  $('ce-resume-go').addEventListener('click',function(){box.remove();try{restore(saved)}catch(err){if(window.console)console.error('Could not restore the unfinished event',err);setCreateMessage('Some of your earlier progress could not be brought back. Check each step before you save.','error')}});
+  $('ce-resume-no').addEventListener('click',function(){box.remove();forget()});
+})();
 })();
 /* design script 21 */
 (() => {
