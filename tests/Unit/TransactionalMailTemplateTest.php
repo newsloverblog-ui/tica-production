@@ -120,12 +120,12 @@ class TransactionalMailTemplateTest extends TestCase
         ]);
         $this->assertSame('Custom payout PAY-100', $rendered['subject']);
         $this->assertStringContainsString('Hello Ada', $rendered['html']);
-        // Plain email: the subject as a bold line, then text and a plain link.
-        $this->assertStringContainsString('font-weight:bold;line-height:1.4">Custom payout PAY-100</p>', $rendered['html']);
-        $this->assertStringNotContainsString('tica-logo.png', $rendered['html']);
+        // Clean TICA email: logo, the subject as the headline, then text and one button.
+        $this->assertStringContainsString('font-weight:bold;line-height:1.3">Custom payout PAY-100</h1>', $rendered['html']);
+        $this->assertStringContainsString('tica-logo.png', $rendered['html']);
         $this->assertStringNotContainsString('montserrat', $rendered['html']);
         $this->assertStringNotContainsString('Paid out.', $rendered['html']);
-        $this->assertStringContainsString('<a href="https://tica.test/finance" style="color:#1D4ED8;text-decoration:underline">', $rendered['html']);
+        $this->assertStringContainsString('<a href="https://tica.test/finance" style="display:inline-block;padding:12px 22px;', $rendered['html']);
     }
 
     public function test_bank_accounts_are_masked_before_being_put_into_a_template(): void

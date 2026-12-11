@@ -13,11 +13,16 @@
         'event' => $frame['event'], 'count' => $frame['value'],
         'caption' => $frame['caption'], 'reference' => $frame['reference'],
       ])
-    @elseif(!empty($frame['caption']) || (isset($frame['value']) && $frame['value'] !== ''))
-      <p style="margin:0 0 14px">
-        {{ $frame['caption'] }}@if(isset($frame['value']) && $frame['value'] !== ''): <strong>{{ $frame['value'] }}</strong>@endif
-        @if(!empty($frame['note']) || !empty($frame['reference']))<br>{{ $frame['note'] ?? $frame['reference'] }}@endif
-      </p>
+    @elseif(isset($frame['value']) && $frame['value'] !== '')
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:4px 0 20px">
+        <tr>
+          <td bgcolor="#F6F8FC" style="padding:16px 18px;border-left:3px solid #2F5BD8;border-radius:0 8px 8px 0;font-size:14px;line-height:1.6;color:#374151">
+            @if(!empty($frame['caption']))<div style="color:#6B7280;font-size:13px">{{ $frame['caption'] }}</div>@endif
+            @if(isset($frame['value']) && $frame['value'] !== '')<div style="color:#0B2447;font-size:18px;font-weight:bold;line-height:1.35">{{ $frame['value'] }}</div>@endif
+            @if(!empty($frame['note']) || !empty($frame['reference']))<div style="color:#6B7280;font-size:13px">{{ $frame['note'] ?? $frame['reference'] }}</div>@endif
+          </td>
+        </tr>
+      </table>
     @endif
   @endif
 
@@ -25,7 +30,7 @@
     @include('emails.partials.action')
   @endif
   @if($after !== '')
-    <div class="email-copy" style="overflow-wrap:anywhere">{!! $after !!}</div>
+    <div class="email-copy" style="color:#4B5563;overflow-wrap:anywhere">{!! $after !!}</div>
   @endif
   @include('emails.partials.details', ['detailsTitle' => $frame['detailsTitle'] ?? 'Details'])
 @endsection

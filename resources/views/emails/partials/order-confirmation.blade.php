@@ -15,7 +15,7 @@
   }
 @endphp
 
-<p style="margin:0 0 14px">{{ $message['intro'] }}</p>
+<p style="margin:0 0 18px">{{ $message['intro'] }}</p>
 @include('emails.partials.event-panel', [
   'event' => $message['event'], 'count' => isset($details['Tickets']) ? $details['Tickets'].' '.((int) $details['Tickets'] === 1 ? 'ticket' : 'tickets') : null,
   'caption' => null, 'reference' => $details['Order'] ?? null, 'description' => $admission,
@@ -23,8 +23,8 @@
 @if($message['primary_action'])
   @include('emails.partials.action', ['action' => $message['primary_action']])
 @endif
-<p style="margin:0 0 14px">Have your QR code ready at entry.</p>
+<p style="margin:-8px 0 20px;color:#6B7280;font-size:13px">Have your QR code ready at entry.</p>
 @include('emails.partials.details', ['detailsTitle' => 'Order summary', 'details' => $receipt])
 @if($calendar)
-  <p style="margin:0 0 14px"><a href="{{ $calendar['url'] }}" style="color:#1D4ED8;text-decoration:underline">{{ $calendar['label'] }}</a></p>
+  @include('emails.partials.action', ['action' => $calendar, 'secondary' => true])
 @endif

@@ -1,1 +1,1 @@
-<p style="margin:0 0 14px;color:#111827;font-size:17px;font-weight:bold;line-height:1.4">{{ str_replace('|', ' ', $headline) }}</p>
+<h1 style="margin:0 0 16px;color:#0B2447;font-size:21px;font-weight:bold;line-height:1.3">{{ str_replace('|', ' ', $headline) }}</h1>
