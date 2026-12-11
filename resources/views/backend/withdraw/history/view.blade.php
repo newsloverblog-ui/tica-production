@@ -15,6 +15,36 @@
 
   @if ($review['blocker'])
     <p class="alert alert-warning">{{ $review['blocker'] }}</p>
+  @elseif ($review['can_approve'] && $review['one_step'])
+    @php($sendAmount = number_format((float) $item->payable_amount, 2) . ' ' . strtoupper((string) ($item->payoutAccount?->currency ?? 'NGN')))
+    @if ($review['transfers'])
+      <p>{{ __('Check the amount and bank details, then send. TICA pays it through Paystack straight away.') }}</p>
+      <form method="post" action="{{ route('admin.withdraw.approve_and_send', $item->id) }}" data-payout-step="approve">
+        @csrf
+        <input type="hidden" name="payout_request_id" value="{{ $item->id }}">
+        <input type="hidden" name="payout_action" value="approve">
+        <input type="hidden" name="review_fingerprint" value="{{ $review['fingerprint'] }}">
+        <button type="submit" class="btn btn-primary">{{ __('Approve and send :amount', ['amount' => $sendAmount]) }}</button>
+      </form>
+    @else
+      <p>{{ __('Paystack transfers are off, so send :amount from your bank app, then record the transfer reference here.', ['amount' => $sendAmount]) }}</p>
+    @endif
+    <details class="withdraw-review__option" data-payout-step="release" @if (!$review['transfers'] || $failedAction === 'external' || $errors->external->isNotEmpty()) open @endif>
+      <summary>{{ $review['transfers'] ? __('Already paid outside TICA? Record it') : __('Record the payment') }}</summary>
+      <form method="post" action="{{ route('admin.withdraw.approve_and_record', $item->id) }}">
+        @csrf
+        <input type="hidden" name="payout_request_id" value="{{ $item->id }}">
+        <input type="hidden" name="payout_action" value="release">
+        <input type="hidden" name="review_fingerprint" value="{{ $review['fingerprint'] }}">
+        <label for="withdraw-one-step-reference">{{ __('Bank or gateway reference') }}</label>
+        <input class="form-control @error('payout_reference', 'external') is-invalid @enderror" id="withdraw-one-step-reference"
+          name="payout_reference" maxlength="191" value="{{ old('payout_reference') }}" required>
+        @error('payout_reference', 'external')
+          <span class="invalid-feedback" role="alert">{{ $message }}</span>
+        @enderror
+        <button type="submit" class="btn btn-{{ $review['transfers'] ? 'outline-primary' : 'primary' }}">{{ __('Approve and mark paid') }}</button>
+      </form>
+    </details>
   @elseif ($review['can_approve'])
     <p>{{ __('Confirm the amount and masked bank details. Manual release requires a second authorized admin after approval.') }}</p>
     <form method="post" action="{{ route('admin.withdraw.approve_release', $item->id) }}" data-payout-step="approve">

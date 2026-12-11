@@ -5,6 +5,8 @@ return [
     'verify_provider_balance' => (bool) env('PAYOUT_VERIFY_PROVIDER_BALANCE', true),
     'paystack_transfers_enabled' => (bool) env('PAYSTACK_TRANSFERS_ENABLED', false),
     'automatic_release_enabled' => (bool) env('PAYOUT_AUTOMATIC_RELEASE_ENABLED', false),
+    // When false (the default), the admin who approves a payout can also release it.
+    'require_second_admin' => (bool) env('PAYOUT_REQUIRE_SECOND_ADMIN', false),
     'approval_minutes' => max(1, min(120, (int) env('PAYOUT_APPROVAL_MINUTES', 30))),
     'reconcile_after_minutes' => (int) env('PAYOUT_RECONCILE_AFTER_MINUTES', 5),
     'reconcile_batch_limit' => (int) env('PAYOUT_RECONCILE_BATCH_LIMIT', 100),
