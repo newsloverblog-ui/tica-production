@@ -25,7 +25,8 @@ test.describe('edge cases (owner)', () => {
     await page.fill('#c-date', date);
     await page.fill('#c-time', '18:00');
     await page.fill('#c-venue', 'QA Test Hall');
-    await page.fill('#c-city', 'Lagos');
+    await page.selectOption('#c-state-sel', 'Lagos');
+    await page.selectOption('#c-city-sel', 'Lagos');
     await page.click('#ce-next');
 
     await page.fill('#c-price', '500');
@@ -81,6 +82,38 @@ test.describe('edge cases (owner)', () => {
     expect(problems).toEqual([]);
   });
 
+  test('the city is picked from the chosen state, with a fallback for unlisted towns', async ({ page }) => {
+    const problems = watch(page);
+    await page.addInitScript(() => {
+      if (window.top !== window) return;
+      localStorage.setItem('tica_consent_v1', JSON.stringify({ v: 1, at: new Date().toISOString(), p: false, a: false, m: false }));
+    });
+    await page.goto('/create', { waitUntil: 'networkidle' });
+    const fresh = page.locator('#ce-resume-no');
+    if (await fresh.isVisible()) await fresh.click();
+    await page.fill('#c-name', `QA city ${Date.now()}`);
+    await page.click('#ce-next');
+
+    await expect(page.locator('#c-city')).toBeHidden();
+    await expect(page.locator('#c-city-sel')).toBeDisabled();
+    await page.selectOption('#c-state-sel', 'Imo');
+    await expect(page.locator('#c-city-sel option')).toContainText(['Choose a city', 'Owerri', 'Orlu']);
+    await page.selectOption('#c-city-sel', 'Owerri');
+    await expect(page.locator('#c-city')).toHaveValue('Owerri');
+    await expect(page.locator('#c-state')).toHaveValue('Imo');
+
+    await page.selectOption('#c-city-sel', '__other');
+    await expect(page.locator('#c-city-other')).toBeVisible();
+    await page.fill('#c-city-other', 'Nkwerre');
+    await expect(page.locator('#c-city')).toHaveValue('Nkwerre');
+
+    await page.selectOption('#c-country', 'Other');
+    await expect(page.locator('#c-state-sel')).toBeHidden();
+    await expect(page.locator('#c-city')).toBeVisible();
+    await expect(page.locator('#c-state')).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+
   test('an unfinished event is kept in the browser and comes back after a reload', async ({ page }) => {
     const problems = watch(page);
     const name = `QA unfinished ${Date.now()}`;
@@ -99,7 +132,8 @@ test.describe('edge cases (owner)', () => {
     await page.fill('#c-date', future.toISOString().slice(0, 10));
     await page.fill('#c-time', '19:00');
     await page.fill('#c-venue', 'QA Draft Hall');
-    await page.fill('#c-city', 'Lagos');
+    await page.selectOption('#c-state-sel', 'Lagos');
+    await page.selectOption('#c-city-sel', 'Lagos');
     await page.click('#ce-next');
     await page.fill('#c-price', '2500');
     await page.click('#ce-add');
@@ -117,6 +151,7 @@ test.describe('edge cases (owner)', () => {
     await expect(page.locator('#ce-tiers > .ce-tier').nth(1).locator('input').first()).toHaveValue('VIP');
     await page.click('#ce-back');
     await expect(page.locator('#c-venue')).toHaveValue('QA Draft Hall');
+    await expect(page.locator('#c-city-sel')).toHaveValue('Lagos');
     await expect(page.locator('#c-time')).toHaveValue('19:00');
     await page.click('#ce-back');
     await expect(page.locator('#c-name')).toHaveValue(name);

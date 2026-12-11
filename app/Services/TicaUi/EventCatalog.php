@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use App\Support\TicaCurrency;
+use App\Support\NigeriaLocations;
 use App\Support\PublicImage;
 use Mews\Purifier\Facades\Purifier;
 
@@ -187,6 +188,7 @@ class EventCatalog
       'gateways' => \App\Support\TicaPayments::forCheckout(),
     ] + ($forCheckout ? [] : [
       'options' => TicaCurrency::options(),
+      'nigeriaStates' => NigeriaLocations::STATES,
       'countries' => array_filter(TicaCurrency::COUNTRIES, fn ($code) => in_array($code, \App\Support\TicaPlatform::currencies(), true)),
       'platform' => \App\Support\TicaPlatform::forOrganizers(),
     ]);
@@ -249,7 +251,7 @@ class EventCatalog
       $label = $category?->name ?: __('Event');
       $name = (string) $content->title;
       $venue = $online ? 'Online' : (trim((string) $content->address) ?: __('Venue to be confirmed'));
-      $city = $online ? 'Online' : (trim((string) $content->city) ?: trim((string) $content->state) ?: (string) $content->country);
+      $city = $online ? 'Online' : (NigeriaLocations::city((string) $content->city) ?: NigeriaLocations::state((string) $content->state) ?: (string) $content->country);
       $byName = $organizer ? ($organizerNames->get($organizer->id) ?: $organizer->username) : config('app.name', 'TICA');
       $time = $timeKnown ? $start->format('g:i A') : 'time to be confirmed';
       $people = $programmePeople->get($eventId, collect());

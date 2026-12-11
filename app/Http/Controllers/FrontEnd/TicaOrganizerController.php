@@ -24,6 +24,7 @@ use App\Services\EventLifecycleNotificationService;
 use App\Services\EventProgrammeService;
 use App\Services\EventRegistrationService;
 use App\Support\TicaCurrency;
+use App\Support\NigeriaLocations;
 use App\Support\TicaPlatform;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -845,8 +846,8 @@ class TicaOrganizerController extends Controller
         'meta_keywords' => $validated['meta_keywords'] ?? null,
         'meta_description' => $validated['meta_description'] ?? null,
         'address' => $online ? null : ($validated['address'] ?? null),
-        'city' => $online ? null : ($validated['city'] ?? null),
-        'state' => $online ? null : ($validated['state'] ?? null),
+        'city' => $online ? null : NigeriaLocations::city($validated['city'] ?? null),
+        'state' => $online ? null : NigeriaLocations::state($validated['state'] ?? null),
         'country' => $online || ($validated['country'] ?? '') === 'Other' ? null : ($validated['country'] ?? null),
       ])->save();
     }
