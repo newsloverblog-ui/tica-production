@@ -7628,3 +7628,11 @@ html body .page[data-page=home] .spot.spot--v2{border:1px solid rgba(227,154,85,
   html body .page[data-page=home] .h-in{padding-bottom:120px!important}
   html body .page[data-page=home] .spot-wrap{margin-top:-72px!important}
 }
+
+/* Home event cards: Buy tickets as an outlined button (white inside, blue
+   border and text) that fills with a soft blue on hover. */
+html body .page[data-page=home] .grid4:not(#a1):not(#a2) .card .buy .get{border:1.5px solid #2E4FD8!important;border-radius:8px!important;background:#fff!important;color:#2E4FD8!important;font-weight:600!important;box-shadow:none!important;transition:background-color .18s ease,color .18s ease,border-color .18s ease,transform .18s ease!important}
+html body .page[data-page=home] .grid4:not(#a1):not(#a2) .card .buy .get:hover{background:#EEF2FD!important;border-color:#2541B8!important;color:#2541B8!important;transform:translateY(-1px)}
+html body .page[data-page=home] .grid4:not(#a1):not(#a2) .card .buy .get:active{transform:none}
+html body .page[data-page=home] .grid4:not(#a1):not(#a2) .card .buy .get:focus-visible{outline:2px solid #2E4FD8;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){html body .page[data-page=home] .grid4:not(#a1):not(#a2) .card .buy .get:hover{transform:none}}
