@@ -165,6 +165,9 @@
                               $ticket = DB::table('tickets')
                                   ->where('event_id', $event->id)
                                   ->first();
+                              $event_count = DB::table('tickets')
+                                  ->where('event_id', $event->id)
+                                  ->count();
                             @endphp
                             <div class="price-remain">
                               <div class="location">
@@ -404,6 +407,9 @@
                                 $ticket = DB::table('tickets')
                                     ->where('event_id', $event->id)
                                     ->first();
+                                $event_count = DB::table('tickets')
+                                    ->where('event_id', $event->id)
+                                    ->count();
                               @endphp
                               <div class="price-remain">
                                 <div class="location">
