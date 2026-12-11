@@ -111,7 +111,7 @@ jobs:
           rm -rf storage/framework/views/* storage/framework/sessions/* storage/framework/cache/data/* bootstrap/cache/*.php
           zip -qr tica-cpanel.zip . \
             -x '.git/*' '.github/*' 'node_modules/*' 'tests/*' '.claude/*' '.codex/*' '.agents/*' \
-               'audit-uiux/*' 'documentation/*' 'design-system/*' 'docs/*' 'updater/*' 'api/*' \
+               'docs/*' 'api/*' \
                'storage/playwright-report/*' 'test-results/*' 'database/evento_v2.0.sql' \
                '*.md' 'vercel.json' '.vercelignore' 'build-vercel-static.mjs' 'playwright.config.ts' 'phpunit.xml'
           zip -q tica-cpanel.zip deploy/cpanel/README.md

@@ -27,7 +27,6 @@
 # Local database exports contain production records and must never be versioned.
 /socctsst_tica.sql
 /database/evento_v2.0.sql
-/updater/database/evento_v2.0.sql
 /public/installer/database.sql
 
 .phpunit.result.cache

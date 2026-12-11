@@ -10,10 +10,7 @@ vendor
 .vercel-static
 bootstrap/cache/*.php
 tests
-updater
 tmp
-documentation
-audit-uiux
 storage/logs
 storage/framework/cache/data
 storage/framework/sessions
