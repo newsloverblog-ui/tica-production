@@ -1039,13 +1039,8 @@ function renderAccount(){
   if(ub){ub.hidden=!(upg&&upg.state==='available');if(upg&&upg.url)ub.href=upg.url}
   if(un){un.hidden=!(upg&&upg.state==='pending');un.textContent=upg&&upg.state==='pending'?upg.label:''}
   var plans=up.filter(function(o){return !/^cancel/.test(o.e.lifecycle||'')});
-  var next=plans[0],nextEvent=next&&next.e,upcomingEvents=new Set(plans.map(function(o){return o.e.slug})).size;
-  $('ac-hi').textContent=nextEvent?'Next stop: '+nextEvent.name:'Your tickets';
-  $('acd-today').textContent=nextEvent?[acTicketDate(nextEvent),nextEvent.city].filter(Boolean).join(' · '):'Your next event will appear here.';
-  $('ac-event-count').textContent=upcomingEvents.toLocaleString('en-NG');
+  var upcomingEvents=new Set(plans.map(function(o){return o.e.slug})).size;
   var ready=plans.reduce(function(total,o){return total+acTicketReady(o)},0).toLocaleString('en-NG');
-  $('ac-ticket-count').textContent=ready;
-  $('ac-next-date').textContent=nextEvent?[nextEvent.day,nextEvent.mon].filter(Boolean).join(' '):'—';
   var activity=ACC.activity||{},currency=TICA_DATA.currency||{};
   $('ac-activity-ready').textContent=ready;
   $('ac-activity-attended').textContent=Number(activity.attended||0).toLocaleString('en-NG');
