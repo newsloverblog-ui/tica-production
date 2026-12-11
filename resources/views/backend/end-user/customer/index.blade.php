@@ -6,34 +6,37 @@
 
 @section('content')
   <div class="tica-directory-page tica-directory-page--customers">
-    <header class="directory-page-header">
-      <div>
-        <h1>{{ __('Customers') }}</h1>
-        <p>{{ __('Manage customer accounts, verification and booking access.') }}</p>
-      </div>
-      <div class="directory-header-actions">
-        <a class="directory-btn directory-btn--quiet" href="{{ route('admin.broadcast.index', ['audience' => 'customers']) }}">
-          <i class="far fa-paper-plane" aria-hidden="true"></i>
-          <span class="directory-btn__label">{{ __('Message all customers') }}</span>
-        </a>
-        <a class="directory-btn directory-btn--primary customer-add-action" href="{{ route('admin.organizer_management.add_customer') }}">
-          <i class="fas fa-plus" aria-hidden="true"></i>
-          <span class="directory-btn__label">{{ __('Add customer') }}</span>
-        </a>
-      </div>
-    </header>
-
-    <nav class="directory-shortcuts customer-directory-shortcuts" aria-label="{{ __('Customer tools') }}">
-      <a href="{{ route('admin.customer_privacy_requests.index') }}"><i class="fas fa-user-shield" aria-hidden="true"></i>{{ __('Privacy requests') }}</a>
-      <a href="{{ route('admin.directory_exports.index', ['directory'=>'customers']) }}"><i class="fas fa-clock" aria-hidden="true"></i>{{ __('Export history') }}</a>
-    </nav>
-
-    <div class="directory-stats" aria-label="{{ __('Customer summary') }}">
-      <article><span>{{ __('All customers') }}</span><strong>{{ number_format($summary['total']) }}</strong></article>
-      <article><span>{{ __('Active') }}</span><strong>{{ number_format($summary['active']) }}</strong></article>
-      <article><span>{{ __('Email verified') }}</span><strong>{{ number_format($summary['verified']) }}</strong></article>
-      <article><span>{{ __('With bookings') }}</span><strong>{{ number_format($summary['with_orders']) }}</strong></article>
+    <div class="directory-overview">
+      <header class="organizer-overview-header">
+        <div>
+          <h1>{{ __('Customers') }}</h1>
+          <p>{{ __('Manage customer accounts, verification and booking access.') }}</p>
+        </div>
+        <div class="directory-header-actions">
+          <a class="directory-btn directory-btn--quiet" href="{{ route('admin.broadcast.index', ['audience' => 'customers']) }}"><i class="far fa-paper-plane" aria-hidden="true"></i>{{ __('Message all customers') }}</a>
+          <a class="directory-btn directory-btn--primary" href="{{ route('admin.organizer_management.add_customer') }}"><i class="fas fa-plus" aria-hidden="true"></i>{{ __('Add customer') }}</a>
+        </div>
+      </header>
+      <nav class="organizer-tools" aria-label="{{ __('Customer tools') }}">
+        <a href="{{ route('admin.customer_privacy_requests.index') }}"><i class="fas fa-user-shield" aria-hidden="true"></i>{{ __('Privacy requests') }}</a>
+        <a href="{{ route('admin.directory_exports.index', ['directory' => 'customers']) }}"><i class="fas fa-clock" aria-hidden="true"></i>{{ __('Export history') }}</a>
+      </nav>
     </div>
+
+    <dl class="organizer-summary" aria-label="{{ __('Customer summary') }}">
+      @foreach ([
+        ['total', __('All customers'), 'fas fa-users'],
+        ['active', __('Active'), 'fas fa-user-check'],
+        ['verified', __('Email verified'), 'fas fa-envelope'],
+        ['with_orders', __('With bookings'), 'fas fa-ticket-alt'],
+      ] as [$key, $label, $icon])
+        <div class="organizer-summary__metric">
+          <i class="{{ $icon }}" aria-hidden="true"></i>
+          <dt>{{ $label }}</dt>
+          <dd>{{ number_format($summary[$key]) }}</dd>
+        </div>
+      @endforeach
+    </dl>
 
     <section class="directory-surface">
       <div class="directory-toolbar">
@@ -41,7 +44,7 @@
           <label class="directory-search"><i class="fas fa-search" aria-hidden="true"></i><input name="info" type="search" value="{{ request('info') }}" placeholder="{{ __('Search name, username or email') }}"></label>
           <select name="status" aria-label="{{ __('Account status') }}"><option value="">{{ __('All accounts') }}</option><option value="1" @selected(request('status') === '1')>{{ __('Active') }}</option><option value="0" @selected(request('status') === '0')>{{ __('Inactive') }}</option></select>
           <select name="verified" aria-label="{{ __('Email verification') }}"><option value="">{{ __('Any verification') }}</option><option value="1" @selected(request('verified') === '1')>{{ __('Email verified') }}</option><option value="0" @selected(request('verified') === '0')>{{ __('Not verified') }}</option></select>
-          <button class="directory-btn directory-btn--primary" type="submit">{{ __('Apply') }}</button>
+          <button class="directory-btn directory-btn--quiet" type="submit">{{ __('Filter') }}</button>
           @if(request()->hasAny(['info','status','verified']))<a class="directory-clear" href="{{ route('admin.organizer_management.registered_customer') }}">{{ __('Clear') }}</a>@endif
         </form>
         <form class="directory-export" method="POST" action="{{ route('admin.customer_management.export') }}">@csrf<input type="hidden" name="search" value="{{ request('info') }}"><input type="hidden" name="status" value="{{ request('status') }}"><input type="hidden" name="verified" value="{{ request('verified') }}"><select name="format" aria-label="{{ __('Export format') }}"><option value="csv">CSV</option><option value="xlsx">Excel</option></select><button class="directory-btn directory-btn--quiet" type="submit"><i class="fas fa-file-export" aria-hidden="true"></i>{{ __('Export customers') }}</button></form>

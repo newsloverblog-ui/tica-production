@@ -867,3 +867,53 @@ body.tica-admin .directory-btn--primary:hover { background: #244ab7; color: #fff
   .broadcast-page .audience-compose-actions { flex-wrap: wrap; }
   .broadcast-summary { width: 100%; }
 }
+
+/* People pages (Organizers, Customers): one calm header, neutral tool links, quiet stat cards. */
+body.tica-admin .tica-directory-page :is(.directory-overview){
+  overflow:hidden;margin-bottom:14px;border:1px solid var(--dir-line);border-radius:14px;background:#fff;
+  box-shadow:0 1px 2px rgba(18,33,58,.04)
+}
+body.tica-admin .tica-directory-page .organizer-overview-header{padding:22px 24px 18px}
+body.tica-admin .tica-directory-page .organizer-overview-header h1{margin:0 0 4px;color:var(--dir-ink);font-size:clamp(24px,2vw,30px);font-weight:650;letter-spacing:-.02em}
+body.tica-admin .tica-directory-page .organizer-overview-header p{color:var(--dir-muted);font-size:14px}
+
+body.tica-admin .tica-directory-page .directory-overview .directory-btn{min-height:40px;padding:0 16px;border-radius:9px;font-size:13px;font-weight:600;transform:none}
+body.tica-admin .tica-directory-page .directory-overview .directory-btn--quiet,
+body.tica-admin .tica-directory-page .directory-overview .directory-btn--quiet i{border-color:#D5DCE7;background:#fff;color:var(--dir-ink)!important}
+body.tica-admin .tica-directory-page .directory-overview .directory-btn--quiet:is(:hover,:focus-visible){border-color:#B9C3D3;background:#F5F7FA}
+body.tica-admin .tica-directory-page .directory-overview .directory-btn--quiet i{border:0;background:none;color:var(--dir-muted)!important}
+body.tica-admin .tica-directory-page .directory-overview .directory-btn--primary,
+body.tica-admin .tica-directory-page .directory-overview .directory-btn--primary:is(:hover,:focus-visible),
+body.tica-admin .tica-directory-page .directory-overview .directory-btn--primary i{color:#fff!important;-webkit-text-fill-color:#fff}
+
+body.tica-admin .tica-directory-page .organizer-tools{
+  display:flex;flex-wrap:wrap;gap:6px;padding:12px 24px;border-top:1px solid #EEF1F5;background:#FAFBFC
+}
+body.tica-admin .tica-directory-page .organizer-tools a{
+  display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:0 12px;
+  border:1px solid #E2E7EF;border-radius:999px;background:#fff;
+  color:#3A4558!important;font-size:13px;font-weight:500;text-decoration:none
+}
+body.tica-admin .tica-directory-page .organizer-tools a i{color:#8A94A6!important;font-size:12px}
+body.tica-admin .tica-directory-page .organizer-tools a:is(:hover,:focus-visible){border-color:#C9D1DD;background:#F3F5F8;color:var(--dir-ink)!important}
+body.tica-admin .tica-directory-page .organizer-tools a:is(:hover,:focus-visible) i{color:#5B6478!important}
+body.tica-admin .tica-directory-page .organizer-tools a:focus-visible{outline:2px solid #9AA6B8;outline-offset:2px}
+body.tica-admin .tica-directory-page .organizer-tools .directory-shortcut--pending{border-color:#F1D3B3;background:#FFF8F1}
+body.tica-admin .tica-directory-page .organizer-tools .directory-shortcut--pending i{color:#B26A2C!important}
+body.tica-admin .tica-directory-page .organizer-tools span{min-width:20px;height:20px;background:#E39A55;color:#fff;font-size:11px;font-weight:600}
+
+body.tica-admin .tica-directory-page .organizer-summary{gap:12px;margin:0 0 18px}
+body.tica-admin .tica-directory-page .organizer-summary__metric{padding:16px 18px;border:1px solid var(--dir-line);border-radius:12px;background:#fff}
+body.tica-admin .tica-directory-page .organizer-summary__metric i{width:34px;height:34px;border-radius:9px;background:#F2F4F7;color:#5B6478;font-size:14px}
+body.tica-admin .tica-directory-page .organizer-summary__metric--pending{border-color:#F1D3B3;background:#FFFBF6}
+body.tica-admin .tica-directory-page .organizer-summary__metric--pending i{background:#FDEBD8;color:#B26A2C}
+body.tica-admin .tica-directory-page .organizer-summary dt{color:var(--dir-muted);font-size:12px;font-weight:500}
+body.tica-admin .tica-directory-page .organizer-summary dd{color:var(--dir-ink);font-size:24px;font-weight:650}
+
+@media (max-width:720px){
+  body.tica-admin .tica-directory-page .organizer-overview-header{padding:18px 16px 14px}
+  body.tica-admin .tica-directory-page .organizer-overview-header .directory-header-actions{display:grid;grid-template-columns:1fr;width:100%;gap:8px}
+  body.tica-admin .tica-directory-page .organizer-overview-header .directory-header-actions .directory-btn{width:100%;min-width:0}
+  body.tica-admin .tica-directory-page .organizer-tools{padding:10px 16px}
+  body.tica-admin .tica-directory-page .organizer-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+}
