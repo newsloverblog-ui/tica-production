@@ -47,13 +47,6 @@
           </div>
 
           <div class="card-body py-5">
-            <div class="row justify-content-center">
-              <div class="col-lg-5">
-                <div class="alert alert-warning text-center" role="alert">
-                  <strong class="text-dark">{{ __('Select from this below options') }}</strong>
-                </div>
-              </div>
-            </div>
 
             @php $rolePermissions = json_decode($role->permissions); @endphp
 
@@ -221,10 +214,8 @@
             @endphp
             <div class="row mt-4 justify-content-center">
               <div class="col-lg-10">
-                <div class="alert alert-info">
-                  <strong>{{ __('Booking export fields') }}</strong><br>
-                  {{ __('Choose exactly which columns administrators with this role may export. Unselected contact and financial fields are omitted from both one-time and recurring files.') }}
-                </div>
+                <h3 class="adm-subhead">{{ __('Booking export fields') }}</h3>
+                <p class="adm-note mb-3">{{ __('Unticked contact and money fields are left out of every export.') }}</p>
                 <div class="selectgroup selectgroup-pills">
                   @foreach ($exportFieldOptions as $fieldKey => $fieldLabel)
                     <label class="selectgroup-item">

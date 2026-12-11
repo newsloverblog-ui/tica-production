@@ -14,7 +14,7 @@
 
   <div class="card">
     <div class="card-header"><div class="row align-items-center">
-      <div class="col-lg-4"><div class="card-title d-inline-block">{{ __('Paystack bank settlements') }}</div><a href="{{ route('admin.reconciliation_exports.index') }}" class="btn btn-sm btn-outline-secondary ml-2">{{ __('Export history') }}</a></div>
+      <div class="col-lg-4"><div class="card-title">{{ __('Paystack bank settlements') }}</div><p class="adm-note">{{ __('Review mismatches before confirming a bank payout.') }}</p><div class="adm-actions mt-2"><a href="{{ route('admin.reconciliation_exports.index') }}" class="btn btn-sm btn-outline-secondary">{{ __('Export history') }}</a></div></div>
       <div class="col-lg-8"><form method="get" class="form-inline justify-content-lg-end">
         <input type="date" name="date" value="{{ request('date') }}" class="form-control mr-2 mb-2">
         <select name="status" class="form-control mr-2 mb-2">
@@ -27,7 +27,6 @@
       </form></div>
     </div></div>
     <div class="card-body">
-      <div class="alert alert-info">{{ __('Settlement totals are stored in major currency units. Review mismatches before confirming a bank payout in finance records.') }}</div>
       <form method="post" action="{{ route('admin.settlement_reconciliation.export') }}" class="form-inline justify-content-end mb-3">
         @csrf
         <input type="hidden" name="date" value="{{ request('date') }}">

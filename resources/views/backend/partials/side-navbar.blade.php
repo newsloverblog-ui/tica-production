@@ -77,6 +77,8 @@
                 @foreach ($adminNav->sidebar() as $group)
                     @if ($group['label'])
                         <li class="nav-section"><span class="text-section">{{ __($group['label']) }}</span></li>
+                    @elseif (!empty($group['rule']))
+                        <li class="nav-rule" role="separator" aria-hidden="true"></li>
                     @endif
                     @foreach ($group['items'] as $item)
                         @if (isset($item['children']))

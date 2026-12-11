@@ -16,9 +16,7 @@
 
   <div class="row">
     <div class="col-12">
-      <div class="alert alert-info">
-        {{ __('Cancelling closes sales, queues attendee notices and refunds eligible payments. Cases that need manual handling stay here for finance review.') }}
-      </div>
+      <p class="adm-note mb-3">{{ __('Cases that need manual handling stay here for finance review.') }}</p>
 
       @unless ($canManageCancellationFinance)
         <div class="alert alert-warning">

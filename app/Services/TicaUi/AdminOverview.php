@@ -202,12 +202,23 @@ class AdminOverview
     $titles = $this->titles($events->pluck('id')->all());
     $sold = Booking::query()->whereIn('event_id', $events->pluck('id'))->whereIn('paymentStatus', self::COUNTED)->groupBy('event_id')->selectRaw('event_id, SUM(quantity) as n')->pluck('n', 'event_id');
 
-    return $events->map(fn ($event) => [
-      'id' => (int) $event->id,
-      'title' => $titles[$event->id] ?? __('Event #:id', ['id' => $event->id]),
-      'date' => Carbon::parse($event->start_date . ' ' . ($event->start_time ?: '00:00'))->format('D j M, g:i A'),
-      'sold' => (int) ($sold[$event->id] ?? 0),
-    ])->all();
+    return $events->map(function ($event) use ($titles, $sold, $today) {
+      $start = Carbon::parse($event->start_date . ' ' . ($event->start_time ?: '00:00'));
+      $days = $today->diffInDays($start->copy()->startOfDay(), false);
+
+      return [
+        'id' => (int) $event->id,
+        'title' => $titles[$event->id] ?? __('Event #:id', ['id' => $event->id]),
+        'date' => $start->format('D j M, g:i A'),
+        'iso' => $start->toIso8601String(),
+        'sold' => (int) ($sold[$event->id] ?? 0),
+        'status' => match (true) {
+          $days < 1 => ['Today', 'today'],
+          $days < 7 => ['This week', 'soon'],
+          default => ['Scheduled', 'later'],
+        },
+      ];
+    })->all();
   }
 
   /** The latest payout requests, newest first. */

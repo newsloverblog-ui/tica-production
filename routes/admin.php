@@ -47,18 +47,21 @@ Route::prefix('/admin')->middleware(['auth:admin', 'Deactive:admin', 'adminLang'
     Route::get('/transcation/exports/{export}/download', 'BackEnd\TransactionExportController@download')
       ->middleware('signed')->name('admin.transaction_exports.download');
     Route::get('/analytics/funnel', 'BackEnd\FunnelAnalyticsController@index')->name('admin.funnel_analytics.index');
-    Route::get('/operations/incidents', 'BackEnd\OperationalIncidentController@index')->name('admin.operational_incidents.index');
-    Route::post('/operations/incidents/{incident}/resolve', 'BackEnd\OperationalIncidentController@resolve')->name('admin.operational_incidents.resolve');
-    Route::post('/operations/incidents/export', 'BackEnd\OperationsEvidenceExportController@storeIncidents')->name('admin.operational_incidents.export');
-    Route::get('/operations/webhooks', 'BackEnd\WebhookOperationsController@index')->name('admin.webhook_operations.index');
-    Route::post('/operations/webhooks/export', 'BackEnd\OperationsEvidenceExportController@storeWebhooks')->name('admin.webhook_operations.export');
-    Route::get('/operations/exports', 'BackEnd\OperationsEvidenceExportController@index')->name('admin.operations_exports.index');
-    Route::get('/operations/exports/{export}/download', 'BackEnd\OperationsEvidenceExportController@download')
-      ->middleware('signed')->name('admin.operations_exports.download');
-    Route::get('/operations/audit-logs', 'BackEnd\AuditLogController@index')->name('admin.audit_logs.index');
-    Route::post('/operations/audit-logs/export', 'BackEnd\AuditLogController@export')->name('admin.audit_logs.export');
-    Route::get('/operations/audit-logs/exports/{export}/download', 'BackEnd\AuditLogController@download')
-      ->middleware('signed')->name('admin.audit_logs.download');
+    // Operations pages: switched off unless config('tica.operations_enabled') is true.
+    Route::middleware('operations')->group(function () {
+      Route::get('/operations/incidents', 'BackEnd\OperationalIncidentController@index')->name('admin.operational_incidents.index');
+      Route::post('/operations/incidents/{incident}/resolve', 'BackEnd\OperationalIncidentController@resolve')->name('admin.operational_incidents.resolve');
+      Route::post('/operations/incidents/export', 'BackEnd\OperationsEvidenceExportController@storeIncidents')->name('admin.operational_incidents.export');
+      Route::get('/operations/webhooks', 'BackEnd\WebhookOperationsController@index')->name('admin.webhook_operations.index');
+      Route::post('/operations/webhooks/export', 'BackEnd\OperationsEvidenceExportController@storeWebhooks')->name('admin.webhook_operations.export');
+      Route::get('/operations/exports', 'BackEnd\OperationsEvidenceExportController@index')->name('admin.operations_exports.index');
+      Route::get('/operations/exports/{export}/download', 'BackEnd\OperationsEvidenceExportController@download')
+        ->middleware('signed')->name('admin.operations_exports.download');
+      Route::get('/operations/audit-logs', 'BackEnd\AuditLogController@index')->name('admin.audit_logs.index');
+      Route::post('/operations/audit-logs/export', 'BackEnd\AuditLogController@export')->name('admin.audit_logs.export');
+      Route::get('/operations/audit-logs/exports/{export}/download', 'BackEnd\AuditLogController@download')
+        ->middleware('signed')->name('admin.audit_logs.download');
+    });
     Route::post('/refunds', 'BackEnd\PaymentRefundController@store')->name('admin.refunds.store');
     Route::post('/refunds/{refund}/approve', 'BackEnd\PaymentRefundController@approve')->name('admin.refunds.approve');
     Route::post('/refunds/{refund}/reject', 'BackEnd\PaymentRefundController@reject')->name('admin.refunds.reject');

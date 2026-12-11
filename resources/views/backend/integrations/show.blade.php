@@ -108,10 +108,7 @@
         @endif
       </section>
 
-      <section class="t-card in-security-note">
-        <span class="in-security-note__icon" aria-hidden="true">✓</span>
-        <div><h2 class="t-card__title">{{ __('Credentials stay private') }}</h2><p class="t-help">{{ __('Secrets are encrypted with APP_KEY, masked after saving and excluded from audit logs. Back up APP_KEY; changing it requires every saved secret to be configured again.') }}</p></div>
-      </section>
+      <p class="adm-note">{{ __('Secrets are encrypted with APP_KEY. Back up APP_KEY: changing it means re-entering every saved secret.') }}</p>
 
       @if ($i['urls'])
         <section class="t-card">

@@ -61,7 +61,7 @@
   $queues = collect(\App\Support\AdminQueues::all())->keyBy('key');
   $attention = $o['attention'];
   $waiting = array_filter([
-    $can('Transaction') ? [__('Open incidents'), $attention['incidents'], route('admin.operational_incidents.index', ['status' => 'open']), 'fa-shield-check'] : null,
+    $can('Transaction') && \App\Http\Middleware\OperationsEnabled::enabled() ? [__('Open incidents'), $attention['incidents'], route('admin.operational_incidents.index', ['status' => 'open']), 'fa-shield-check'] : null,
     $can('Withdraw Method') ? [__('Payouts to review'), $queues['withdrawals']['count'], $payoutUrl, 'fa-wallet'] : null,
     $can('Withdraw Method') ? [__('Bank accounts to review'), $queues['payout_accounts']['count'], route('admin.payout_accounts.index', ['status' => 'needs_review']), 'fa-university'] : null,
     $can('Event Bookings') && $can('Transaction') ? [__('Refunds to review'), $queues['refunds']['count'], route('admin.event.booking'), 'fa-undo'] : null,
@@ -100,14 +100,14 @@
     @if ($kpis)
       <section class="cd-kpis" aria-label="{{ __('Lifetime totals') }}">
         @foreach ($kpis as $key => [$label, $value, $hint, $icon, $href, $trend])
-          <a class="cd-card cd-kpi cd-kpi--{{ $key }}" href="{{ $href }}" title="{{ $hint }}">
+          <a class="cd-card cd-kpi cd-kpi--{{ $key }} adm-reveal adm-lift" href="{{ $href }}" title="{{ $hint }}">
             <span class="cd-kpi-top">
               <span class="cd-ic"><i class="fal {{ $icon }}" aria-hidden="true"></i></span>
               <i class="fal fa-info-circle cd-info" aria-hidden="true"></i>
             </span>
             <span class="cd-kpi-l">{{ $label }}</span>
             <span class="cd-kpi-row">
-              <b class="cd-kpi-value">{{ $value }}</b>
+              <b class="cd-kpi-value" data-count-text>{{ $value }}</b>
               @if ($trend)
                 <span class="cd-chg {{ $trend[0] }}" title="{{ $comparisonLabel }}">
                   @if ($trend[0] !== 'flat')<i class="fal fa-arrow-{{ $trend[0] }}" aria-hidden="true"></i>@endif
@@ -120,8 +120,42 @@
       </section>
     @endif
 
+    @if ($glance)
+      <section class="cd-card adm-reveal adm-lift" aria-labelledby="cd-glance-h">
+        <div class="cd-card-h"><h2 id="cd-glance-h">{{ __('Platform at a glance') }}</h2></div>
+        <ul class="cd-overview-links">
+          @foreach ($glance as [$label, $count, $href])
+            <li><a href="{{ $href }}"><span>{{ $label }}</span><strong data-count="{{ (int) $count }}">{{ number_format($count) }}</strong></a></li>
+          @endforeach
+        </ul>
+      </section>
+    @endif
+
+    @if ($showEvents)
+      <section class="cd-card cd-upcoming adm-reveal adm-lift" aria-labelledby="cd-events-h">
+        <div class="cd-card-h">
+          <h2 id="cd-events-h">{{ __('Upcoming events') }}</h2>
+          <a class="cd-btn sm" href="{{ $eventUrl }}">{{ __('View events') }}</a>
+        </div>
+        @if ($o['upcoming'])
+          <ul class="cd-upcoming-list">
+            @foreach ($o['upcoming'] as $event)
+              <li>
+                <a class="cd-record" href="{{ route('admin.event_builder.edit', ['id' => $event['id']]) }}">{{ $event['title'] }}</a>
+                <time datetime="{{ $event['iso'] }}">{{ $event['date'] }}</time>
+                <span class="cd-up-sold">{{ trans_choice(':count ticket|:count tickets', $event['sold']) }}</span>
+                <span class="cd-up-pill cd-up-pill--{{ $event['status'][1] }}">{{ __($event['status'][0]) }}</span>
+              </li>
+            @endforeach
+          </ul>
+        @else
+          <p class="cd-empty">{{ __('No published events scheduled in the next 60 days.') }}</p>
+        @endif
+      </section>
+    @endif
+
     @if ($waiting)
-      <section class="cd-card cd-wait" aria-labelledby="cd-wait-h">
+      <section class="cd-card cd-wait adm-reveal" aria-labelledby="cd-wait-h">
         <strong id="cd-wait-h">{{ __('Waiting for you') }}</strong>
         @forelse ($open as [$label, $count, $href, $icon])
           <a href="{{ $href }}">
@@ -137,7 +171,7 @@
     @if ($showSales || $people)
       <div class="cd-row {{ $showSales && $people ? 'cd-row--split' : '' }}">
         @if ($showSales)
-          <section class="cd-card cd-chart" aria-labelledby="cd-chart-h">
+          <section class="cd-card cd-chart adm-reveal" aria-labelledby="cd-chart-h">
             <div class="cd-card-h">
               <h2 id="cd-chart-h">{{ __('Ticket sales analytics') }}</h2>
               <span class="cd-pill">{{ __('Last 12 months') }}</span>
@@ -174,7 +208,7 @@
         @endif
 
         @if ($people)
-          <section class="cd-card cd-users" aria-labelledby="cd-people-h">
+          <section class="cd-card cd-users adm-reveal" aria-labelledby="cd-people-h">
             <div class="cd-card-h"><h2 id="cd-people-h">{{ __('People on TICA') }}</h2></div>
             <div class="cd-donut {{ $peopleTotal ? '' : 'cd-donut--empty' }}">
               @if ($peopleTotal)<canvas id="cd-people" aria-hidden="true"></canvas>@endif
@@ -197,7 +231,7 @@
     @endif
 
     @if ($can('Withdraw Method'))
-      <section class="cd-card cd-table" aria-labelledby="cd-pay-h">
+      <section class="cd-card cd-table adm-reveal" aria-labelledby="cd-pay-h">
         <div class="cd-card-h">
           <h2 id="cd-pay-h">{{ __('Recent payout requests') }}</h2>
           <a class="cd-btn sm" href="{{ $payoutUrl }}" aria-label="{{ __('See all payout requests') }}">{{ __('See all') }} <i class="fal fa-arrow-right" aria-hidden="true"></i></a>
@@ -233,38 +267,6 @@
     @endif
 
     @include('backend.admin.dashboard-activity')
-
-    @if ($glance)
-      <section class="cd-card" aria-labelledby="cd-glance-h">
-        <div class="cd-card-h"><h2 id="cd-glance-h">{{ __('Platform at a glance') }}</h2></div>
-        <ul class="cd-overview-links">
-          @foreach ($glance as [$label, $count, $href])
-            <li><a href="{{ $href }}"><span>{{ $label }}</span><strong>{{ number_format($count) }}</strong></a></li>
-          @endforeach
-        </ul>
-      </section>
-    @endif
-
-    @if ($showEvents)
-      <section class="cd-card cd-upcoming" aria-labelledby="cd-events-h">
-        <div class="cd-card-h">
-          <h2 id="cd-events-h">{{ __('Upcoming events') }}</h2>
-          <a class="cd-btn sm" href="{{ $eventUrl }}">{{ __('View events') }}</a>
-        </div>
-        @if ($o['upcoming'])
-          <ul class="cd-upcoming-list">
-            @foreach ($o['upcoming'] as $event)
-              <li>
-                <a class="cd-record" href="{{ route('admin.event_builder.edit', ['id' => $event['id']]) }}">{{ $event['title'] }}</a>
-                <p>{{ $event['date'] }} <span aria-hidden="true">·</span> {{ trans_choice(':count ticket booked|:count tickets booked', $event['sold']) }}</p>
-              </li>
-            @endforeach
-          </ul>
-        @else
-          <p class="cd-empty">{{ __('No published events scheduled in the next 60 days.') }}</p>
-        @endif
-      </section>
-    @endif
   </div>
 @endsection
 

@@ -5,10 +5,9 @@
   <div class="card">
     <div class="card-header d-flex align-items-center justify-content-between flex-wrap">
       <div><div class="card-title">{{ __('Private operations evidence') }}</div><small class="text-muted">{{ __('Sensitive incident context and provider identifiers are excluded. Files expire and remain restricted to your administrator account.') }}</small></div>
-      <div><a href="{{ route('admin.operational_incidents.index') }}" class="btn btn-primary btn-sm">{{ __('Incidents') }}</a><a href="{{ route('admin.webhook_operations.index') }}" class="btn btn-secondary btn-sm ml-2">{{ __('Webhook ledger') }}</a></div>
+      <div class="adm-actions"><a href="{{ route('admin.operational_incidents.index') }}" class="btn btn-primary btn-sm">{{ __('Incidents') }}</a><a href="{{ route('admin.webhook_operations.index') }}" class="btn btn-secondary btn-sm">{{ __('Webhook ledger') }}</a></div>
     </div>
     <div class="card-body">
-      <div class="alert alert-info">{{ __('Refresh while an export is queued or processing. Downloads use short-lived signed links and are not browser-cacheable.') }}</div>
       <div class="table-responsive"><table class="table table-striped"><thead><tr><th>{{ __('Requested') }}</th><th>{{ __('Dataset') }}</th><th>{{ __('Format') }}</th><th>{{ __('Rows') }}</th><th>{{ __('Status') }}</th><th>{{ __('Expires') }}</th><th></th></tr></thead><tbody>
       @forelse($exports as $export)
         @php($badge = ['ready'=>'success','failed'=>'danger','expired'=>'secondary','processing'=>'warning','queued'=>'info'][$export->status] ?? 'secondary')

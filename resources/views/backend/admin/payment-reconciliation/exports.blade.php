@@ -18,13 +18,12 @@
         <div class="card-title">{{ __('Private reconciliation exports') }}</div>
         <small class="text-muted">{{ __('Point-in-time finance evidence is restricted to your administrator account and permanently removed after expiry.') }}</small>
       </div>
-      <div>
+      <div class="adm-actions">
         <a href="{{ route('admin.payment_reconciliation.index') }}" class="btn btn-primary btn-sm">{{ __('Payment runs') }}</a>
         <a href="{{ route('admin.settlement_reconciliation.index') }}" class="btn btn-secondary btn-sm">{{ __('Bank settlements') }}</a>
       </div>
     </div>
     <div class="card-body">
-      <div class="alert alert-info">{{ __('Refresh while an export is queued or processing. Downloads use short-lived signed links and are not browser-cacheable.') }}</div>
       <div class="table-responsive">
         <table class="table table-striped">
           <thead><tr><th>{{ __('Requested') }}</th><th>{{ __('Dataset') }}</th><th>{{ __('Format') }}</th><th>{{ __('Rows') }}</th><th>{{ __('Status') }}</th><th>{{ __('Expires') }}</th><th></th></tr></thead>

@@ -134,6 +134,7 @@
 
 {{-- admin-main js --}}
 <script type="text/javascript" src="{{ asset('assets/admin/js/admin-main.js') }}"></script>
+<script src="{{ asset('assets/tica-ui/js/admin-motion.js') }}?v={{ tica_asset_version('assets/tica-ui/js/admin-motion.js') }}"></script>
 
 @yield('variables')
 

@@ -2,9 +2,11 @@
 
 namespace App\Support;
 
+use App\Http\Middleware\OperationsEnabled;
 use App\Models\Admin;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 
 /**
  * One map of every admin destination, shared by the sidebar and the
@@ -38,6 +40,9 @@ class AdminNavigation
             return $this->allowed[$key];
         }
         if (!$this->admin || !Route::has($routeName)) {
+            return $this->allowed[$key] = false;
+        }
+        if (!OperationsEnabled::enabled() && Str::is(OperationsEnabled::ROUTES, $routeName)) {
             return $this->allowed[$key] = false;
         }
         if ($superOnly) {
@@ -140,15 +145,7 @@ class AdminNavigation
                     $this->link('site-faq', 'Questions (FAQ)', null, 'admin.faq_management', ['language' => true]),
                 ]),
             ]],
-            ['label' => 'System', 'items' => [
-                $this->menu('operations', 'Operations', 'fa-heartbeat', [
-                    $this->link('ops-incidents', 'Incidents', null, 'admin.operational_incidents.index', [], ['admin.operational_incidents.*']),
-                    $this->link('ops-webhooks', 'Webhook delivery', null, 'admin.webhook_operations.index', [], ['admin.webhook_operations.*']),
-                    $this->link('ops-audit', 'Audit trail', null, 'admin.audit_logs.index', [], ['admin.audit_logs.*']),
-                    $this->link('ops-exports', 'Operations exports', null, 'admin.operations_exports.index', [], ['admin.operations_exports.*']),
-                ]),
-                $this->settingsLink(),
-            ]],
+            $this->systemGroup(),
         ];
 
         return $this->prune($groups);
@@ -245,6 +242,24 @@ class AdminNavigation
             'admin.withdraw_payment_method.*', 'admin.support_ticket.setting', 'admin.organizer_management.settings',
             'admin.user_management.push_notification.settings', 'admin.advertise.settings',
         ];
+    }
+
+    /**
+     * Settings, plus Operations when it is switched on. With Settings alone
+     * there is no heading: it sits at the foot of the menu under a thin rule.
+     */
+    private function systemGroup(): array
+    {
+        $operations = $this->menu('operations', 'Operations', 'fa-heartbeat', [
+            $this->link('ops-incidents', 'Incidents', null, 'admin.operational_incidents.index', [], ['admin.operational_incidents.*']),
+            $this->link('ops-webhooks', 'Webhook delivery', null, 'admin.webhook_operations.index', [], ['admin.webhook_operations.*']),
+            $this->link('ops-audit', 'Audit trail', null, 'admin.audit_logs.index', [], ['admin.audit_logs.*']),
+            $this->link('ops-exports', 'Operations exports', null, 'admin.operations_exports.index', [], ['admin.operations_exports.*']),
+        ]);
+
+        return $operations
+            ? ['label' => 'System', 'items' => [$operations, $this->settingsLink()]]
+            : ['label' => null, 'rule' => true, 'items' => [$this->settingsLink()]];
     }
 
     private function settingsLink(): ?array

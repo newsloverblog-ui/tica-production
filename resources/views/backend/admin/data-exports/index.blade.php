@@ -38,7 +38,6 @@
       <a href="{{ route('admin.event.booking') }}" class="btn btn-primary btn-sm">{{ __('Create export') }}</a>
     </div>
     <div class="card-body">
-      <div class="alert alert-info">{{ __('Refresh this page while an export is queued or processing. Download links are signed, short-lived and restricted to the administrator who requested the file.') }}</div>
       <div class="table-responsive">
         <table class="table table-striped">
           <thead><tr><th>{{ __('Requested') }}</th><th>{{ __('Type') }}</th><th>{{ __('Rows') }}</th><th>{{ __('Status') }}</th><th>{{ __('Expires') }}</th><th>{{ __('Attempts') }}</th><th></th></tr></thead>
