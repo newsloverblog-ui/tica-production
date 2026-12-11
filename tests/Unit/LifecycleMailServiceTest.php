@@ -67,25 +67,23 @@ class LifecycleMailServiceTest extends TestCase
         ]);
         $html = view('emails.lifecycle', compact('message'))->render();
 
-        $this->assertStringContainsString('tica', $html);
-        $this->assertStringContainsString('Let the night begin.', $html);
-        $this->assertStringContainsString('font-size:30px;font-weight:650', $html);
-        $this->assertStringContainsString('font-size:22px;font-weight:650', $html);
-        $this->assertStringContainsString('bgcolor="#2F5BD8"', $html);
-        $this->assertStringContainsString('bgcolor="#EBF1FE"', $html);
-        $this->assertStringNotContainsString('#EAF6EC', $html);
+        // Plain email: ordinary text and links, no banners, cards, buttons or flyer image.
+        $this->assertStringContainsString('Your booking is confirmed', $html);
+        $this->assertStringNotContainsString('Let the night begin.', $html);
+        $this->assertStringNotContainsString('bgcolor="#2F5BD8"', $html);
+        $this->assertStringNotContainsString('tica-logo.png', $html);
+        $this->assertStringNotContainsString('https://tica.test/flyers/tica-live.jpg', $html);
         $this->assertStringContainsString('Hi Ada, your booking for Tica Live is confirmed.', $html);
-        $this->assertStringContainsString('https://tica.test/flyers/tica-live.jpg', $html);
+        $this->assertStringContainsString('<strong>Tica Live</strong>', $html);
         $this->assertStringContainsString('Owerri, Nigeria', $html);
+        $this->assertStringContainsString('Reference: TIC-1042', $html);
         $this->assertStringContainsString('Order summary', $html);
-        $this->assertStringContainsString('2 × General admission', $html);
-        $this->assertStringContainsString('Booking fee', $html);
-        $this->assertStringContainsString('₦1,200', $html);
+        $this->assertStringContainsString('2 × General admission: ₦20,000', $html);
+        $this->assertStringContainsString('Booking fee: ₦1,200', $html);
         $this->assertSame(2, substr_count($html, 'Ticket QR code'));
-        $this->assertStringContainsString('Open tickets', $html);
+        $this->assertStringContainsString('<a href="https://tica.test/tickets" style="color:#1D4ED8;text-decoration:underline">Open tickets</a>', $html);
         $this->assertStringContainsString('Add to calendar', $html);
         $this->assertStringContainsString('before leaving home', $html);
-        $this->assertLessThan(strpos($html, 'Open tickets'), strpos($html, 'email-event-overlay" height='));
         $this->assertStringContainsString('/policies/privacy', $html);
     }
 
