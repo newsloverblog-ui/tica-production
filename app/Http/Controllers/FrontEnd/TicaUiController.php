@@ -147,6 +147,18 @@ class TicaUiController extends Controller
     return redirect()->to($event['url'] . ($request->getQueryString() ? '?' . $request->getQueryString() : ''), 301);
   }
 
+  /** "Contact the organiser": opens the visitor's email app addressed to the event's organiser. */
+  public function contactOrganizer(int $event)
+  {
+    $found = (new EventCatalog($this->getLanguage()))->find($event);
+    $email = $found['organizerEmail'] ?? null;
+    if (!$email) {
+      return redirect('/contact');
+    }
+
+    return redirect()->away('mailto:' . $email . '?subject=' . rawurlencode('Question about ' . $found['name']));
+  }
+
   public function publicEvent(Request $request, TicaUiPayload $payload, string $category, string $eventSlug)
   {
     $event = (new EventCatalog($this->getLanguage()))->findByPublicPath($category, $eventSlug);

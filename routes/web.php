@@ -393,6 +393,7 @@ Route::middleware('change.lang')->group(function () {
     ->whereNumber('event')
     ->name('event.share-card');
   Route::get('event/{slug}/{id}', 'FrontEnd\TicaUiController@event')->whereNumber('id')->name('event.details');
+  Route::get('event-contact/{event}', 'FrontEnd\TicaUiController@contactOrganizer')->whereNumber('event')->middleware('throttle:30,1')->name('event.contact_organizer');
   Route::get('event/{category}/{eventSlug}', 'FrontEnd\TicaUiController@publicEvent')
     ->where(['category' => '[a-z0-9-]+', 'eventSlug' => '[a-z0-9-]+'])
     ->name('tica.event');
