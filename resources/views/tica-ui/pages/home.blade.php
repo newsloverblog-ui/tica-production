@@ -164,6 +164,7 @@
       <div class="da-sub tk-entry-detail"><img loading="lazy" decoding="async" src="/assets/tica-ui/img/event-ticket-check-pexels-v1.webp" width="900" height="1350" alt=""></div>
     </div>
     <div class="tk-copy">
+      <p class="tk-eyebrow">{{ __('For ticket buyers') }}</p>
       <h2 class="display">@foreach ($tsEticketTitleLines as $tsEticketTitleLine)<span>{{ $tsEticketTitleLine }}</span>@endforeach</h2>
       @if ($tsHome['eticket_steps'])<ol class="tk-steps">@foreach ($tsHome['eticket_steps'] as $tsP)
         <li><b>{{ $tsP['title'] }}</b>@if ($tsP['text'])<span>{{ $tsP['text'] }}</span>@endif</li>@endforeach
