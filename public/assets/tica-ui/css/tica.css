@@ -7841,3 +7841,11 @@ html body .grid4:not(#z1):not(#z2):not(#z3) .card .ctag{display:inline-block!imp
   html body .grid4:not(#z1):not(#z2):not(#z3) .card .save svg{width:16px!important;height:16px!important}
   html body .grid4:not(#z1):not(#z2):not(#z3) .card .ctag{top:auto!important;left:18px!important;bottom:auto!important;top:112px!important;max-width:92px!important;padding:3px 7px!important;font-size:10.5px!important}
 }
+/* keep a long price ("From ₦10,000") and the button on one row in narrower cards */
+@media (min-width:601px){
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody{padding:16px 16px 16px!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .buy{flex-wrap:nowrap!important;gap:8px!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .buy-meta{min-width:0!important;flex:1 1 auto!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .buy-meta .price{font-size:16px!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .get{padding:0 14px!important;font-size:13.5px!important}
+}
