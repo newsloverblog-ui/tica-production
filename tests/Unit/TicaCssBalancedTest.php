@@ -12,10 +12,12 @@ class TicaCssBalancedTest extends TestCase
         $css = (string) file_get_contents(dirname(__DIR__, 2) . '/public/assets/tica-ui/css/tica.css');
         $css = (string) preg_replace('#/\*.*?\*/#s', '', $css);
         $depth = 0;
+        $lowest = 0;
         foreach (str_split($css) as $char) {
             $depth += $char === '{' ? 1 : ($char === '}' ? -1 : 0);
-            $this->assertGreaterThanOrEqual(0, $depth, 'tica.css closes a block that was never opened.');
+            $lowest = min($lowest, $depth);
         }
+        $this->assertSame(0, $lowest, 'tica.css closes a block that was never opened.');
         $this->assertSame(0, $depth, 'tica.css leaves a block open.');
     }
 }
