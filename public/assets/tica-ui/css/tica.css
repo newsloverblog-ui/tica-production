@@ -7968,3 +7968,44 @@ html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-get li:nth-c
   html body .pv-package-catalog .pv-package-card:not(#z1):hover{transform:none!important}
   html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-get li svg path{animation:none!important;stroke-dashoffset:0!important;stroke-dasharray:none!important}
 }
+
+/* ===== Event poster cards in TICA colours, Dec 2026 =====
+   Same poster layout (flyer on top fading into the card), now on TICA navy:
+   a bolder title, the date in soft orange, the venue in light blue-grey, and
+   a footer with the price and a blue Buy tickets button. A flyer that fails
+   to load shows the event's category on its poster colour instead of an
+   empty grey box. */
+@media (min-width:601px){
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card{background:#0B2447!important;border-radius:20px!important;box-shadow:0 1px 2px rgba(11,36,71,.08),0 8px 24px rgba(11,36,71,.10)!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card:hover{box-shadow:0 2px 4px rgba(11,36,71,.10),0 20px 44px rgba(11,36,71,.22)!important;transform:translateY(-2px)}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card{transition:transform .2s ease,box-shadow .2s ease!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .flyer::after{background:linear-gradient(180deg,rgba(11,36,71,0) 0%,rgba(11,36,71,0) 58%,rgba(11,36,71,.6) 74%,rgba(11,36,71,.94) 86%,#0B2447 92%,#0B2447 100%)!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody{padding:0 22px 20px!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody h3{margin:0 0 8px!important;font-size:22px!important;line-height:1.18!important;font-weight:800!important;letter-spacing:-.02em!important;text-shadow:0 2px 14px rgba(11,36,71,.7)!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;overflow:hidden!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .cdate{margin:0 0 6px!important;color:#F2A06B!important;font-size:14px!important;font-weight:700!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .meta{margin:0 0 18px!important;color:#C9D5E8!important;font-size:14px!important;font-weight:500!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .meta svg{stroke:#C9D5E8!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .buy{align-self:stretch!important;justify-content:space-between!important;align-items:center!important;gap:12px!important;margin:auto 0 0!important;padding:16px 0 0!important;border-top:1px solid rgba(255,255,255,.12)!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .stk+.buy,html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody>.buy{margin-top:auto!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .meta+.buy,html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .by+.buy{margin-top:16px!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .buy-meta{align-items:flex-start!important;min-width:0!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .buy-meta .price{min-height:0!important;padding:0!important;border:0!important;background:none!important;color:#fff!important;font-size:17px!important;font-weight:800!important;white-space:nowrap!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .buy-meta .off{min-height:30px!important;padding:0 12px!important;border-radius:999px!important;background:rgba(240,68,56,.18)!important;border:1px solid rgba(254,205,202,.45)!important;color:#FECDCA!important;font-size:13px!important;font-weight:700!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .get{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:none!important;width:auto!important;min-height:42px!important;padding:0 18px!important;border-radius:12px!important;background:#2E4FD8!important;color:#fff!important;font-size:14px!important;font-weight:700!important;text-decoration:none!important;pointer-events:auto!important;position:relative!important;z-index:2!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .get:hover{background:#2541B8!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .get:focus-visible{outline:3px solid #F2A06B!important;outline-offset:2px!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .ctag{background:#F2A06B!important;color:#0B2447!important;font-weight:800!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .save{background:#fff!important;color:#0B2447!important}
+  /* flyer that failed to load or was never uploaded */
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .flyer .p.noimg>em,html body .grid4:not(#z1):not(#z2):not(#z3) .card .flyer .p:not(.pp)>em{display:block!important;position:absolute!important;left:24px!important;right:24px!important;top:38%!important;margin:0!important;color:rgba(255,255,255,.92)!important;font-style:normal!important;font-size:34px!important;font-weight:800!important;line-height:1.05!important;letter-spacing:-.02em!important;text-align:center!important;text-transform:none!important}
+}
+@media (min-width:601px) and (prefers-reduced-motion:reduce){html body .grid4:not(#z1):not(#z2):not(#z3) .card:hover{transform:none}}
+/* Long prices (₦100,000 and up): the price sits on its own line above a
+   full-width Buy tickets button, so nothing is pushed off the card. */
+@media (min-width:601px){
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .buy{flex-direction:column!important;align-items:stretch!important;gap:12px!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .buy-meta{align-items:center!important;justify-content:center!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .buy-meta .price{font-size:18px!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .get{width:100%!important;min-height:44px!important}
+}
+@media (min-width:601px){html body .grid4:not(#z1):not(#z2):not(#z3):not(#z4) .card .cardbody .meta{margin-bottom:18px!important}}
