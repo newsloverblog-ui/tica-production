@@ -32,8 +32,11 @@ class TicaUiPayload
     $hasCatalog = !$checkoutOnly && (in_array($section, ['', 'discover', 'event', 'account'], true)
       || Auth::guard('customer')->check());
     $events = $hasCatalog ? $catalog->upcoming() : collect();
-    if ($event && !$events->contains(fn ($item) => $item['id'] === $event['id'])) {
-      $events->push($event);
+    if ($event) {
+      // The page's own event carries details the list leaves out, such as the organiser's email.
+      $events = $events->contains(fn ($item) => $item['id'] === $event['id'])
+        ? $events->map(fn ($item) => $item['id'] === $event['id'] ? $event : $item)
+        : $events->push($event);
     }
 
     $account = $checkoutOnly ? null : $this->account($catalog, $events);

@@ -74,7 +74,19 @@ class EventCatalog
       ->select('event_contents.*', 'events.*', 'events.id as id', 'event_contents.id as content_id')
       ->first();
 
-    return $content ? $this->present(collect([$content]), includePublicDetails: !$forCheckout, forCheckout: $forCheckout)->first() : null;
+    if (!$content) {
+      return null;
+    }
+
+    $event = $this->present(collect([$content]), includePublicDetails: !$forCheckout, forCheckout: $forCheckout)->first();
+    // Only the single event page gets the address, for its "Contact the organiser"
+    // button. The organiser's public profile already shows it; lists never carry it.
+    if (!$forCheckout) {
+      $email = (string) Organizer::query()->whereKey($content->organizer_id)->value('email');
+      $event['organizerEmail'] = filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : null;
+    }
+
+    return $event;
   }
 
   public function findByPublicPath(string $category, string $slug): ?array

@@ -77,7 +77,7 @@ class OrganizerController extends Controller
     return view('frontend.organizer.index', compact('collection'));
   }
 
-  public function details(Request $request, $id, $name)
+  public function details(Request $request, $id, $name = null)
   {
     try {
       $language = $this->getLanguage();
