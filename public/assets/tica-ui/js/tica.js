@@ -31,7 +31,7 @@ function hydrateImages(root){
   var page=root.closest&&root.closest('.page');if(page&&page.hidden)return;
   var images=[];if(root.matches&&root.matches('img[data-src]'))images.push(root);
   if(root.querySelectorAll)images=images.concat([].slice.call(root.querySelectorAll('img[data-src]')));
-  images.forEach(function(img){var src=img.dataset.src;if(!src||img.closest('.cfs[data-pos="x"]'))return;img.src=src;img.removeAttribute('data-src')});
+  images.forEach(function(img){var src=img.dataset.src;if(!src||img.closest('.cfs[data-pos="x"]'))return;if(img.closest('.flyer')&&!img.onerror)img.onerror=function(){var box=img.closest('.p');if(box){box.classList.add('noimg');box.classList.remove('pp')}img.remove()};img.src=src;img.removeAttribute('data-src')});
 }
 var imageRoot=document.getElementById('main');if(imageRoot&&'MutationObserver' in window)new MutationObserver(function(records){records.forEach(function(record){[].forEach.call(record.addedNodes,function(node){if(node.nodeType===1)hydrateImages(node)})})}).observe(imageRoot,{childList:true,subtree:true});
 function naira(n){return n===0?'Free':window.TICA_MONEY(n)}
