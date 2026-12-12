@@ -12,6 +12,8 @@ class PayoutChoiceHiddenTest extends TestCase
         $view = (string) file_get_contents(dirname(__DIR__, 2) . '/resources/views/tica-ui/pages/dashboard.blade.php');
         $this->assertStringNotContainsString('name="od-sched" value="auto"', $view);
         $this->assertStringNotContainsString('<b>Automatically</b>', $view);
-        $this->assertStringContainsString('<p class="od-paid-how"><b>When you ask.</b>', $view);
+        $this->assertStringContainsString('<p class="od-paid-how"><b>You choose when.</b>', $view);
+        // The page sits inside @verbatim, where Blade comments print as text.
+        $this->assertStringNotContainsString('{{--', $view);
     }
 }
