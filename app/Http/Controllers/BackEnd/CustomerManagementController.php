@@ -39,25 +39,19 @@ class CustomerManagementController extends Controller
       'info' => ['nullable', 'string', 'max:120'],
       'status' => ['nullable', Rule::in(['0', '1'])],
       'verified' => ['nullable', Rule::in(['0', '1'])],
+      'sort' => ['nullable', Rule::in(\App\Support\DirectorySearch::SORTS)],
     ]);
     $searchKey = trim((string) ($filters['info'] ?? ''));
     $status = $filters['status'] ?? null;
     $verified = $filters['verified'] ?? null;
 
     $customers = Customer::query()
-      ->when($searchKey !== '', function ($query) use ($searchKey) {
-        $query->where(function ($nested) use ($searchKey) {
-          $nested->where('fname', 'like', '%' . $searchKey . '%')
-            ->orWhere('lname', 'like', '%' . $searchKey . '%')
-            ->orWhere('username', 'like', '%' . $searchKey . '%')
-            ->orWhere('email', 'like', '%' . $searchKey . '%');
-        });
-      })
+      ->when($searchKey !== '', fn ($query) => \App\Support\DirectorySearch::apply($query, $searchKey, ['fname', 'lname', 'username', 'email', 'phone']))
       ->when($status !== null, fn ($query) => $query->where('status', (int) $status))
       ->when($verified !== null, fn ($query) => (int) $verified === 1
         ? $query->whereNotNull('email_verified_at')
         : $query->whereNull('email_verified_at'))
-      ->orderBy('id', 'desc')
+      ->tap(fn ($query) => \App\Support\DirectorySearch::sort($query, $filters['sort'] ?? null, ['fname', 'lname', 'username']))
       ->paginate(15)
       ->withQueryString();
 

@@ -50,8 +50,9 @@
           <label class="directory-search"><span class="sr-only">{{ __('Search organizers') }}</span><i class="fas fa-search" aria-hidden="true"></i><input name="info" type="search" value="{{ request('info') }}" placeholder="{{ __('Search name or email') }}"></label>
           <select name="status" aria-label="{{ __('Account status') }}"><option value="">{{ __('All accounts') }}</option><option value="1" @selected(request('status') === '1')>{{ __('Active') }}</option><option value="0" @selected(request('status') === '0')>{{ __('Inactive') }}</option></select>
           <select name="verified" aria-label="{{ __('Email verification') }}"><option value="">{{ __('Any verification') }}</option><option value="1" @selected(request('verified') === '1')>{{ __('Email verified') }}</option><option value="0" @selected(request('verified') === '0')>{{ __('Not verified') }}</option></select>
+          <select name="sort" aria-label="{{ __('Sort') }}"><option value="">{{ __('Newest first') }}</option><option value="oldest" @selected(request('sort') === 'oldest')>{{ __('Oldest first') }}</option><option value="az" @selected(request('sort') === 'az')>{{ __('Name A–Z') }}</option><option value="za" @selected(request('sort') === 'za')>{{ __('Name Z–A') }}</option></select>
           <button class="directory-btn directory-btn--quiet" type="submit">{{ __('Filter') }}</button>
-          @if(request()->hasAny(['info','status','verified']))<a class="directory-clear" href="{{ route('admin.organizer_management.registered_organizer') }}">{{ __('Clear') }}</a>@endif
+          @if(request()->hasAny(['info','status','verified','sort']))<a class="directory-clear" href="{{ route('admin.organizer_management.registered_organizer') }}">{{ __('Clear') }}</a>@endif
         </form>
         <form class="directory-export" method="POST" action="{{ route('admin.organizer_management.export') }}">
           @csrf
