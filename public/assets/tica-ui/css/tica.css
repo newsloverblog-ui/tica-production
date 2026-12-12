@@ -7968,3 +7968,12 @@ html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-get li:nth-c
   html body .pv-package-catalog .pv-package-card:not(#z1):hover{transform:none!important}
   html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-get li svg path{animation:none!important;stroke-dashoffset:0!important;stroke-dasharray:none!important}
 }
+
+/* ===== Event poster cards: brand navy instead of black, bolder title =====
+   Same layout as the poster block above; only the dark base and its fade
+   change to the TICA navy (#0B2447), and the event name is a step heavier. */
+@media (min-width:601px){
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card{background:#0B2447!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .flyer::after{background:linear-gradient(180deg,rgba(11,36,71,0) 0%,rgba(11,36,71,0) 62%,rgba(11,36,71,.55) 76%,rgba(11,36,71,.92) 86%,#0B2447 91%,#0B2447 100%)!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody h3{font-weight:800!important;text-shadow:0 1px 12px rgba(11,36,71,.6)!important}
+}
