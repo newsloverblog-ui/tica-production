@@ -8033,3 +8033,13 @@ html body .page[data-page=home] .tk:not(#z1):not(#z2):not(#z3) .tk-copy>.btn{min
   html body .page[data-page=home] .tk:not(#z1):not(#z2):not(#z3) .tk-steps li::before{width:34px!important;height:34px!important}
   html body .page[data-page=home] .tk:not(#z1):not(#z2):not(#z3) .tk-steps b{font-size:15px!important}
 }
+/* ===== Ticket "What's included": lines and lists, Dec 2026 =====
+   The organiser's text keeps its lines; numbered and bulleted lines show as
+   real lists under the ticket name. The editor box is multi-line. */
+.ticket-choice .ticket-choice-description+.ticket-choice-description{margin-top:2px}
+.ticket-choice .ticket-choice-list{margin:6px 0 0;padding-left:20px;color:var(--soft);font-size:13px;line-height:1.5}
+.ticket-choice ul.ticket-choice-list{list-style:disc}
+.ticket-choice ol.ticket-choice-list{list-style:decimal}
+.ticket-choice .ticket-choice-list li{margin:2px 0;padding-left:2px;overflow-wrap:anywhere}
+textarea.ce-tdesc{min-height:104px;resize:vertical;line-height:1.5}
+.inp small.hint{display:block;margin-top:6px;font-size:13px}
