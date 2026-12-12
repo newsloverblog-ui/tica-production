@@ -7914,3 +7914,57 @@ html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-get ul{displ
 html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-get li{display:flex!important;align-items:flex-start!important;gap:10px!important;margin:0!important;padding:0!important;color:#344054!important;font-size:14.5px!important;line-height:1.45!important}
 html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-get li::before,html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-get li::marker{content:none!important;display:none!important}
 html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-get li svg{flex:none!important;width:18px!important;height:18px!important;margin-top:1px!important;fill:none!important;stroke:#2E4FD8!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+
+/* ===== Promote plan cards: lighter, responsive, gentle motion =====
+   Calmer type (no heavy weights), smaller price, slimmer padding and softer
+   shadows. Phones get a swipeable row of compact cards. Cards fade up one
+   after another, lift a little on hover, and the check marks draw in.
+   Motion is switched off for people who prefer reduced motion. */
+html body .pv-package-catalog .pv-package-cards:not(#z1){grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important;gap:16px!important;padding-top:6px!important}
+html body .pv-package-catalog .pv-package-card:not(#z1){padding:22px 22px 24px!important;border-radius:18px!important;border-color:#EAECF0!important;box-shadow:none!important;animation:pvPlanIn .5s cubic-bezier(.2,.7,.2,1) both!important;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease!important}
+html body .pv-package-catalog .pv-package-card:not(#z1):nth-child(2){animation-delay:.08s!important}
+html body .pv-package-catalog .pv-package-card:not(#z1):nth-child(3){animation-delay:.16s!important}
+html body .pv-package-catalog .pv-package-card:not(#z1):nth-child(4){animation-delay:.24s!important}
+html body .pv-package-catalog .pv-package-card:not(#z1):hover{transform:translateY(-3px)!important;border-color:#D0D5DD!important;box-shadow:0 10px 24px rgba(16,24,40,.06)!important}
+html body .pv-package-catalog .pv-package-card.is-hi:not(#z1){transform:none!important;padding-top:22px!important;padding-bottom:24px!important;border-color:#C7D2FE!important;background:linear-gradient(180deg,#F5F7FF 0%,#FFFFFF 70%)!important;box-shadow:none!important}
+html body .pv-package-catalog .pv-package-card.is-hi:not(#z1):hover{transform:translateY(-3px)!important;box-shadow:0 10px 24px rgba(46,79,216,.08)!important}
+html body .pv-package-catalog .pv-package-card:not(#z1) h3{font-size:17px!important;font-weight:600!important;letter-spacing:0!important;color:#101828!important}
+html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-sub{margin-top:4px!important;font-size:13.5px!important;color:#667085!important;min-height:calc(1.5em * 2)!important}
+html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-price{margin:16px 0 18px!important;gap:4px!important}
+html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-price strong{font-size:26px!important;font-weight:500!important;letter-spacing:-.02em!important;color:#101828!important}
+html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-price span{font-size:13.5px!important;font-weight:400!important;color:#98A2B3!important}
+html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-cta{min-height:42px!important;border-radius:12px!important;font-size:14px!important;font-weight:600!important;background:#F2F4FF!important;transition:background .2s ease,transform .15s ease,box-shadow .2s ease!important}
+html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-cta:active{transform:scale(.98)!important}
+html body .pv-package-catalog .pv-package-card.is-hi:not(#z1) .pv-package-cta{box-shadow:none!important}
+html body .pv-package-catalog .pv-package-card.is-hi:not(#z1) .pv-package-cta:hover{box-shadow:0 6px 14px rgba(46,79,216,.22)!important}
+html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-get{margin-top:20px!important;padding-top:18px!important;border-top:1px solid #F2F4F7!important}
+html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-get>b{margin-bottom:10px!important;font-size:12px!important;font-weight:600!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:#98A2B3!important}
+html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-get ul{gap:9px!important}
+html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-get li{font-size:13.5px!important;color:#475467!important;gap:9px!important}
+html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-get li svg{width:16px!important;height:16px!important;stroke-width:1.6!important}
+html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-get li svg path{stroke-dasharray:12;stroke-dashoffset:12;animation:pvTick .45s ease forwards;animation-delay:calc(.35s + var(--t,0) * .07s)}
+html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-get li:nth-child(2) svg path{--t:1}
+html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-get li:nth-child(3) svg path{--t:2}
+html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-get li:nth-child(4) svg path{--t:3}
+html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-get li:nth-child(n+5) svg path{--t:4}
+@keyframes pvPlanIn{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+@keyframes pvTick{to{stroke-dashoffset:0}}
+/* phones: a swipeable row of compact cards */
+@media (max-width:640px){
+  html body .pv-package-catalog .pv-package-cards:not(#z1){display:grid!important;grid-auto-flow:column!important;grid-template-columns:none!important;grid-auto-columns:minmax(240px,82%)!important;gap:12px!important;overflow-x:auto!important;scroll-snap-type:x mandatory!important;scroll-padding:0 16px!important;margin:0 -16px!important;padding:4px 16px 14px!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important}
+  html body .pv-package-catalog .pv-package-cards:not(#z1)::-webkit-scrollbar{display:none!important}
+  html body .pv-package-catalog .pv-package-card:not(#z1){scroll-snap-align:start!important;padding:18px 18px 20px!important;border-radius:16px!important}
+  html body .pv-package-catalog .pv-package-card:not(#z1):hover,html body .pv-package-catalog .pv-package-card.is-hi:not(#z1):hover{transform:none!important}
+  html body .pv-package-catalog .pv-package-card:not(#z1) h3{font-size:16px!important}
+  html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-sub{font-size:13px!important;min-height:0!important}
+  html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-price{margin:12px 0 14px!important}
+  html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-price strong{font-size:23px!important}
+  html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-cta{min-height:40px!important}
+  html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-get{margin-top:16px!important;padding-top:14px!important}
+  html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-get li{font-size:13px!important}
+}
+@media (prefers-reduced-motion:reduce){
+  html body .pv-package-catalog .pv-package-card:not(#z1){animation:none!important;transition:none!important}
+  html body .pv-package-catalog .pv-package-card:not(#z1):hover{transform:none!important}
+  html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-get li svg path{animation:none!important;stroke-dashoffset:0!important;stroke-dasharray:none!important}
+}
