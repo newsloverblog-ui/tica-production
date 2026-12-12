@@ -8007,6 +8007,12 @@ html body .page[data-page=home] .tk:not(#z1):not(#z2):not(#z3) .tk-copy>.btn:hov
   html body .page[data-page=home] .tk:not(#z1):not(#z2):not(#z3) .tk-steps span{font-size:15px!important}
 }
 
+/* ===== Event poster cards: bold capital titles =====
+   The event name reads like a poster headline: capitals, a little larger,
+   at the font's heaviest loaded weight (800). Computer and tablet only. */
+@media (min-width:601px){
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody h3{font-size:21px!important;line-height:1.2!important;font-weight:800!important;letter-spacing:.01em!important;text-transform:uppercase!important}
+}
 /* ===== Ticket "What's included": lines and lists, Dec 2026 =====
    The organiser's text keeps its lines; numbered and bulleted lines show as
    real lists under the ticket name. The editor box is multi-line. */
