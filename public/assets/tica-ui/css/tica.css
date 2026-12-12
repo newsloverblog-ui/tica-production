@@ -7756,3 +7756,36 @@ html body .page[data-page=event] .dt3:not(#z1):not(#z2):not(#z3) dd{color:var(--
 @media (max-width:600px){
   html body .grid4:not(#z1):not(#z2):not(#z3) .card .buy-meta .price{font-size:16px!important}
 }
+
+/* ===== Design audit, Dec 2026: flat colour instead of decorative gradients,
+   no thick side stripes, visible keyboard focus, clearer card edges.
+   Photo shading, ticket notches and dot textures are kept on purpose. */
+html body .page[data-page=home] .band{background:#F1F5FB!important}
+html body .page[data-page=home] .tk{background:#F5F8FC!important}
+html body .page[data-page=home] .tk .duo-art::before{background:#F2A06B!important}
+html body .page[data-page=home] .tk .da-main::before{background:none!important}
+.btn-hot::after{display:none!important}
+html body .page[data-page=dashboard] .db,html body .acd,html body .page[data-page=account] .acd,html body .ce-shell.has-side{background:var(--dash-canvas,#F5F7FA)!important}
+html body .page[data-page=dashboard] .od-av,html body .acd-av,html body .ce-side .od-av{background:#174DA8!important}
+html body .page[data-page=dashboard] .od-setup{background:#FFF6EE!important}
+html body .page[data-page=dashboard] .db-ki,html body .page[data-page=dashboard] .od-ti,html body .acd-ic,html body .acd-qa i,html body .acd-help i{background:#F4F7FD!important}
+html body .page[data-page=dashboard] .db-chart .b i{background:var(--tica-primary,#2E4FD8)!important}
+html body .page[data-page=dashboard] .db-chart .b:last-child i{background:var(--dash-orange,#E39A55)!important}
+html body .page[data-page=dashboard] .bar>i,html body .page[data-page=dashboard] .od-bar>i{background:var(--dash-navy,#0B2447)!important}
+html body .page[data-page=dashboard] .od-promo-studio,html body .page[data-page=dashboard] .od-package{background:#fff!important}
+html body .acd-next,html body .page[data-page=account] .acd-next{background:#F7F9FF!important}
+html body .ce-programme{background:#F7FAFE!important}
+html body .page[data-page="policies"][data-policy-view="privacy"] .lg-head{background:#F4F7FC!important}
+
+/* No thick side stripes: quotes get type, boxes get a tint */
+.lg-keys li{border-left:1px solid var(--line)!important;background:#F7F9FC!important}
+.privacy-contact{border-left:0!important;border-radius:14px!important}
+.tc-prose blockquote{position:relative;border-left:0!important;margin:1.6em 0!important;padding:0 0 0 1.1em!important;font-size:21px!important;line-height:1.45;color:var(--ink)}
+.tc-prose blockquote::before{content:"\201C";position:absolute;left:-.08em;top:-.12em;font-size:2.4em;line-height:1;color:var(--accent-700,#A84E0E)}
+
+/* Visible keyboard focus everywhere */
+.calendar-head button:focus-visible,.calendar-days button:focus-visible{outline:2px solid #2E4FD8!important;outline-offset:2px}
+.smart-menu .smart-option:focus-visible{box-shadow:inset 0 0 0 2px #2E4FD8!important}
+
+/* Event card edge easier to see */
+.grid4 .card{border-color:#BFC9DA!important}

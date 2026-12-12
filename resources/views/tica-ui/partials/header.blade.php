@@ -5,7 +5,7 @@
 <div class="topbar">
   <div class="wrap">
     <header class="nav site-nav">
-      <a class="logo" href="/" aria-label="TICA home">@endverbatim<img src="{{ \App\Support\TicaSite::imageUrl($tsBrand['logo']) }}" alt="{{ $tsBrand['site_name'] }}">@verbatim</a>
+      <a class="logo" href="/" aria-label="TICA home">@endverbatim<img src="{{ \App\Support\TicaSite::imageUrl($tsBrand['logo']) }}" width="169" height="40" alt="{{ $tsBrand['site_name'] }}">@verbatim</a>
       <nav class="nav-links" aria-label="Main">
 @endverbatim
 @foreach (\App\Support\TicaSite::get('menu') as $tsLink)
@@ -36,7 +36,7 @@
     </header>
     <header class="nav workspace-nav" aria-label="Dashboard toolbar">
       <div class="workspace-brand-zone">
-        <a class="logo" href="/" aria-label="TICA home">@endverbatim<img src="{{ \App\Support\TicaSite::imageUrl($tsBrand['logo']) }}" alt="{{ $tsBrand['site_name'] }}">@verbatim</a>
+        <a class="logo" href="/" aria-label="TICA home">@endverbatim<img src="{{ \App\Support\TicaSite::imageUrl($tsBrand['logo']) }}" width="169" height="40" alt="{{ $tsBrand['site_name'] }}">@verbatim</a>
         @endverbatim
         @if(empty($payload['gate']))
         @verbatim
