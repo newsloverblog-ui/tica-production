@@ -7983,7 +7983,7 @@ html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-get li:nth-c
   html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody{padding:0 22px 20px!important}
   html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody h3{margin:0 0 8px!important;font-size:22px!important;line-height:1.18!important;font-weight:800!important;letter-spacing:-.02em!important;text-shadow:0 2px 14px rgba(11,36,71,.7)!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;overflow:hidden!important}
   html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .cdate{margin:0 0 6px!important;color:#F2A06B!important;font-size:14px!important;font-weight:700!important}
-  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .meta{color:#C9D5E8!important;font-size:14px!important;font-weight:500!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .meta{margin:0 0 18px!important;color:#C9D5E8!important;font-size:14px!important;font-weight:500!important}
   html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .meta svg{stroke:#C9D5E8!important}
   html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .buy{align-self:stretch!important;justify-content:space-between!important;align-items:center!important;gap:12px!important;margin:auto 0 0!important;padding:16px 0 0!important;border-top:1px solid rgba(255,255,255,.12)!important}
   html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .stk+.buy,html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody>.buy{margin-top:auto!important}
