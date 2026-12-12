@@ -2594,12 +2594,14 @@ function drawPromote(){
   prCount($('pv-s1'),tickets,function(v){return nf(Math.round(v))});prCount($('pv-s2'),uses,function(v){return nf(Math.round(v))});prCount($('pv-s3'),revenue,function(v){return N(Math.round(v))});
   var plans=prPlans();
   $('pv-feat-from').textContent=plans.length?'Get your event featured across TICA, from '+prMoney(plans[0].price,plans[0].currency):'Get your event featured across TICA';
-  $('pv-package-cards').innerHTML=plans.length?plans.map(function(plan){
-    var included=(plan.placementLabels||[]).concat(plan.benefits||[]);
-    return '<article class="pv-package-card"><div class="pv-package-heading"><h3>'+esc(plan.name)+'</h3><strong>'+esc(prMoney(plan.price,plan.currency))+'</strong></div>'+
-      '<p>'+esc(plan.days+(plan.days===1?' day':' days'))+(plan.description?' · '+esc(plan.description):'')+'</p>'+
-      (included.length?'<ul>'+included.map(function(benefit){return '<li>'+esc(benefit)+'</li>'}).join('')+'</ul>':'')+
-      '<button class="t-btn t-btn--secondary" type="button" data-select-promotion-plan="'+plan.id+'" aria-label="Choose plan: '+esc(plan.name)+'">Choose plan</button></article>';
+  var hi=plans.length>=3?1:-1,tick='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.5"/></svg>';
+  $('pv-package-cards').innerHTML=plans.length?plans.map(function(plan,i){
+    var included=(plan.placementLabels||[]).concat(plan.benefits||[]),cur=String(plan.currency||'').toUpperCase(),days=plan.days+(plan.days===1?' day':' days');
+    var price=cur==='NGN'?Nc(plan.price,{code:'NGN',symbol:'₦',position:'left'}):prMoney(plan.price,plan.currency);
+    return '<article class="pv-package-card'+(i===hi?' is-hi':'')+'"><div class="pv-package-top"><h3>'+esc(plan.name)+'</h3>'+(plan.description?'<p class="pv-package-sub">'+esc(plan.description)+'</p>':'')+
+      '<div class="pv-package-price"><strong>'+esc(price)+'</strong><span>/ '+esc(days)+'</span></div>'+
+      '<button class="pv-package-cta" type="button" data-select-promotion-plan="'+plan.id+'" aria-label="Choose plan: '+esc(plan.name)+'">Choose plan</button></div>'+
+      (included.length?'<div class="pv-package-get"><b>What you get</b><ul>'+included.map(function(benefit){return '<li>'+tick+'<span>'+esc(benefit)+'</span></li>'}).join('')+'</ul></div>':'')+'</article>';
   }).join(''):'<div class="pv-empty"><b>No promotion plans available right now</b></div>';
   drawCampaigns();
   $('od-pixels').innerHTML=(D.trackingPixels||[]).length?(D.trackingPixels||[]).map(function(p){return '<li class="pr-row pr-row--plain"><span class="pr-row__text"><b>'+esc(p.label)+'</b><small>'+esc(p.provider.toUpperCase())+' · '+esc(p.identifier)+'</small></span><span class="pr-pill pr-pill--grey">'+esc(p.status.replace(/_/g,' '))+'</span></li>'}).join(''):'';
