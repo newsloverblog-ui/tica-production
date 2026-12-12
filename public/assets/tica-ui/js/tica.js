@@ -460,15 +460,31 @@ function ticketCountdown(e){
 function ticketCurrency(e){
   return '<p class="ticket-choices-currency">Prices in '+esc((e.cur||{}).code||(TICA_DATA.currency||{}).code||'NGN')+'.</p>';
 }
+/* What's included: organisers write one item per line. Lines starting with
+   "1." or "1)" become a numbered list, lines starting with -, * or • a
+   bulleted list, and any other line its own line of text. */
+function includedHtml(text){
+  var lines=String(text||'').split(/\r?\n/).map(function(l){return l.trim()}).filter(Boolean),out='',list=null;
+  function close(){if(list){out+='<'+list.tag+' class="ticket-choice-list">'+list.items.join('')+'</'+list.tag+'>';list=null}}
+  lines.forEach(function(line){
+    var num=line.match(/^(\d{1,2})[.)]\s+(.+)$/),dot=line.match(/^[-*\u2022]\s*(.+)$/),tag=num?'ol':dot?'ul':'';
+    if(!tag){close();out+='<p class="ticket-choice-description">'+esc(line)+'</p>';return}
+    if(!list||list.tag!==tag){close();list={tag:tag,items:[]}}
+    list.items.push('<li>'+esc((num||dot)[num?2:1])+'</li>');
+  });
+  close();
+  return out;
+}
 function ticketChoice(e,i,q,showStock){
   var t=e.tiers[i],inf=tierInfo(e,i),price=tierPrice(e,i),sold=t[2]===0;
-  var desc=inf.description||(inf.seatingMode==='reserved'?'Choose your seat from the live seating map.':TD[t[0]]);
+  var desc=inf.description?'':(inf.seatingMode==='reserved'?'Choose your seat from the live seating map.':TD[t[0]]);
   var meta=[desc,inf.admits>1?'Admits '+inf.admits+' people':'',price<t[1]?'Early bird, was '+naira(t[1]):''].filter(Boolean);
   var low=!inf.unlimited&&t[2]>0&&t[2]<=Math.max(10,t[3]*.15);
   var stock=sold?'Sold out':showStock&&!inf.unlimited&&!e.hideStock?(low?'Only ':'')+t[2].toLocaleString('en-NG')+' left':'';
   var name=esc(t[0]);
   return '<div class="ticket-choice'+(q?' is-selected':'')+(sold?' is-sold':'')+'" role="group" aria-label="'+name+' tickets">'+
     '<div class="ticket-choice-head"><strong>'+name+'</strong><b>'+naira(price)+'</b></div>'+
+    (inf.description?includedHtml(inf.description):'')+
     (meta.length?'<p class="ticket-choice-description">'+meta.map(esc).join(' · ')+'</p>':'')+
     (stock?'<span class="tleft'+(low?' low':'')+(sold?' out':'')+'">'+stock+'</span>':'')+
     (sold?'':'<div class="ticket-choice-quantity"><span>Quantity</span><div class="stepper">'+
@@ -2896,7 +2912,7 @@ function tierOptions(n){
   '<section class="ce-ticket-option ce-group"><label class="ce-choice-row"><input class="ce-group-on" type="checkbox" aria-expanded="false"><span><b>Sell as a group ticket</b><small>One ticket lets in several people, like a couple pass or a table for 10. One QR code admits the whole group.</small></span></label><div class="two ce-option-fields ce-group-fields" hidden><div class="inp"><label for="c-tadm'+k+'">People per ticket</label><input id="c-tadm'+k+'" class="ce-tadm" type="number" min="2" max="100" step="1" value="2" inputmode="numeric" aria-describedby="c-tadm'+k+'-hint"><small id="c-tadm'+k+'-hint">The price is for the whole ticket, not per person.</small></div></div></section>'+
   '<section class="ce-ticket-option ce-seating"><label class="ce-choice-row"><input class="ce-seat-on" type="checkbox" aria-expanded="false"><span><b>Use assigned seat numbers</b><small>Organize buyers by numbered seat. Every seat uses this ticket price.</small></span></label><input class="ce-seat-mode" type="hidden" value="general_admission"><div class="ce-seat-editor" hidden><div class="ce-seat-legend"><span><i class="available"></i>Available</span><span><i class="accessible"></i>Accessible</span><span><i class="unavailable"></i>Unavailable</span></div><div class="ce-seat-sections"></div><button class="ce-add ce-add-section" type="button">+ Add seating section</button><p class="hint">Click a seat to mark it unavailable; click again for accessible seating.</p></div></section>'+
   '<ul class="od-sw ce-more-ticket"><li><span><b>More ticket settings</b><small>Sales window, inventory, numbering and ticket appearance</small></span><input class="ck-sw ce-xsw" type="checkbox" aria-label="More settings for this ticket" aria-expanded="false"></li></ul>'+
-  '<div class="ce-xo" hidden><div class="inp"><label for="c-tdesc'+k+'">What\'s included</label><input id="c-tdesc'+k+'" class="ce-tdesc" type="text" maxlength="300" placeholder="Fast-track entry and the VIP area"></div>'+
+  '<div class="ce-xo" hidden><div class="inp"><label for="c-tdesc'+k+'">What\'s included</label><textarea id="c-tdesc'+k+'" class="ce-tdesc" rows="4" maxlength="1000" aria-describedby="c-tdesc-h'+k+'" placeholder="Fast-track entry&#10;VIP area&#10;One free drink"></textarea><small class="hint" id="c-tdesc-h'+k+'">Put each item on its own line. Start lines with 1. or - to show a numbered or bulleted list.</small></div>'+
   '<div class="three"><div class="inp"><label for="c-tmin'+k+'">Minimum per order</label><input id="c-tmin'+k+'" class="ce-tmin" type="number" min="1" step="1" value="1"></div><div class="inp"><label for="c-tmax'+k+'">Maximum per order</label><input id="c-tmax'+k+'" class="ce-tmax" type="number" min="1" step="1" placeholder="No limit"></div><div class="inp"><label for="c-tunl'+k+'">Inventory</label><select id="c-tunl'+k+'" class="ce-tunl"><option value="limited">Limited, as above</option><option value="unlimited">Unlimited</option></select></div></div>'+
   '<div class="two"><div class="inp"><label for="c-tsales'+k+'">Sales start</label><input id="c-tsales'+k+'" class="ce-tsales" type="datetime-local"></div><div class="inp"><label for="c-tends'+k+'">Sales end</label><input id="c-tends'+k+'" class="ce-tends" type="datetime-local"></div></div>'+
   '<div class="two"><div class="inp"><label for="c-tvis'+k+'">Visibility</label><select id="c-tvis'+k+'" class="ce-tvis"><option value="public">Shown to buyers</option><option value="hidden">Hidden, direct allocation only</option></select></div><div class="inp"><label for="c-tstatus'+k+'">Sales status</label><select id="c-tstatus'+k+'" class="ce-tstatus"><option value="on_sale">On sale</option><option value="paused">Paused</option></select></div></div>'+

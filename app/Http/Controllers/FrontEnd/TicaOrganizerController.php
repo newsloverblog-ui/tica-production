@@ -508,7 +508,7 @@ class TicaOrganizerController extends Controller
       'tiers.*.quantity' => ['nullable', 'integer', 'min:1', 'max:1000000'],
       'tiers.*.max_per_order' => ['nullable', 'integer', 'min:1', 'max:10000'],
       'tiers.*.min_per_order' => ['nullable', 'integer', 'min:1', 'max:10000'],
-      'tiers.*.description' => ['nullable', 'string', 'max:300'],
+      'tiers.*.description' => ['nullable', 'string', 'max:1000'],
       'tiers.*.early_price' => ['nullable', 'numeric', 'min:0'],
       'tiers.*.early_ends' => ['nullable', 'date'],
       'tiers.*.sales_start' => ['nullable', 'date'],
