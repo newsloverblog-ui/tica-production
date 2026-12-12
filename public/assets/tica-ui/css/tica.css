@@ -7718,8 +7718,6 @@ html body .page[data-page=home] .band #home-wall.grid4 .card .buy{padding-top:18
 :root{--pub-title:#101828;--pub-body:#344054;--pub-meta:#667085;--pub-line:#EAECF0;--pub-price:#2E4FD8}
 
 /* Backgrounds: white, no tinted bands behind lists */
-html body .page:is([data-page=home],[data-page=discover]) .band:not(#z1):not(#z2):not(#z3){background:#fff!important;border-block:0!important}
-html body .page[data-page=discover] .tint:not(#z1):not(#z2):not(#z3){background:#fff!important}
 
 /* Section headings */
 html body .page:is([data-page=home],[data-page=discover],[data-page=event]) h2.display:not(.org-title--split):not(.org-copy h2):not(#z1):not(#z2):not(#z3){color:var(--pub-title)!important;font-weight:700!important}
@@ -7757,25 +7755,8 @@ html body .page[data-page=event] .dt3:not(#z1):not(#z2):not(#z3) dd{color:var(--
   html body .grid4:not(#z1):not(#z2):not(#z3) .card .buy-meta .price{font-size:16px!important}
 }
 
-/* ===== Design audit, Dec 2026: flat colour instead of decorative gradients,
-   no thick side stripes, visible keyboard focus, clearer card edges.
-   Photo shading, ticket notches and dot textures are kept on purpose. */
-html body .page[data-page=home] .band{background:#F1F5FB!important}
-html body .page[data-page=home] .tk{background:#F5F8FC!important}
-html body .page[data-page=home] .tk .duo-art::before{background:#F2A06B!important}
-html body .page[data-page=home] .tk .da-main::before{background:none!important}
-.btn-hot::after{display:none!important}
-html body .page[data-page=dashboard] .db,html body .acd,html body .page[data-page=account] .acd,html body .ce-shell.has-side{background:var(--dash-canvas,#F5F7FA)!important}
-html body .page[data-page=dashboard] .od-av,html body .acd-av,html body .ce-side .od-av{background:#174DA8!important}
-html body .page[data-page=dashboard] .od-setup{background:#FFF6EE!important}
-html body .page[data-page=dashboard] .db-ki,html body .page[data-page=dashboard] .od-ti,html body .acd-ic,html body .acd-qa i,html body .acd-help i{background:#F4F7FD!important}
-html body .page[data-page=dashboard] .db-chart .b i{background:var(--tica-primary,#2E4FD8)!important}
-html body .page[data-page=dashboard] .db-chart .b:last-child i{background:var(--dash-orange,#E39A55)!important}
-html body .page[data-page=dashboard] .bar>i,html body .page[data-page=dashboard] .od-bar>i{background:var(--dash-navy,#0B2447)!important}
-html body .page[data-page=dashboard] .od-promo-studio,html body .page[data-page=dashboard] .od-package{background:#fff!important}
-html body .acd-next,html body .page[data-page=account] .acd-next{background:#F7F9FF!important}
-html body .ce-programme{background:#F7FAFE!important}
-html body .page[data-page="policies"][data-policy-view="privacy"] .lg-head{background:#F4F7FC!important}
+/* ===== Design audit, Dec 2026: no thick side stripes, visible keyboard focus,
+   clearer card edges. (Original backgrounds kept.) */
 
 /* No thick side stripes: quotes get type, boxes get a tint */
 .lg-keys li{border-left:1px solid var(--line)!important;background:#F7F9FC!important}
