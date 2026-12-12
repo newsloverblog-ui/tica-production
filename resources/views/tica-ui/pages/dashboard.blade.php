@@ -133,9 +133,8 @@
           </section>
           <section class="t-card" aria-labelledby="od-sched-h">
             <div class="t-card__head"><h2 class="t-card__title" id="od-sched-h">How you get paid</h2></div>
-            {{-- Payouts are sent when the organiser asks. An "Automatically" choice was shown here but nothing acted on it, so it is hidden until automatic payouts exist. --}}
-            <p class="od-paid-how"><b>When you ask.</b> Money waits in your balance until you press Withdraw. We then send it to your bank account.</p>
-            <p class="t-help">Transfers are free. Payouts pause for 24 hours after a bank account change, to protect you from fraud.</p>
+            <p class="od-paid-how"><b>You choose when.</b> Your money stays in your balance until you press Withdraw. Then we send it to your bank.</p>
+            <p class="t-help">Transfers are free. If you change your bank account, payouts pause for 24 hours to keep your money safe.</p>
           </section>
         </div>
         <section class="t-card pay-hist" aria-labelledby="od-hist-h"><div class="t-card__head"><h2 class="t-card__title" id="od-hist-h">Payout history</h2></div><div id="od-hist"></div></section>
