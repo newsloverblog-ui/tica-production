@@ -7932,13 +7932,13 @@ html body .pv-package-catalog .pv-package-card:not(#z1) h3{font-size:17px!import
 html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-sub{margin-top:4px!important;font-size:13.5px!important;color:#667085!important;min-height:calc(1.5em * 2)!important}
 html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-price{margin:16px 0 18px!important;gap:4px!important}
 html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-price strong{font-size:26px!important;font-weight:500!important;letter-spacing:-.02em!important;color:#101828!important}
-html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-price span{font-size:13.5px!important;font-weight:400!important;color:#98A2B3!important}
+html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-price span{font-size:13.5px!important;font-weight:400!important;color:#667085!important}
 html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-cta{min-height:42px!important;border-radius:12px!important;font-size:14px!important;font-weight:600!important;background:#F2F4FF!important;transition:background .2s ease,transform .15s ease,box-shadow .2s ease!important}
 html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-cta:active{transform:scale(.98)!important}
 html body .pv-package-catalog .pv-package-card.is-hi:not(#z1) .pv-package-cta{box-shadow:none!important}
 html body .pv-package-catalog .pv-package-card.is-hi:not(#z1) .pv-package-cta:hover{box-shadow:0 6px 14px rgba(46,79,216,.22)!important}
 html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-get{margin-top:20px!important;padding-top:18px!important;border-top:1px solid #F2F4F7!important}
-html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-get>b{margin-bottom:10px!important;font-size:12px!important;font-weight:600!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:#98A2B3!important}
+html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-get>b{margin-bottom:10px!important;font-size:12px!important;font-weight:600!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:#667085!important}
 html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-get ul{gap:9px!important}
 html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-get li{font-size:13.5px!important;color:#475467!important;gap:9px!important}
 html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-get li svg{width:16px!important;height:16px!important;stroke-width:1.6!important}
