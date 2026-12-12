@@ -7722,7 +7722,7 @@ html body .page:is([data-page=home],[data-page=discover]) .band:not(#z1):not(#z2
 html body .page[data-page=discover] .tint:not(#z1):not(#z2):not(#z3){background:#fff!important}
 
 /* Section headings */
-html body .page:is([data-page=home],[data-page=discover],[data-page=event]) h2.display:not(#z1):not(#z2):not(#z3){color:var(--pub-title)!important;font-weight:700!important}
+html body .page:is([data-page=home],[data-page=discover],[data-page=event]) h2.display:not(.org-title--split):not(.org-copy h2):not(#z1):not(#z2):not(#z3){color:var(--pub-title)!important;font-weight:700!important}
 
 /* Event cards (home and discover grids) */
 html body .grid4:not(#z1):not(#z2):not(#z3) .card{border:1px solid var(--pub-line)!important;box-shadow:0 1px 3px rgba(16,24,40,.06)!important}
