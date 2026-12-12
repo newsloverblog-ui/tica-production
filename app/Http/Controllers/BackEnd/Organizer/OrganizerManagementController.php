@@ -77,23 +77,19 @@ class OrganizerManagementController extends Controller
       'info' => ['nullable', 'string', 'max:120'],
       'status' => ['nullable', Rule::in(['0', '1'])],
       'verified' => ['nullable', Rule::in(['0', '1'])],
+      'sort' => ['nullable', Rule::in(\App\Support\DirectorySearch::SORTS)],
     ]);
     $searchKey = trim((string) ($filters['info'] ?? ''));
     $status = $filters['status'] ?? null;
     $verified = $filters['verified'] ?? null;
 
     $organizers = Organizer::query()
-      ->when($searchKey !== '', function ($query) use ($searchKey) {
-        $query->where(function ($nested) use ($searchKey) {
-          $nested->where('username', 'like', '%' . $searchKey . '%')
-            ->orWhere('email', 'like', '%' . $searchKey . '%');
-        });
-      })
+      ->when($searchKey !== '', fn ($query) => \App\Support\DirectorySearch::apply($query, $searchKey, ['username', 'email', 'phone'], ['organizer_info' => ['name']]))
       ->when($status !== null, fn ($query) => $query->where('status', (int) $status))
       ->when($verified !== null, fn ($query) => (int) $verified === 1
         ? $query->whereNotNull('email_verified_at')
         : $query->whereNull('email_verified_at'))
-      ->orderBy('id', 'desc')
+      ->tap(fn ($query) => \App\Support\DirectorySearch::sort($query, $filters['sort'] ?? null, ['username']))
       ->paginate(15)
       ->withQueryString();
 
