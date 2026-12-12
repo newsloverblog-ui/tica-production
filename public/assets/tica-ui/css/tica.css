@@ -7770,3 +7770,74 @@ html body .page[data-page=event] .dt3:not(#z1):not(#z2):not(#z3) dd{color:var(--
 
 /* Event card edge easier to see */
 .grid4 .card{border-color:#BFC9DA!important}
+
+/* ===== Event card, Dec 2026: clean flyer, tidy details, price and button never touch =====
+   The flyer shows the organiser's artwork on its own (no title printed over it),
+   the category sits as a small label on the image, details read top to bottom,
+   and the price/button row stays on one baseline with room between them. */
+html body .grid4:not(#z1):not(#z2):not(#z3){align-items:stretch!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card{position:relative!important;display:flex!important;flex-direction:column!important;height:100%!important;margin:0!important;overflow:hidden!important;background:#fff!important;border:1px solid #E4E7EC!important;border-radius:16px!important;box-shadow:0 1px 2px rgba(16,24,40,.05)!important;transform:none!important;transition:box-shadow .2s ease,border-color .2s ease!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card:hover{transform:none!important;border-color:#D0D5DD!important;box-shadow:0 8px 24px rgba(16,24,40,.08)!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardlink{display:block!important;flex:none!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .flyer{position:relative!important;aspect-ratio:4/5!important;height:auto!important;margin:0!important;border-radius:0!important;overflow:hidden!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .flyer .p{position:absolute!important;inset:0!important;height:100%!important;border-radius:0!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .flyer .p img{width:100%!important;height:100%!important;object-fit:cover!important;transform:none!important}
+/* photo flyers: artwork only */
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .flyer .pp>b,html body .grid4:not(#z1):not(#z2):not(#z3) .card .flyer .pp>strong,html body .grid4:not(#z1):not(#z2):not(#z3) .card .flyer .pp>small{display:none!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .flyer .pp>em{position:absolute!important;left:12px!important;bottom:12px!important;top:auto!important;right:auto!important;margin:0!important;padding:5px 10px!important;border-radius:999px!important;background:rgba(255,255,255,.94)!important;color:#101828!important;font:600 12px/1.2 inherit!important;font-style:normal!important;letter-spacing:0!important;text-transform:none!important;text-shadow:none!important;box-shadow:0 1px 2px rgba(16,24,40,.12)!important}
+/* label and save button on the image */
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .ctag{position:absolute!important;top:12px!important;left:12px!important;z-index:2!important;margin:0!important;padding:5px 10px!important;border-radius:999px!important;background:#FFF4E5!important;color:#93370D!important;font-size:12px!important;font-weight:700!important;line-height:1.2!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .save{position:absolute!important;top:12px!important;right:12px!important;left:auto!important;z-index:2!important;width:38px!important;height:38px!important;margin:0!important;border-radius:50%!important;background:rgba(255,255,255,.94)!important;box-shadow:0 1px 3px rgba(16,24,40,.15)!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .save svg{width:18px!important;height:18px!important}
+/* details */
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody{display:flex!important;flex-direction:column!important;flex:1 1 auto!important;gap:0!important;padding:16px 18px 18px!important;min-width:0!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .cdate{order:0!important;margin:0 0 6px!important;color:#2E4FD8!important;font-size:13px!important;font-weight:600!important;line-height:1.4!important;letter-spacing:.01em!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody h3{order:1!important;margin:0 0 10px!important;font-size:17px!important;line-height:1.35!important;font-weight:700!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;white-space:normal!important;min-height:calc(1.35em * 2)!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody h3 a{color:#101828!important;white-space:normal!important;text-decoration:none!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .meta{order:2!important;display:flex!important;align-items:center!important;gap:6px!important;margin:0 0 4px!important;color:#475467!important;font-size:14px!important;line-height:1.45!important;min-width:0!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .meta svg{flex:none!important;width:16px!important;height:16px!important;fill:none!important;stroke:#98A2B3!important;stroke-width:1.8!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .meta span{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;min-width:0!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .by{order:3!important;display:flex!important;align-items:center!important;gap:4px!important;margin:0!important;color:#667085!important;font-size:13px!important;line-height:1.45!important;min-width:0!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .by span{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;min-width:0!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .by svg{flex:none!important;width:14px!important;height:14px!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .stk{order:4!important;margin:10px 0 0!important}
+/* price and button: one row, never overlapping */
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .buy{order:5!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:10px 12px!important;margin:auto 0 0!important;padding:14px 0 0!important;border-top:1px solid #F2F4F7!important;position:static!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody>:nth-last-child(2){margin-bottom:16px!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .buy-meta{display:flex!important;flex-direction:column!important;align-items:flex-start!important;flex-wrap:nowrap!important;gap:2px!important;min-width:max-content!important;flex:1 0 auto!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .buy-meta .price{margin:0!important;color:#101828!important;font-size:17px!important;font-weight:700!important;line-height:1.2!important;white-space:nowrap!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .buy-meta .cdm{margin:0!important;color:#667085!important;font-size:12px!important;line-height:1.3!important;white-space:nowrap!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .buy-meta .off{color:#B42318!important;font-weight:700!important;font-size:15px!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .get{flex:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:40px!important;margin:0!important;padding:0 16px!important;border:0!important;border-radius:10px!important;background:#2E4FD8!important;color:#fff!important;font-size:14px!important;font-weight:600!important;white-space:nowrap!important;text-decoration:none!important;box-shadow:none!important;position:static!important;transform:none!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .get:hover{background:#2541B8!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .get:focus-visible{outline:2px solid #2E4FD8!important;outline-offset:2px!important}
+html body .grid4:not(#z1):not(#z2):not(#z3) .card .ctag{display:inline-block!important;width:auto!important;max-width:calc(100% - 80px)!important;right:auto!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+/* phones: flyer on the left, details on the right, price and button underneath */
+@media (max-width:600px){
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card{display:grid!important;grid-template-columns:104px minmax(0,1fr)!important;grid-template-rows:auto!important;column-gap:14px!important;align-items:start!important;padding:12px!important;height:auto!important;border-radius:14px!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardlink{grid-column:1!important;grid-row:1!important;width:104px!important;height:auto!important;max-height:none!important;overflow:visible!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .flyer{width:104px!important;height:130px!important;aspect-ratio:auto!important;border-radius:10px!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .flyer .p{border-radius:10px!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .flyer .pp>em{display:none!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .flyer .p:not(.pp)>strong,html body .grid4:not(#z1):not(#z2):not(#z3) .card .flyer .p:not(.pp)>small,html body .grid4:not(#z1):not(#z2):not(#z3) .card .flyer .p:not(.pp)>em{display:none!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody{grid-column:2!important;grid-row:1!important;padding:0!important;align-self:stretch!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .cdate{font-size:12.5px!important;margin:0 0 4px!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody h3{font-size:16px!important;min-height:0!important;margin:0 0 6px!important;padding-right:34px!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .meta{font-size:13px!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .by{font-size:12.5px!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody>:nth-last-child(2){margin-bottom:10px!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .buy{padding:10px 0 0!important;gap:8px 10px!important;flex-wrap:wrap!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .buy-meta .price{font-size:16px!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .buy-meta .cdm{display:none!important}
+  /* whole card is the link on phones; no separate button squeezed beside the price */
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .get{display:none!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody h3 a::after{content:""!important;position:absolute!important;inset:0!important;z-index:1!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody h3 a:focus-visible{outline:none!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card:has(h3 a:focus-visible){outline:2px solid #2E4FD8!important;outline-offset:2px!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .buy{border-top:0!important;padding-top:4px!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .buy-meta .price{color:#2E4FD8!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .get{min-height:36px!important;padding:0 12px!important;font-size:13px!important;border-radius:9px!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .save{top:10px!important;right:10px!important;width:32px!important;height:32px!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .save svg{width:16px!important;height:16px!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .ctag{top:auto!important;left:18px!important;bottom:auto!important;top:112px!important;max-width:92px!important;padding:3px 7px!important;font-size:10.5px!important}
+}
