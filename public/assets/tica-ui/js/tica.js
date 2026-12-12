@@ -115,9 +115,9 @@ function cdTick(){
 setInterval(cdTick,1000);
 function card(e){
   var href=esc(eventPath(e));
-  return '<article class="card'+(e.sold?' soldout':'')+'"><a class="cardlink" href="'+href+'" tabindex="-1" aria-hidden="true"><div class="flyer">'+e.art+'</div></a>'+
+  return '<article class="card'+(e.sold?' soldout':'')+'"><a class="cardlink" href="'+href+'" tabindex="-1" aria-hidden="true"><div class="flyer">'+e.art+'</div></a>'+(e.tag?'<span class="tag ctag">'+esc(e.tag)+'</span>':'')+
   '<button class="save" type="button" data-save="'+e.slug+'" aria-pressed="'+(saved[e.slug]?'true':'false')+'" aria-label="Save '+esc(e.name)+'">'+window.TICA_HEART+'</button>'+
-  '<div class="cardbody">'+(e.tag?'<span class="tag">'+e.tag+'</span>':'')+'<p class="cdate">'+dstr(e)+', '+e.time+'</p><h3><a href="'+href+'">'+esc(e.name)+'</a></h3><p class="meta">'+esc(e.venue)+(sameCity(e)?'':', '+esc(e.city))+'</p><p class="by">'+esc(e.by)+' '+(e.v?window.TICA_TICK:'')+'</p>'+
+  '<div class="cardbody"><p class="cdate">'+dstr(e)+' · '+e.time+'</p><h3><a href="'+href+'">'+esc(e.name)+'</a></h3><p class="meta">'+ICON.pin+'<span>'+esc(e.venue)+(sameCity(e)?'':', '+esc(e.city))+'</span></p>'+(e.by?'<p class="by"><span>by '+esc(e.by)+'</span>'+(e.v?window.TICA_TICK:'')+'</p>':'')+
   stockBlock(e)+'<div class="buy"><div class="buy-meta">'+(e.sold?'<span class="off">Sold out</span>':'<div class="price">'+(e.tiers.length>1?'From ':'')+e.price+'</div>')+cdMini(e)+'</div>'+(e.sold?'':'<a class="get" href="'+href+'">Buy tickets</a>')+'</div></div></article>';
 }
 function row(e){
