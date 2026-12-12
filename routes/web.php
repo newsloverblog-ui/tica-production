@@ -435,7 +435,7 @@ Route::middleware('change.lang')->group(function () {
 
   Route::get('/product-order/{id}/cancel', 'FrontEnd\Shop\OrderController@cancel')->middleware('tica.no-shop')->name('product_order.cancel');
   Route::get('/product-order-complete/complete/{via?}', 'FrontEnd\Shop\OrderController@complete')->middleware('tica.no-shop')->name('product_order.complete');
-  Route::get('organizer/details/{id}/{name}', 'FrontEnd\OrganizerController@details')->name('frontend.organizer.details');
+  Route::get('organizer/details/{id}/{name?}', 'FrontEnd\OrganizerController@details')->name('frontend.organizer.details');
   Route::get('organizers/', 'FrontEnd\OrganizerController@index')->name('frontend.all.organizer');
 
   Route::post('organizers/contact/send-mail', 'FrontEnd\OrganizerController@sendMail')
