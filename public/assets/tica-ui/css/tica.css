@@ -8000,3 +8000,12 @@ html body .pv-package-catalog .pv-package-card:not(#z1) .pv-package-get li:nth-c
   html body .grid4:not(#z1):not(#z2):not(#z3) .card .flyer .p.noimg>em,html body .grid4:not(#z1):not(#z2):not(#z3) .card .flyer .p:not(.pp)>em{display:block!important;position:absolute!important;left:24px!important;right:24px!important;top:38%!important;margin:0!important;color:rgba(255,255,255,.92)!important;font-style:normal!important;font-size:34px!important;font-weight:800!important;line-height:1.05!important;letter-spacing:-.02em!important;text-align:center!important;text-transform:none!important}
 }
 @media (min-width:601px) and (prefers-reduced-motion:reduce){html body .grid4:not(#z1):not(#z2):not(#z3) .card:hover{transform:none}}
+/* Long prices (₦100,000 and up): the price sits on its own line above a
+   full-width Buy tickets button, so nothing is pushed off the card. */
+@media (min-width:601px){
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .buy{flex-direction:column!important;align-items:stretch!important;gap:12px!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .buy-meta{align-items:center!important;justify-content:center!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .buy-meta .price{font-size:18px!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important}
+  html body .grid4:not(#z1):not(#z2):not(#z3) .card .cardbody .get{width:100%!important;min-height:44px!important}
+}
+@media (min-width:601px){html body .grid4:not(#z1):not(#z2):not(#z3):not(#z4) .card .cardbody .meta{margin-bottom:18px!important}}
