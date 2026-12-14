@@ -45,7 +45,6 @@ class PublicWriteBoundaryTest extends TestCase
     {
         $expected = [
             'store_subscriber' => 'throttle:public-form',
-            'organizer.contact.send_mail' => 'throttle:public-form',
             'contact.send_mail' => 'throttle:public-form',
             'push-notification.store-endpoint' => 'throttle:30,1',
             'check-out2' => 'throttle:checkout',

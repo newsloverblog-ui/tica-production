@@ -28,7 +28,7 @@ const ADMIN = [
   '/admin/advertise/tica-promotions', '/admin/support/tickets',
   '/admin/basic-settings/logo', '/admin/basic-settings/favicon', '/admin/basic-settings/currency',
 ];
-const PUBLIC = ['/', '/discover', '/login', '/signup', '/forgot', '/pricing', '/about', '/how', '/contact', '/blog', '/organizers', '/policies/privacy'];
+const PUBLIC = ['/', '/discover', '/login', '/signup', '/forgot', '/pricing', '/about', '/how', '/contact', '/blog', '/policies/privacy'];
 
 const plan: Record<Role, string[]> = {
   guest: [...PUBLIC, '/dashboard', '/organizer/finance', '/admin/dashboard'],
@@ -441,20 +441,10 @@ test('public event URLs use category and name and keep legacy links working', as
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new URL(publicPath, page.url()).href);
 });
 
-test('public organizer profiles keep event cards and contact details inside the viewport', async ({ page }) => {
-  await page.goto('/organizers');
-  const profile = page.locator('a[href*="/organizer/details/"]').first();
-  const href = await profile.getAttribute('href');
-  expect(href, 'QA must provide a public organizer profile').toBeTruthy();
-  await page.goto(href!);
-  await page.locator('.tica-organizer-profile').waitFor();
-  await expect(page.locator('.widget-author-details')).toBeVisible();
-  await expect(page.locator('footer.ft')).toHaveCSS('background-color', 'rgb(11, 36, 71)');
-  for (const width of [320, 390, 768, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    await noSidewaysScroll(page);
-    const contact = await page.locator('.widget-author-details').boundingBox();
-    expect(contact?.x ?? -1).toBeGreaterThanOrEqual(0);
-    expect((contact?.x ?? width) + (contact?.width ?? 1)).toBeLessThanOrEqual(width);
+test('removed organiser profile pages and directory redirect to discover', async ({ request }) => {
+  for (const path of ['/organizers', '/organizer/details/1', '/organizer/details/1/someone']) {
+    const res = await request.get(path, { maxRedirects: 0 });
+    expect(res.status(), path).toBe(301);
+    expect(new URL(res.headers().location, 'http://x').pathname, path).toBe('/discover');
   }
 });
