@@ -15,7 +15,7 @@ import { Role, signIn, watch } from './helpers';
  */
 
 const ROUTES: Record<Role, string[]> = {
-  guest: ['/', '/discover', '/login', '/signup', '/forgot', '/pricing', '/about', '/how', '/contact', '/blog', '/organizers', '/policies/privacy', '@event', '/admin'],
+  guest: ['/', '/discover', '/login', '/signup', '/forgot', '/pricing', '/about', '/how', '/contact', '/blog', '/policies/privacy', '@event', '/admin'],
   owner: ['/dashboard', '/dashboard/events', '/dashboard/tickets', '/dashboard/orders', '/dashboard/payouts', '/dashboard/promote',
     '/dashboard/team', '/dashboard/settings', '/create', '/checkin', '/organizer/transaction', '/organizer/finance', '/organizer/kyc',
     '/organizer/support-tikcet/tickets', '/organizer/event-booking/report', '/organizer/forms'],

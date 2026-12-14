@@ -3,7 +3,6 @@
 namespace Tests\Unit;
 
 use App\Http\Controllers\FrontEnd\BlogController;
-use App\Http\Controllers\FrontEnd\OrganizerController;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\QueryException;
@@ -36,16 +35,6 @@ class PublicControllerFailureSemanticsTest extends TestCase
         (new BlogController())->details('unavailable-blog');
     }
 
-    public function test_organizer_dependency_failures_are_not_disguised_as_not_found(): void
-    {
-        $this->expectException(QueryException::class);
-
-        (new OrganizerController())->details(
-            Request::create('/organizer/details/999/unavailable', 'GET'),
-            999,
-            'unavailable'
-        );
-    }
 
     public function test_shop_flutterwave_callback_does_not_render_a_not_found_page_for_exceptions(): void
     {

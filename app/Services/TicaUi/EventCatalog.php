@@ -323,7 +323,6 @@ class EventCatalog
         'countdown' => (int) ($content->countdown_status ?? 1) === 1,
         'lat' => $content->latitude,
         'lng' => $content->longitude,
-        'organizerUrl' => $organizer ? route('frontend.organizer.details', [$organizer->id, Str::slug($byName) ?: 'organiser']) : null,
         'publicPath' => '/event/' . $this->publicPaths()->get($eventId),
         'url' => $this->publicUrl($eventId),
         'absorb' => ($content->fee_payer ?? 'buyer') === 'organizer' ? 1 : 0,

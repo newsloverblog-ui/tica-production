@@ -5,7 +5,6 @@ namespace App\Http\Controllers\FrontEnd;
 use App\Http\Controllers\Controller;
 use App\Models\CustomPage\PageContent;
 use App\Models\Event;
-use App\Models\Organizer;
 use App\Models\Language;
 use App\Services\TicaUi\EventCatalog;
 use App\Support\TicaSite;
@@ -17,7 +16,7 @@ class TicaSeoController extends Controller
     {
         $language = Language::query()->where('is_default', 1)->firstOrFail();
         // The blog is left out while it only holds placeholder posts; add '/blog' back once real posts exist.
-        $urls = collect(['/', '/discover', '/how', '/pricing', '/about', '/contact', '/organizers'])
+        $urls = collect(['/', '/discover', '/how', '/pricing', '/about', '/contact'])
             ->map(fn (string $path) => ['loc' => url($path), 'lastmod' => null]);
 
         PageContent::query()->join('pages', 'pages.id', '=', 'page_contents.page_id')
@@ -32,14 +31,6 @@ class TicaSeoController extends Controller
             'lastmod' => !empty($eventUpdated[$event['id']]) ? Carbon::parse($eventUpdated[$event['id']])->toAtomString() : null,
         ]));
 
-        // Public profiles of active organisers who have at least one published event.
-        Organizer::query()->where('status', 1)
-            ->whereIn('id', Event::query()->where('status', 1)->select('organizer_id'))
-            ->get(['id', 'username', 'updated_at'])
-            ->each(fn (Organizer $organizer) => $urls->push([
-                'loc' => route('frontend.organizer.details', array_values(array_filter([$organizer->id, str_replace(' ', '-', (string) $organizer->username)], fn ($part) => $part !== ''))),
-                'lastmod' => $organizer->updated_at ? Carbon::parse($organizer->updated_at)->toAtomString() : null,
-            ]));
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
         foreach ($urls->unique('loc') as $entry) {
@@ -80,6 +71,8 @@ class TicaSeoController extends Controller
                 'Disallow: /event-contact/',
                 // Organiser dashboards are private; their public profile pages stay crawlable.
                 'Disallow: /organizer/',
+                // Organiser profiles were removed; this stays open so search engines
+                // can follow the old addresses' redirects and drop them.
                 'Allow: /organizer/details/',
                 '',
                 'Sitemap: ' . url('/sitemap.xml'),
