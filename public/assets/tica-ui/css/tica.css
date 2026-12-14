@@ -8054,6 +8054,23 @@ html body .page[data-page=home] .org:not(#z1):not(#z2):not(#z3) .org-copy>h2{max
   html body .page[data-page=home] .org:not(#z1):not(#z2):not(#z3) .org-copy>h2{font-size:25px!important}
 }
 
+/* ===== Home "For ticket buyers" and organisers: responsive text =====
+   Headings scale with the screen so they never run to the edge on small
+   phones, lines avoid leaving a single word alone, and both sections use
+   the same body size. Tablets get a wider text column. */
+html body .page[data-page=home] :is(.tk,.org):not(#z1):not(#z2):not(#z3) :is(.tk-copy,.org-copy)>h2{text-wrap:balance}
+html body .page[data-page=home] .tk:not(#z1):not(#z2):not(#z3) .tk-steps span,html body .page[data-page=home] .org:not(#z1):not(#z2):not(#z3) .org-copy>p{text-wrap:pretty}
+@media (max-width:900px){
+  html body .page[data-page=home] .tk:not(#z1):not(#z2):not(#z3) .tk-copy{max-width:640px!important}
+  html body .page[data-page=home] .tk:not(#z1):not(#z2):not(#z3) .tk-steps span{max-width:none!important}
+  html body .page[data-page=home] .org:not(#z1):not(#z2):not(#z3) .org-copy>p{max-width:60ch!important}
+  html body .page[data-page=home] :is(.tk,.org):not(#z1):not(#z2):not(#z3) :is(.tk-copy,.org-copy)>h2{font-size:clamp(22px,5.6vw,30px)!important;line-height:1.18!important}
+}
+@media (max-width:600px){
+  html body .page[data-page=home] :is(.tk,.org):not(#z1):not(#z2):not(#z3) :is(.tk-copy,.org-copy)>h2{font-size:clamp(22px,6.1vw,26px)!important}
+  html body .page[data-page=home] .tk:not(#z1):not(#z2):not(#z3) .tk-steps span,html body .page[data-page=home] .org:not(#z1):not(#z2):not(#z3) .org-copy>p{font-size:15px!important;line-height:1.55!important}
+  html body .page[data-page=home] .org:not(#z1):not(#z2):not(#z3) .org-copy .btns{display:flex!important;flex-wrap:wrap!important;gap:12px!important}
+}
 /* ===== About page: calmer, responsive text =====
    The page heading, the statement on navy and the value titles were very
    large and heavy, especially on phones. Sizes now scale smoothly from
