@@ -6,6 +6,16 @@
   # Handle Authorization Header
   RewriteCond %{HTTP:Authorization} .
   RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+  # Pages opened with /public/ in front (tica.ng/public/discover) are copies
+  # of the real page: send them to the real address so search engines see
+  # one copy. Real files (CSS, images) still load from /public/.
+  RewriteCond %{THE_REQUEST} \s/public/?[\s?]
+  RewriteRule ^$ / [L,R=301]
+  RewriteCond %{THE_REQUEST} \s/public/
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(.+)$ /$1 [L,R=301]
+
   # Redirect Trailing Slashes If Not A Folder...
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteCond %{REQUEST_URI} (.+)/$
