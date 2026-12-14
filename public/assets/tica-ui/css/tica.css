@@ -8053,3 +8053,17 @@ html body .page[data-page=home] .org:not(#z1):not(#z2):not(#z3) .org-copy>h2{max
 @media (max-width:600px){
   html body .page[data-page=home] .org:not(#z1):not(#z2):not(#z3) .org-copy>h2{font-size:25px!important}
 }
+
+/* ===== About page: calmer, responsive text =====
+   The page heading, the statement on navy and the value titles were very
+   large and heavy, especially on phones. Sizes now scale smoothly from
+   small phones to wide screens, with lighter weights and balanced lines. */
+html body .page[data-page=about]:not(#z1):not(#z2):not(#z3) .a-h1{max-width:20ch!important;font-size:clamp(28px,2.6vw + 16px,46px)!important;line-height:1.12!important;font-weight:650!important;letter-spacing:-.02em!important;text-wrap:balance}
+html body .page[data-page=about]:not(#z1):not(#z2):not(#z3) .x-lead{font-size:clamp(15px,.3vw + 14px,17px)!important;line-height:1.6!important;text-wrap:pretty}
+html body .page[data-page=about]:not(#z1):not(#z2):not(#z3) .a-state p{max-width:34ch!important;font-size:clamp(18px,1vw + 14px,24px)!important;line-height:1.4!important;font-weight:500!important;letter-spacing:-.01em!important;text-wrap:balance}
+html body .page[data-page=about]:not(#z1):not(#z2):not(#z3) .a-state em{font-weight:600!important}
+html body .page[data-page=about]:not(#z1):not(#z2):not(#z3) .x-h2{font-size:clamp(20px,.8vw + 16px,26px)!important;line-height:1.25!important;font-weight:700!important;text-wrap:balance}
+html body .page[data-page=about]:not(#z1):not(#z2):not(#z3) .a-vals dt{font-size:clamp(16px,.4vw + 14px,19px)!important;line-height:1.35!important;font-weight:600!important}
+html body .page[data-page=about]:not(#z1):not(#z2):not(#z3) .a-vals dd{font-size:15px!important;line-height:1.6!important;text-wrap:pretty}
+html body .page[data-page=about]:not(#z1):not(#z2):not(#z3) .whoc h3{font-size:clamp(17px,.3vw + 16px,19px)!important;font-weight:600!important}
+html body .page[data-page=about]:not(#z1):not(#z2):not(#z3) .whoc p{text-wrap:pretty}
